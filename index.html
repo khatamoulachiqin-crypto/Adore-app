@@ -865,6 +865,8 @@ M.FRX.push(
   [/^السلام عليكم، (.+)$/, (m, x) => 'Salam, ' + x], [/^(\d+) مقطع$/, (m, n) => n + ' segment' + (+n > 1 ? 's' : '')], [/^نسبة الإتقان المطلوبة: (\d+)%$/, (m, n) => 'Seuil de réussite : ' + n + '%'],
   [/^سرعة القراءة الآلية: (.+)$/, (m, x) => 'Vitesse de la voix : ' + x], [/^حجم الخط — (\d+)px$/, (m, n) => 'Taille du texte — ' + n + 'px'],
 );
+/* واجهة الإدارة والأدوار والبصمة — لا تستبدل ترجمة موجودة */
+{ const N = {"لوحة المدير": "Tableau de bord", "لوحة المدرّس": "Tableau de l'enseignant", "دخول المدير / الطاقم": "Connexion direction / équipe", "دخول المدير": "Connexion direction", "اسم المستخدم": "Nom d'utilisateur", "رمز المرور": "Mot de passe", "إجمالي الطلاب": "Total des élèves", "النشطون": "Actifs", "غير النشطين": "Inactifs", "سجّلوا دخولهم اليوم": "Connectés aujourd'hui", "لم يسجلوا دخولهم": "Jamais connectés", "متقدمون في الحفظ": "En avance", "متأخرون في الحفظ": "En retard", "أتمّوا مقرراً": "Programme terminé", "لم يتموا مقرراً": "Programme non terminé", "الكل": "Tous", "نشط": "Actif", "متوقف": "Suspendu", "لم يسجل دخوله": "Jamais connecté", "متقدم": "En avance", "متأخر": "En retard", "أتم مقرراً": "Programme terminé", "لم يتم": "Non terminé", "ابحث بالاسم أو الرقم التعريفي أو اسم المستخدم": "Rechercher par nom, numéro ou identifiant", "إضافة طالب": "Ajouter un élève", "التقارير والتصدير": "Rapports et export", "سجل العمليات الإدارية": "Journal d'audit", "صفحتي الشخصية": "Ma page", "بيانات المدير ورمز المرور": "Identifiants de la direction", "خروج": "Déconnexion", "الطلاب": "Élèves", "تقارير الفترات": "Rapports par période", "أجهزة البصمة": "Appareils biométriques", "الطاقم والصلاحيات": "Équipe et rôles", "النسخ الاحتياطي والاستعادة": "Sauvegarde et restauration", "ملف الطالب": "Dossier de l'élève", "سجل النشاط": "Journal d'activité", "متابعة الحفظ والإنجاز": "Suivi de mémorisation", "اعتماد الإنجاز بالاسم": "Validation nominative", "اعتماد": "Valider", "سجل الاعتمادات": "Historique des validations", "معتمد": "Validé", "قراءة الدرس": "Lecture de la leçon", "حفظ الدرس": "Mémorisation de la leçon", "المراجعة": "Révision", "إتمام المقرر": "Programme terminé", "الاختبار": "Examen", "قرأ": "Lu", "لم يقرأ": "Non lu", "ناجح": "Réussi", "لم ينجح": "Échoué", "لم يختبر": "Non testé", "مقاطع محفوظة": "Segments mémorisés", "هذا الأسبوع": "Cette semaine", "مجموع المدة": "Durée totale", "مقررات مكتملة": "Programmes terminés", "اختبارات": "Examens", "آخر يوم نشاط": "Dernière activité", "تعديل الحساب": "Modifier le compte", "تقرير الطالب (طباعة)": "Rapport de l'élève (impression)", "رجوع": "Retour", "إلغاء بصمات هذا الطالب": "Révoquer les empreintes de cet élève", "قراءة": "Lecture", "حفظ": "Mémorisation", "مراجعة": "Révision", "إتمام مقرر": "Programme terminé", "تجاوز مستوى": "Niveau validé", "نجاح اختبار": "Examen réussi", "مساعدة": "Aide", "التقارير": "Rapports", "طباعة / حفظ PDF": "Imprimer / PDF", "تصدير Excel": "Export Excel", "تصدير CSV": "Export CSV", "ملخص الطلاب": "Synthèse des élèves", "الحضور وتسجيل الدخول": "Présence et connexions", "الحفظ والمراجعة": "Mémorisation et révision", "المتقدمون والمتأخرون": "En avance / en retard", "نشاط الطلاب": "Activité des élèves", "المقروء وغير المقروء": "Lu / non lu", "الحضور": "Présence", "نشاط الطاقم": "Activité de l'équipe", "اليوم": "Aujourd'hui", "آخر 7 أيام": "7 derniers jours", "آخر 30 يوماً": "30 derniers jours", "من": "Du", "إلى": "Au", "الرقم": "N°", "الاسم": "Nom", "المستوى": "Niveau", "القسم": "Section", "الحالة": "État", "محفوظ": "Mémorisé", "مقررات": "Programmes", "آخر دخول": "Dernière connexion", "الاسم الكامل": "Nom complet", "مدرّس": "Enseignant", "مدير": "Administrateur", "المدير الأعلى": "Super administrateur", "عدد العمليات": "Opérations", "مرات الدخول": "Connexions", "اعتمادات": "Validations", "إضافة عضو": "Ajouter un membre", "حفظ ": "Enregistrer", "تعديل عضو طاقم": "Modifier un membre", "حذف العضو": "Supprimer le membre", "الحساب نشط": "Compte actif", "موقوف": "Suspendu", "إنشاء نسخة الآن": "Créer une sauvegarde", "استعادة": "Restaurer", "تنزيل": "Télécharger", "استعادة من ملف": "Restaurer depuis un fichier", "تنزيل نسخة كاملة (مع السجلات)": "Télécharger une sauvegarde complète", "النسخ المحفوظة في السحابة": "Sauvegardes dans le cloud", "لا نسخ بعد.": "Aucune sauvegarde.", "الدخول بالبصمة / الوجه": "Connexion par empreinte / visage", "🔐 الدخول بالبصمة / الوجه": "🔐 Empreinte / visage", "تفعيل الدخول بالبصمة / الوجه": "Activer l'empreinte / le visage", "إيقاف الدخول بالبصمة": "Désactiver l'empreinte", "أوافق (أنا أو وليّ أمري) على استخدام البصمة/الوجه للدخول": "J'accepte (moi ou mon tuteur) l'usage de l'empreinte / du visage pour la connexion", "يلزم الموافقة أولاً": "Consentement requis", "عند التفعيل يستخدم التطبيق نظام التعرّف في هاتفك (بصمة الإصبع أو الوجه) للتحقق من هويتك فقط. لا يحصل التطبيق ولا الخادم على بصمتك أو صورة وجهك ولا يخزّنهما؛ يُحفظ على هاتفك رمز عشوائي مشفّر يمكنك أو مدير المعهد إلغاءه في أي وقت. كلمة المرور تبقى متاحة دائماً.": "À l'activation, l'application utilise la reconnaissance de votre téléphone (empreinte ou visage) uniquement pour vérifier votre identité. Ni l'application ni le serveur ne reçoivent ni ne conservent votre empreinte ou l'image de votre visage ; seul un jeton aléatoire chiffré est gardé sur votre téléphone, révocable à tout moment par vous ou la direction. Le mot de passe reste toujours disponible.", "للطلاب القاصرين: يُستحسن أن يكون ذلك بعلم وليّ الأمر وموافقته.": "Pour les mineurs : il est recommandé d'en informer le tuteur et d'obtenir son accord.", "أجهزة الدخول بالبصمة / الوجه": "Appareils de connexion biométrique", "ملغى": "Révoqué", "إلغاء": "Annuler", "حذف": "Supprimer", "متابعة": "Continuer", "الطاقم": "Équipe", "عرض الأقدم": "Voir les plus anciens", "سجل للإضافة فقط: لا يمكن تعديله أو حذفه من التطبيق.": "Journal en ajout seul : impossible à modifier ou supprimer depuis l'application.", "يتطلب الاتصال بالسحابة وتسجيل الدخول.": "Connexion au cloud requise.", "ليست لديك صلاحية لهذه الصفحة": "Vous n'avez pas accès à cette page", "رُفض الاعتماد (خارج نطاقك)": "Validation refusée (hors de votre périmètre)", "تم الاعتماد": "Validé", "نشط ": "Actif", "هذا الحساب متوقف — تواصل مع إدارة المعهد": "Ce compte est suspendu — contactez la direction", "لا توجد حسابات طلاب بعد.": "Aucun compte élève pour le moment.", "اختر اسمك للدخول": "Choisis ton nom pour entrer", "اضغط للدخول": "Touche pour entrer", "دخول": "Entrer", "أهلاً ": "Bienvenue ", "حساب المدير": "Compte de la direction", "تقارير": "Rapports", "صورة": "Photo", "إضافة صورة": "Ajouter une photo", "تغيير الصورة": "Changer la photo", "حذف الصورة": "Supprimer la photo"}; for (const k in N) if (!(k in FR)) FR[k] = N[k]; }
 /* نصوص مركّبة بفواصل: تُترجم كل قطعة تطابقت تماماً (لا استبدال داخل الجمل) */
 const _t0 = t;
 M.tSplit = s => { for (const sep of [' — ', ' · ', ': ']) { if (s.includes(sep)) { const parts = s.split(sep), out = parts.map(x => _t0(x)); if (out.some((x, i) => x !== parts[i])) return out.join(sep); } } return s; };
@@ -2882,6 +2884,9 @@ const saveA = () => { try { localStorage.setItem(KEY, JSON.stringify(M.A)); } ca
 M.session = null;
 const norm = s => String(s || '').trim().toLowerCase();
 const sKey = id => 'minhaj.v1.u.' + id;
+/* الأدوار: super (المدير الأعلى) · admin (مدير) · teacher (مدرّس) */
+M.sr = () => M.session && M.session.role === 'admin' ? (M.session.sr || 'super') : null;
+M.rank = () => ({ super: 3, admin: 2, teacher: 1 }[M.sr()] || 0);
 M.student = () => M.session && M.session.role === 'student' ? M.A.students.find(s => s.id === M.session.id) : null;
 
 /* ---------- الصلاحيات ---------- */
@@ -2890,6 +2895,7 @@ const _go = M.go;
 M.go = (name, params, noHist) => {
   const st = M.student();
   if (name.startsWith('admin') && !(M.session && M.session.role === 'admin')) name = M.session ? 'home' : 'gateway';
+  else if (name.startsWith('admin')) { const need = { adminStudent: 2, adminAudit: 3, adminStaff: 3, adminBackup: 3, adminDevices: 2, adminStaffEdit: 3, adminPeriod: 1 }[name] || 1; if (M.rank() < need) { M.toast('ليست لديك صلاحية لهذه الصفحة', 'err'); name = 'adminHome'; params = undefined; } }
   if (!M.session && !['gateway', 'splash'].includes(name)) name = 'gateway';
   if (name !== 'editBook') M.editAuth = false;
   if (!['examSetup', 'exam', 'paperSetup', 'paper'].includes(name)) M.examAuth = false;
@@ -2916,7 +2922,7 @@ function fixPlan() {
 const FIX = 'minhaj.fixes'; M._pris = {};
 const loadFix = () => { try { return JSON.parse(localStorage.getItem(FIX)) || {}; } catch (e) { return {}; } };
 M.pristine = id => M._pris[id] || null;
-M.canFix = () => !!(M.session && (M.session.role === 'admin' || M.editAuth));
+M.canFix = () => !!(M.session && ((M.session.role === 'admin' && M.sr() !== 'teacher') || M.editAuth));
 const applyFix = books => { const F = loadFix(); books.forEach(b => { const fb = F[b.id]; if (!fb || !b.builtin) return;
   b.items.forEach(it => { const f = fb[it.id]; if (!f) return; if (!M._pris[it.id]) M._pris[it.id] = { text: it.text, hemis: it.hemis ? it.hemis.slice() : null };
     it.text = f.t; if (f.h) it.hemis = f.h.slice(); }); }); return books; };
@@ -2942,6 +2948,7 @@ M.adminGate = (cb, title, sub) => {
     async ([pw]) => { if (!(await M.verifyAdmin(pw))) return 'رمز المدير غير صحيح'; setTimeout(cb, 0); return true; }, 'تأكيد');
 };
 M.fixGuard = cb => {
+  if (M.session && M.session.role === 'admin' && M.sr() === 'teacher') { M.toast('تعديل المتون للمدير فقط', 'err'); return; }
   if (M.session && M.session.role === 'admin') { M.editAuth = true; return cb(); }
   passModal('صلاحية المدير', 'تعديل وتصحيح المتون يتطلب رمز مرور المدير', [{ ph: 'رمز المدير', ac: 'off' }],
     async ([pw]) => { if (!(await M.verifyAdmin(pw))) return 'رمز المدير غير صحيح'; M.editAuth = true; setTimeout(cb, 0); return true; }, 'تأكيد');
@@ -2953,7 +2960,7 @@ function openProfile(key, user) {
   if (!M.S.user) M.S.user = { name: user, created: Date.now(), photo: null };
   M.applyTheme(); M.save(true);
 }
-M.logout = () => { M.save(true); if (M.cloud.cred && M.cloud.cred.who !== 'admin') M.cloud.ev('logout', null, { secs: Math.round((Date.now() - (M.cloud.loginAt || Date.now())) / 1000) }); if (M.cloud.cred && M.cloud.cred.who === 'admin' && M._apw) M.cloud.rpc('mj_admin_log', { p_pw: M._apw, p_action: 'admin.logout', p_target: null, p_detail: null }).catch(() => { }); if (M.cloud.cred) { M.cloud.flushEv(); M.cloud.flush(); } M.cloud.cred = null; M._apw = null; M.cstats = {}; M._alAt = 0; M._gwAt = 0; M.cloudAdmin = false; M.session = null; M.hist.length = 0; M.go('gateway'); };
+M.logout = () => { M.save(true); if (M.cloud.cred && M.cloud.cred.who !== 'admin') M.cloud.ev('logout', null, { secs: Math.round((Date.now() - (M.cloud.loginAt || Date.now())) / 1000) }); if (M.session && M.session.role === 'admin' && M._apw && M.cloudAdmin) M.cloud.rpc('mj_admin_log', { p_pw: M._apw, p_action: 'admin.logout', p_target: null, p_detail: null }).catch(() => { }); if (M.cloud.cred) { M.cloud.flushEv(); M.cloud.flush(); } M.cloud.cred = null; M._apw = null; M.cstats = {}; M._alAt = 0; M._gwAt = 0; M.cloudAdmin = false; M.session = null; M.hist.length = 0; M.go('gateway'); };
 /* دمج قائمة الطلاب القادمة من السحابة مع النسخة المحلية؛ يعيد true إن تغيّر شيء */
 M.syncRoster = list => {
   let ch = false; const ids = new Set(list.map(x => x.id));
@@ -2973,10 +2980,10 @@ async function studentLogin(st, pw) {
     if (!prof) return false;
     if (prof.blocked) throw new Error('هذا الحساب متوقف — تواصل مع إدارة المعهد');
     ['name', 'user', 'secs', 'surahs', 'books', 'sid', 'level', 'section', 'photo'].forEach(k => { if (prof[k] !== undefined) st[k] = prof[k]; });
-    st.salt = rnd(12); st.hash = await pbk(pw, st.salt); st.cloud = true; saveA();
+    if (!pw.startsWith('dv:')) { st.salt = rnd(12); st.hash = await pbk(pw, st.salt); } st.cloud = true; saveA();
   } else {
     if (!st.hash) throw new Error('يلزم اتصال بالإنترنت للدخول أول مرة من هذا الجهاز');
-    if (await pbk(pw, st.salt) !== st.hash) return false;
+    if (!pw.startsWith('dv:') && await pbk(pw, st.salt) !== st.hash) return false;
   }
   if (st.active === false) throw new Error('هذا الحساب متوقف — تواصل مع إدارة المعهد');
   M.session = { role: 'student', id: st.id }; openProfile(sKey(st.id), st.name);
@@ -2986,40 +2993,51 @@ async function studentLogin(st, pw) {
   fixPlan(); M.save(true); M.hist.length = 0; M.go('home'); return true;
 }
 async function adminLogin(user, pw) {
-  const a = M.A.admin; let st = null, net = true;
+  const a = M.A.admin; let st = null, net = true; const dv = pw.startsWith('dv:');
   try { st = await M.cloud.rpc('mj_status', {}); } catch (e) { net = false; }
   if (net && st && st.has_admin) {
-    const r = await M.cloud.rpc('mj_login_admin', { p_user: user, p_pw: pw }); if (!r) return false;
-    a.user = r.user; a.name = r.name; a.salt = rnd(12); a.hash = await pbk(pw, a.salt); saveA(); M.cloud.hasAdmin = true;
+    let r = null; try { r = await M.cloud.rpc('mj_login_admin', { p_user: user, p_pw: pw }); } catch (e) { throw e; }
+    if (!r) { // ربما حساب طاقم (مدير/مدرّس)
+      const t = await M.cloud.rpc('mj_login_staff', { p_user: user, p_pw: pw }); if (!t) return false;
+      M.session = { role: 'admin', sr: t.role, id: t.id, name: t.name, user: t.user, scope: t.scope };
+      openProfile('minhaj.v1.staff.' + t.id, t.name);
+      M._apw = dv ? pw : 'st:' + t.id + ':' + pw; M.cloudAdmin = true; M.cloud.hasAdmin = true; M.cloud.cred = null;
+      try { const p = await M.cloud.rpc('mj_public', {}); if (p && p.fixes && Object.keys(p.fixes).length) localStorage.setItem(FIX, JSON.stringify(p.fixes)); } catch (e) { }
+      M.hist.length = 0; M.go('adminHome'); return true;
+    }
+    a.user = r.user; a.name = r.name; if (!dv) { a.salt = rnd(12); a.hash = await pbk(pw, a.salt); } saveA(); M.cloud.hasAdmin = true;
   } else {
+    if (dv) throw new Error('يلزم اتصال بالإنترنت للدخول بالبصمة كمدير');
     if (norm(user) !== norm(a.user) || await pbk(pw, a.salt) !== a.hash) return false;
     if (net && st) { try { if (await M.cloud.rpc('mj_bootstrap', { p_user: a.user, p_pw: pw })) { M.cloud.hasAdmin = true; M.toast('تم تفعيل المزامنة السحابية', 'ok'); } } catch (e) { net = false; } }
     else net = false;
   }
-  M.session = { role: 'admin' }; openProfile('minhaj.v1', a.name || 'المدير');
+  M.session = { role: 'admin', sr: 'super' }; openProfile('minhaj.v1', a.name || 'المدير');
   M._apw = pw;
   if (net) { M.cloud.cred = { who: 'admin', pw }; try { await M.cloud.pull(); } catch (e) { } M.cloudAdmin = true;
-    try { const F = loadFix(), p = await M.cloud.rpc('mj_public', {}); if (p && !Object.keys(p.fixes || {}).length && Object.keys(F).length) await M.cloud.rpc('mj_save_fixes', { p_pw: pw, p_data: F }); } catch (e) { } }
+    try { const F = loadFix(), p = await M.cloud.rpc('mj_public', {}); if (p && !Object.keys(p.fixes || {}).length && Object.keys(F).length && !dv) await M.cloud.rpc('mj_save_fixes', { p_pw: pw, p_data: F }); } catch (e) { } }
   else M.cloudAdmin = false;
   M.hist.length = 0; M.go('adminHome'); return true;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function passModal(title, sub, fields, onok, okLabel) {
+function passModal(title, sub, fields, onok, okLabel, extra) {
   const inputs = fields.map(f => h('input', { type: f.type || 'password', placeholder: f.ph, autocomplete: f.ac || 'off', dir: 'ltr', style: { textAlign: 'center', marginBottom: '8px' }, value: f.val || '' }));
   const err = h('div', { class: 'gw-err' });
   let busy = false;
   const go = async () => { if (busy) return; busy = true; err.textContent = ''; try { const ok = await onok(inputs.map(i => i.value)); if (ok === true) m.close(); else { err.textContent = ok || 'غير صحيح — حاول مرة أخرى'; m.el && m.el.animate && m.el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 250 }); await sleep(600); } } catch (e) { err.textContent = e.message || 'حدث خطأ'; } busy = false; };
   inputs.forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
-  const m = M.modal(h('div', { class: 'gw-modal' }, h('div', { class: 'gw-lock' }, icon('lock')), h('h3', null, title), sub ? h('p', { class: 'mut' }, sub) : null, ...inputs, err,
+  const m = M.modal(h('div', { class: 'gw-modal' }, h('div', { class: 'gw-lock' }, icon('lock')), h('h3', null, title), sub ? h('p', { class: 'mut' }, sub) : null, ...inputs, err, ...(extra || []),
     h('div', { class: 'row', style: { gap: '8px', marginTop: '6px' } }, M.btn(okLabel || 'دخول', go, { cls: 'gold grow' }), M.btn('إلغاء', () => m.close(), { cls: 'ghost' }))));
   setTimeout(() => inputs[0] && inputs[0].focus(), 80);
-  return m;
+  m.err = err; return m;
 }
 const COL = [['#0F6A4E', '#0B4D3A'], ['#C9A24B', '#9c7a2c'], ['#2f6f9f', '#1d4a6e'], ['#8a4b8f', '#5c2f61'], ['#b5533c', '#7d3220'], ['#3d8b6b', '#25594a']];
 const colOf = s => COL[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
 const avatar = (name, big, photo) => { const c = colOf(name); return h('div', { class: 'gw-av' + (big ? ' big' : '') + (photo ? ' ph' : ''), style: { background: `linear-gradient(135deg,${c[0]},${c[1]})` } }, photo ? h('img', { src: photo, alt: '' }) : (name || '؟').trim().charAt(0)); };
 
 /* ---------- الصفحة الرئيسية (الافتتاحية) ---------- */
+M.gwStudent = (st, extra) => passModal('أهلاً ' + st.name, 'أدخل رمز المرور للدخول إلى صفحتك', [{ ph: 'رمز المرور', ac: 'current-password' }], async ([pw]) => { const ok = await studentLogin(st, pw); return ok ? true : 'رمز المرور غير صحيح'; }, 'دخول', extra);
+M.gwAdmin = extra => passModal('دخول المدير / الطاقم', 'مدير المعهد أو مدرّس أو مدير مساعد', [{ type: 'text', ph: 'اسم المستخدم', ac: 'username' }, { ph: 'رمز المرور', ac: 'current-password' }], async ([u, p]) => (await adminLogin(u, p)) ? true : 'اسم المستخدم أو الرمز غير صحيح', 'دخول', extra);
 M.views.gateway = () => {
   M.setTitle('منهاج'); M.session = null; M.cloud.cred = null; M._apw = null; M.cloudAdmin = false;
   let alive = true; M.cleanups.push(() => { alive = false; });
@@ -3028,7 +3046,7 @@ M.views.gateway = () => {
       if (p.fixes && Object.keys(p.fixes).length) { try { localStorage.setItem(FIX, JSON.stringify(p.fixes)); } catch (e) { } }
       if (M.syncRoster(p.students || []) && alive) M.rerender(); }).catch(() => { }); }
   const sts = M.A.students;
-  const cards = sts.map(st => h('button', { class: 'gw-card', onclick: () => passModal('أهلاً ' + st.name, 'أدخل رمز المرور للدخول إلى صفحتك', [{ ph: 'رمز المرور', ac: 'current-password' }], async ([pw]) => { const ok = await studentLogin(st, pw); return ok ? true : 'رمز المرور غير صحيح'; }) },
+  const cards = sts.map(st => h('button', { class: 'gw-card', onclick: () => M.gwStudent(st) },
     avatar(st.name, false, st.photo), h('b', null, st.name), h('small', null, 'اضغط للدخول')));
   return h('div', { class: 'screen gw' },
     h('div', { class: 'gw-hero' },
@@ -3038,7 +3056,7 @@ M.views.gateway = () => {
       h('p', { class: 'gw-slogan' }, 'فاحفظ فكل حافظ إمام')),
     h('div', { class: 'gw-sec' }, h('h2', null, 'اختر اسمك للدخول'), h('div', { class: 'gw-grid' }, ...(cards.length ? cards : [h('div', { class: 'gw-empty' }, 'لا توجد حسابات طلاب بعد.', h('br'), 'يمكن للمدير إضافتهم من لوحة المدير.', h('br'), M.cloud.online === false ? 'لا يوجد اتصال بالإنترنت الآن.' : '')]))),
     h('div', { class: 'gw-foot' },
-      h('button', { class: 'gw-admin', onclick: () => passModal('دخول المدير', 'صاحب المعهد', [{ type: 'text', ph: 'اسم المستخدم', ac: 'username' }, { ph: 'رمز المرور', ac: 'current-password' }], async ([u, p]) => (await adminLogin(u, p)) ? true : 'اسم المستخدم أو الرمز غير صحيح') }, icon('lock'), 'دخول المدير'),
+      h('button', { class: 'gw-admin', onclick: () => M.gwAdmin() }, icon('lock'), 'دخول المدير / الطاقم'),
       h('div', { class: 'gw-copy' }, 'معهد البخاري · منهاج Mokkal')));
 };
 
@@ -3151,7 +3169,7 @@ M.views.adminStudent = ({ id }) => {
   return r;
 };
 
-M._acc = { saveA, avatar, stats, cloudErr, rnd, pbk, passModal, sKey };
+M._acc = { saveA, avatar, stats, cloudErr, rnd, pbk, passModal, sKey, studentLogin, adminLogin };
 /* ---------- إعدادات المدير داخل صفحة الإعدادات ---------- */
 const _settings = M.views.settings;
 M.views.settings = () => { const r = _settings(); if (M.session && M.session.role === 'admin') r.insertBefore(h('div', { class: 'card' }, h('h2', null, 'حساب المدير'), h('p', { class: 'mut' }, 'غيّر اسم المستخدم ورمز مرور المدير، وأدِر حسابات الطلاب.'),
@@ -3167,8 +3185,10 @@ const fmtT = ts => ts ? new Date(ts).toLocaleTimeString('ar-u-nu-latn', { hour: 
 const fmtDT = ts => ts ? fmtD(ts) + ' ' + fmtT(ts) : '—';
 const mins = n => { n = Math.round(n || 0); return n >= 60 ? Math.floor(n / 60) + ' س ' + (n % 60) + ' د' : n + ' د'; };
 const PAGE = { home: 'الرئيسية', quran: 'القرآن', quranPick: 'اختيار سورة', hadith: 'الحديث', hadithBook: 'كتاب حديث', hadithView: 'قراءة درس', poetry: 'المتون المنظومة', poemBook: 'متن منظوم', session: 'جلسة حفظ', review: 'المراجعة', tests: 'الاختبارات', testRun: 'اختبار', exam: 'اختبار متن', library: 'مكتبتي', book: 'كتاب', stats: 'الإحصائيات', settings: 'الإعدادات', profile: 'الملف الشخصي', achievements: 'الإنجازات' };
-const KIND = { login: 'دخول إلى التطبيق', logout: 'خروج من التطبيق', page: 'فتح صفحة', read: 'قراءة درس', memorized: 'حفظ مقطع', reviewed: 'مراجعة', skipped: 'تجاوز درس', exam: 'اختبار', completed: 'إتمام مقرر', passed: 'اجتياز مستوى', helped: 'مساعدة', attempts: 'محاولات استظهار', heartbeat: 'نشاط' };
-const ACT = { 'admin.login': 'دخول المدير', 'admin.logout': 'خروج المدير', 'admin.creds': 'تغيير بيانات المدير', 'student.create': 'إضافة طالب', 'student.update': 'تعديل بيانات طالب', 'student.delete': 'حذف طالب (أُرشف)', 'student.reset': 'تصفير تقدّم طالب', 'fixes.save': 'تصحيح نصوص المتون', 'view.student': 'اطّلع على ملف طالب', 'view.dashboard': 'فتح لوحة المدير', 'view.report': 'فتح التقارير', 'export.report': 'تصدير تقرير', 'view.audit': 'فتح سجل العمليات', 'view.page': 'فتح صفحة' };
+const KIND = { login: 'دخول إلى التطبيق', logout: 'خروج من التطبيق', page: 'فتح صفحة', read: 'قراءة درس', memorized: 'حفظ مقطع', reviewed: 'مراجعة', skipped: 'تجاوز درس', exam: 'اختبار', completed: 'إتمام مقرر', passed: 'اجتياز مستوى', helped: 'مساعدة', attempts: 'محاولات استظهار', heartbeat: 'نشاط', approved: 'اعتماد', biometric_on: 'فعّل الدخول بالبصمة', biometric_off: 'أوقف الدخول بالبصمة' };
+const ACT = { 'staff.login': 'دخول عضو طاقم', 'staff.create': 'إضافة عضو طاقم', 'staff.update': 'تعديل عضو طاقم', 'staff.delete': 'حذف عضو طاقم (أُرشف)', 'approve': 'اعتماد إنجاز طالب', 'backup.create': 'إنشاء نسخة احتياطية', 'backup.export': 'تنزيل نسخة احتياطية', 'backup.restore': 'استعادة نسخة احتياطية', 'biometric.enable': 'تفعيل بصمة لحساب', 'biometric.disable': 'إيقاف بصمة لحساب', 'biometric.revoke': 'إلغاء بصمة جهاز', 'admin.login': 'دخول المدير', 'admin.logout': 'خروج المدير', 'admin.creds': 'تغيير بيانات المدير', 'student.create': 'إضافة طالب', 'student.update': 'تعديل بيانات طالب', 'student.delete': 'حذف طالب (أُرشف)', 'student.reset': 'تصفير تقدّم طالب', 'fixes.save': 'تصحيح نصوص المتون', 'view.student': 'اطّلع على ملف طالب', 'view.dashboard': 'فتح لوحة المدير', 'view.report': 'فتح التقارير', 'export.report': 'تصدير تقرير', 'view.audit': 'فتح سجل العمليات', 'view.page': 'فتح صفحة' };
+const APR = { read: 'قراءة', memorized: 'حفظ', reviewed: 'مراجعة', completed: 'إتمام مقرر', level_passed: 'تجاوز مستوى', exam_passed: 'نجاح اختبار', helped: 'مساعدة' };
+X.APR = APR;
 const CH = { name: 'الاسم', user: 'اسم المستخدم', level: 'المستوى', section: 'القسم', active: 'حالة الحساب', photo: 'الصورة', permissions: 'الصلاحيات', password: 'كلمة المرور' };
 const cloudOn = () => !!(M.cloudAdmin && M._apw);
 const rpc = (fn, a) => C.rpc(fn, Object.assign({ p_pw: M._apw }, a));
@@ -3265,6 +3285,7 @@ M.views.adminStudentView = ({ id }) => {
       const lab = e => { const d = e.detail || {}; let t = KIND[e.kind] || e.kind;
         if (e.kind === 'page') t += ': ' + (PAGE[e.page] || e.page); if (e.kind === 'logout' && d.secs != null) t += ' — مدة الجلسة ' + mins(d.secs / 60);
         if (e.kind === 'memorized') t += ': ' + (d.label || ''); if (e.kind === 'exam') t += ': ' + (d.title || '') + ' — ' + Math.round(d.score || 0) + '/100' + (d.pass ? ' (ناجح)' : ' (لم ينجح)') + (d.by ? ' · اعتمدها ' + d.by : '');
+        if (e.kind === 'approved') t += ' ' + (APR[e.page] || e.page) + (d.item ? ': ' + d.item : '') + ' — بواسطة ' + (d.by || '') + (d.role === 'teacher' ? ' (مدرّس)' : d.role === 'admin' ? ' (مدير)' : '') + (d.note ? ' — ' + d.note : '');
         if (e.kind === 'completed') t += ': ' + (d.title || ''); if (e.kind === 'attempts') t += ': ' + (d.n || 0); return t; };
       act.replaceChildren(h('h3', null, 'سجل النشاط'), ...(evs && evs.length ? evs.map(e => h('div', { class: 'tl' }, h('i', { class: 'dot ' + e.kind }), h('div', { class: 'grow' }, lab(e)), h('small', null, fmtDT(e.ts)))) : [h('div', { class: 'hint' }, 'لا يوجد نشاط مسجَّل بعد — يبدأ التسجيل عند دخول الطالب بالنسخة الجديدة.')]));
     }).catch(e => { act.replaceChildren(h('h3', null, 'سجل النشاط'), h('div', { class: 'hint' }, X.cloudErr(e))); });
@@ -3317,6 +3338,8 @@ M.views.adminReport = ({ id } = {}) => {
     h('div', { class: 'row wrap noprint', style: { gap: '8px', marginTop: '10px' } }, M.btn('طباعة / حفظ PDF', print, { cls: 'gold' }), M.btn('تصدير Excel', xls, { cls: 'soft' }), M.btn('تصدير CSV', csv, { cls: 'soft' })));
 };
 
+X.rep = { download, esc, audit, fmtD, fmtDT, mins, rpc, cloudOn, pill, tile, load, rows, st };
+
 /* ميل ثلاثي الأبعاد خفيف عند تمرير المؤشر (للحواسيب فقط) */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const t = e.target.closest && e.target.closest('.tilt,.gw-card'); if (!t) return;
@@ -3324,6 +3347,251 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     t.style.transform = 'perspective(700px) rotateY(' + (x * 8).toFixed(1) + 'deg) rotateX(' + (-y * 8).toFixed(1) + 'deg) translateY(-3px)'; }, { passive: true });
   document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('.tilt,.gw-card'); if (t && !t.contains(e.relatedTarget)) t.style.transform = ''; });
 }
+})();
+
+'use strict';
+/* MINHAJ — الأدوار والطاقم، اعتماد الإنجازات بالاسم، أجهزة البصمة، النسخ الاحتياطي والاستعادة، تقارير الفترات ونشاط الطاقم. */
+(() => {
+const X = M._acc, C = M.cloud, R = X.rep, APR = X.APR;
+const { fmtD, fmtDT, mins, rpc, cloudOn, audit, tile, esc, download } = R;
+const ROLE = { super: 'المدير الأعلى', admin: 'مدير', teacher: 'مدرّس' };
+const need = () => h('div', { class: 'screen' }, h('div', { class: 'card' }, h('div', { class: 'hint' }, 'يتطلب الاتصال بالسحابة وتسجيل الدخول.'), M.btn('رجوع', () => M.go('adminHome'), { cls: 'ghost sm', icon: 'back' })));
+const back = (to, label) => h('div', { class: 'row', style: { marginBottom: '10px' } }, M.btn(label || 'رجوع', () => M.go(to || 'adminHome'), { cls: 'ghost sm', icon: 'back' }));
+const err = e => X.cloudErr(e);
+const btnByText = (root, t) => [...root.querySelectorAll('button')].find(b => b.textContent.includes(t));
+const input = (v, ph, o) => h('input', Object.assign({ value: v || '', placeholder: ph, autocomplete: 'off' }, o || {}));
+
+/* ---------- لوحة المدير حسب الدور ---------- */
+const _home = M.views.adminHome;
+M.views.adminHome = () => {
+  const r = _home(), rk = M.rank(), sr = M.sr();
+  const hero = r.querySelector('.hero > div'); if (hero && sr !== 'super') hero.textContent = (sr === 'teacher' ? 'لوحة المدرّس' : 'لوحة المدير') + ' — ' + (M.session.name || '');
+  if (sr !== 'super' && hero) { const sub = hero.nextElementSibling; if (sub) sub.textContent += ' · دورك: ' + ROLE[sr] + (sr === 'teacher' && M.session.scope && ((M.session.scope.levels || []).length || (M.session.scope.sections || []).length) ? ' · نطاقك: ' + [].concat(M.session.scope.levels || [], M.session.scope.sections || []).join('، ') : ''); }
+  const add = btnByText(r, 'إضافة طالب'), wrap = add && add.parentElement;
+  if (rk < 2 && add) add.remove();
+  if (rk < 3) { const a = btnByText(r, 'سجل العمليات الإدارية'); if (a) a.remove(); const c = btnByText(r, 'بيانات المدير ورمز المرور'); if (c) c.remove(); }
+  if (wrap) {
+    const mk = (t, to, cls, ic) => M.btn(t, () => M.go(to), { cls: cls || 'soft', icon: ic });
+    const first = btnByText(r, 'صفحتي الشخصية');
+    const extra = [mk('تقارير الفترات', 'adminPeriod')];
+    if (rk >= 2) extra.push(mk('أجهزة البصمة', 'adminDevices'));
+    if (rk >= 3) extra.push(mk('الطاقم والصلاحيات', 'adminStaff', 'soft', 'lock'), mk('النسخ الاحتياطي والاستعادة', 'adminBackup'));
+    extra.forEach(b => wrap.insertBefore(b, first || null));
+  }
+  return r;
+};
+
+/* ---------- ملف الطالب: اعتماد بالاسم وإلغاء البصمة ---------- */
+const _sv = M.views.adminStudentView;
+M.views.adminStudentView = p => {
+  const r = _sv(p), box = r.firstChild; if (!box || !box.children.length) return r;
+  const id = p.id, rk = M.rank();
+  if (rk < 2) { const e = btnByText(r, 'تعديل الحساب'); if (e) e.remove(); }
+  const kind = h('select', null, ...Object.entries(APR).map(([k, l]) => h('option', { value: k }, l))), item = input('', 'العنصر (مثال: سورة الملك، الحديث 5، المستوى الأول)'), note = input('', 'ملاحظة (اختيارية)');
+  const list = h('div'), card = h('div', { class: 'card' }, h('h3', null, 'اعتماد الإنجاز بالاسم'), h('div', { class: 'hint' }, 'يُسجَّل اسمك وتاريخ الاعتماد ولا يمكن تعديله.'), kind, item, note,
+    h('div', { class: 'row wrap', style: { gap: '8px', margin: '8px 0' } }, M.btn('اعتماد', async () => {
+      if (!cloudOn()) return M.toast('يتطلب الاتصال بالسحابة', 'err');
+      try { const ok = await rpc('mj_staff_approve', { p_id: id, p_kind: kind.value, p_item: item.value, p_note: note.value }); if (!ok) return M.toast('رُفض الاعتماد (خارج نطاقك)', 'err'); M.toast('تم الاعتماد', 'ok'); item.value = ''; note.value = ''; load(); } catch (e) { M.toast(err(e), 'err'); } }, { cls: 'gold', icon: 'check' }),
+      rk >= 2 ? M.btn('إلغاء بصمات هذا الطالب', async () => { if (!(await M.confirm('إلغاء كل أجهزة الدخول بالبصمة لهذا الطالب؟ سيدخل برمز المرور.', 'إلغاء', true))) return;
+        try { const n = await rpc('mj_dev_revoke', { p_dev: null, p_owner: id }); M.toast(n > 0 ? 'أُلغي (' + n + ')' : 'لا أجهزة مفعّلة', 'ok'); } catch (e) { M.toast(err(e), 'err'); } }, { cls: 'soft' }) : null), list);
+  const load = () => { if (!cloudOn()) return; rpc('mj_admin_activity', { p_id: id, p_limit: 300 }).then(evs => {
+    const a = (evs || []).filter(e => e.kind === 'approved');
+    list.replaceChildren(...(a.length ? [h('h4', null, 'سجل الاعتمادات'), ...a.map(e => { const d = e.detail || {}; return h('div', { class: 'gw-row' }, h('div', { class: 'grow' }, h('b', null, (APR[e.page] || e.page) + (d.item ? ': ' + d.item : '')), h('div', { class: 'hint', style: { margin: 0 } }, 'اعتمده: ' + (d.by || '') + (d.role === 'teacher' ? ' (مدرّس)' : d.role === 'admin' ? ' (مدير)' : ' (المدير الأعلى)') + ' · ' + fmtDT(e.ts) + (d.note ? ' · ' + d.note : ''))), h('span', { class: 'pill ok' }, 'معتمد')); })] : [h('div', { class: 'hint' }, 'لا اعتمادات بعد.')])); }).catch(() => { }); };
+  load(); box.insertBefore(card, box.lastChild); return r;
+};
+
+/* ---------- الطاقم والصلاحيات (المدير الأعلى) ---------- */
+M.views.adminStaff = () => {
+  M.setTitle('الطاقم والصلاحيات'); audit('view.page', 'staff'); if (!cloudOn()) return need();
+  const list = h('div', null, h('div', { class: 'hint' }, 'جارٍ التحميل…'));
+  rpc('mj_staff_list').then(rs => { if (!rs) return; list.replaceChildren(...(rs.length ? rs.map(s => h('button', { class: 'adm-row', onclick: () => M.go('adminStaffEdit', { id: s.id, s }) },
+    h('div', { class: 'grow' }, h('b', null, s.name), h('div', { class: 'hint', style: { margin: 0 } }, '@' + s.user + ' · ' + ROLE[s.role] + (s.scope && ((s.scope.levels || []).length || (s.scope.sections || []).length) ? ' · نطاق: ' + [].concat(s.scope.levels || [], s.scope.sections || []).join('، ') : ' · كل الطلاب')),
+      h('div', { class: 'hint', style: { margin: 0 } }, 'آخر دخول: ' + fmtDT(s.last_login))), h('span', { class: 'pill ' + (s.active ? 'ok' : 'off') }, s.active ? 'نشط' : 'موقوف'))) : [h('div', { class: 'hint' }, 'لم تُضف أي أدوار بعد.')])); }).catch(e => list.replaceChildren(h('div', { class: 'hint' }, err(e))));
+  return h('div', { class: 'screen' }, back(), h('div', { class: 'card' }, h('h3', null, 'الطاقم والصلاحيات'),
+    h('div', { class: 'hint' }, 'المدير الأعلى: كل شيء. مدير: يضيف الطلاب ويعدّلهم ويُجري التقارير والاختبارات ويلغي البصمات. مدرّس: يطّلع على طلابه (ويمكن حصره بمستوى/قسم) ويعتمد إنجازاتهم ويُجري الاختبارات ويصدّر التقارير، دون تعديل الحسابات.'),
+    M.btn('إضافة عضو', () => M.go('adminStaffEdit', { id: 'new' }), { cls: 'gold', icon: 'plus' }), list));
+};
+M.views.adminStaffEdit = ({ id, s }) => {
+  M.setTitle('عضو طاقم'); if (!cloudOn()) return need(); const isNew = id === 'new', S = s || { role: 'teacher', active: true, scope: null };
+  const name = input(S.name, 'الاسم الكامل', { maxlength: 60 }), user = input(S.user, 'اسم المستخدم', { dir: 'ltr' }), pw = input('', isNew ? 'رمز المرور (6 أحرف على الأقل)' : 'رمز جديد — اتركه فارغاً للإبقاء', { dir: 'ltr', type: 'text' });
+  const role = h('select', null, h('option', { value: 'teacher' }, 'مدرّس'), h('option', { value: 'admin' }, 'مدير')); role.value = S.role;
+  const lv = input(((S.scope || {}).levels || []).join('، '), 'المستويات المسموحة (اتركه فارغاً = كلها) مفصولة بفاصلة'), sc = input(((S.scope || {}).sections || []).join('، '), 'الأقسام/الحلقات المسموحة (فارغ = كلها)');
+  let active = S.active !== false; const chk = h('input', { type: 'checkbox', checked: active, onchange: e => { active = e.target.checked; } });
+  const parse = v => v.split(/[,،]/).map(x => x.trim()).filter(Boolean);
+  const save = async () => { try {
+    const scope = role.value === 'teacher' ? { levels: parse(lv.value), sections: parse(sc.value) } : null;
+    const r = await rpc('mj_staff_save', { p_staff: { id: isNew ? null : id, name: name.value, user: user.value, role: role.value, active, scope }, p_spw: pw.value });
+    const msg = { dup: 'اسم المستخدم مستخدم من قبل', nopw: 'رمز المرور 6 أحرف على الأقل', invalid: 'أكمل الاسم واسم المستخدم', denied: 'رُفض' }[r];
+    if (r !== 'ok') return M.toast(msg || 'تعذّر الحفظ', 'err'); M.toast('تم الحفظ', 'ok'); M.go('adminStaff'); } catch (e) { M.toast(err(e), 'err'); } };
+  return h('div', { class: 'screen' }, back('adminStaff'), h('div', { class: 'card' }, h('h3', null, isNew ? 'إضافة عضو طاقم' : 'تعديل: ' + S.name), name, user, pw, role, h('div', { class: 'hint' }, 'نطاق المدرّس (يُطبَّق في الخادم): يرى الطلاب الذين مستواهم أو قسمهم ضمن القوائم.'), lv, sc,
+    h('label', { class: 'gw-chk' }, chk, h('span', null, 'الحساب نشط')),
+    h('div', { class: 'row wrap', style: { gap: '8px', marginTop: '10px' } }, M.btn('حفظ', save, { cls: 'gold', icon: 'check' }),
+      isNew ? null : M.btn('حذف العضو', async () => { if (!(await M.confirm('حذف «' + S.name + '»؟ يُحفظ في الأرشيف وتُلغى أجهزته.', 'حذف', true))) return; try { await rpc('mj_staff_delete', { p_id: id }); M.go('adminStaff'); } catch (e) { M.toast(err(e), 'err'); } }, { cls: 'danger', icon: 'trash' }))));
+};
+
+/* ---------- أجهزة البصمة ---------- */
+M.views.adminDevices = () => {
+  M.setTitle('أجهزة البصمة'); audit('view.page', 'devices'); if (!cloudOn()) return need();
+  const list = h('div', null, h('div', { class: 'hint' }, 'جارٍ التحميل…'));
+  const draw = () => rpc('mj_dev_list').then(ds => { if (!ds) return; list.replaceChildren(...(ds.length ? ds.map(d => h('div', { class: 'gw-row' }, h('div', { class: 'grow' }, h('b', null, d.name + (d.sid ? ' · ' + d.sid : '')),
+    h('div', { class: 'hint', style: { margin: 0 } }, ({ student: 'طالب', staff: 'طاقم', admin: 'مدير أعلى' }[d.kind]) + ' · ' + (d.label || 'جهاز') + ' · موافقة: ' + fmtD(d.consent) + ' · آخر استخدام: ' + fmtDT(d.last_used))),
+    d.revoked ? h('span', { class: 'pill off' }, 'ملغى') : M.btn('إلغاء', async () => { if (!(await M.confirm('إلغاء هذا الجهاز؟ سيدخل صاحبه برمز المرور.', 'إلغاء', true))) return; try { await rpc('mj_dev_revoke', { p_dev: d.id, p_owner: null }); draw(); } catch (e) { M.toast(err(e), 'err'); } }, { cls: 'danger sm' }))) : [h('div', { class: 'hint' }, 'لا أجهزة مفعّلة بالبصمة بعد.')])); }).catch(e => list.replaceChildren(h('div', { class: 'hint' }, err(e))));
+  draw(); return h('div', { class: 'screen' }, back(), h('div', { class: 'card' }, h('h3', null, 'أجهزة الدخول بالبصمة / الوجه'), h('div', { class: 'hint' }, 'لا تُخزَّن أي بيانات بيومترية؛ الجهاز يحمل رمزاً عشوائياً يمكن إلغاؤه هنا فوراً.'), list));
+};
+
+/* ---------- النسخ الاحتياطي والاستعادة (المدير الأعلى) ---------- */
+M.views.adminBackup = () => {
+  M.setTitle('النسخ الاحتياطي'); audit('view.page', 'backup'); if (!cloudOn()) return need();
+  const list = h('div'), label = input('', 'وصف النسخة (اختياري)', { maxlength: 60 });
+  const jfile = n => 'minhaj-backup-' + n + '-' + new Date().toISOString().slice(0, 10) + '.json';
+  const save = async (idv, n) => { try { const d = await rpc('mj_admin_backup_get', { p_id: idv }); if (!d) return M.toast('لا بيانات', 'err'); await download(jfile(n), new Blob([JSON.stringify(d)], { type: 'application/json' })); } catch (e) { M.toast(err(e), 'err'); } };
+  const restore = async (idv, data) => { if (!(await M.confirm('ستُستعاد بيانات الطلاب والتقدّم والتصحيحات من هذه النسخة (تحديث وإضافة فقط، لا حذف). تُنشأ نسخة «قبل الاستعادة» تلقائياً للرجوع إليها. متابعة؟', 'استعادة', true))) return;
+    try { const r = await rpc('mj_admin_restore', { p_id: idv, p_data: data }); if (!r || r.error) return M.toast('فشلت الاستعادة: ' + ((r && r.error) || 'رُفض'), 'err'); M.toast('تمت الاستعادة: ' + r.students + ' طالب، ' + (r.state || 0) + ' حالة تقدّم', 'ok'); draw(); } catch (e) { M.toast(err(e), 'err'); } };
+  const draw = () => rpc('mj_admin_backup_list').then(bs => { if (!bs) return; list.replaceChildren(...(bs.length ? bs.map(b => h('div', { class: 'gw-row' }, h('div', { class: 'grow' }, h('b', null, (b.label || 'نسخة') + ' #' + b.id), h('div', { class: 'hint', style: { margin: 0 } }, fmtDT(b.ts) + ' · ' + b.students + ' طالب · ' + b.state + ' تقدّم · بواسطة ' + (b.by || ''))),
+    M.btn('تنزيل', () => save(b.id, b.id), { cls: 'soft sm' }), M.btn('استعادة', () => restore(b.id, null), { cls: 'gold sm' }))) : [h('div', { class: 'hint' }, 'لا نسخ بعد.')])); }).catch(e => list.replaceChildren(h('div', { class: 'hint' }, err(e))));
+  const file = h('input', { type: 'file', accept: 'application/json,.json', style: { display: 'none' }, onchange: async e => { const f = e.target.files[0]; if (!f) return; try { restore(null, JSON.parse(await f.text())); } catch (x) { M.toast('ملف غير صالح', 'err'); } e.target.value = ''; } });
+  draw();
+  return h('div', { class: 'screen' }, back(), h('div', { class: 'card' }, h('h3', null, 'النسخ الاحتياطي والاستعادة'),
+    h('div', { class: 'hint' }, 'تُؤخذ نسخة تلقائية مرة كل 24 ساعة عند دخول المدير، ولا تُحذف النسخ القديمة. تشمل الحسابات والتقدّم والتصحيحات. سجل التدقيق وسجل النشاط لا يُستبدلان ولا يُحذفان عند الاستعادة. ⚠ الملفات المنزّلة تحوي تجزئات كلمات المرور فاحفظها في مكان آمن.'),
+    label, h('div', { class: 'row wrap', style: { gap: '8px', margin: '8px 0' } }, M.btn('إنشاء نسخة الآن', async () => { try { const i = await rpc('mj_admin_snapshot', { p_label: label.value }); M.toast(i ? 'تم إنشاء النسخة #' + i : 'تعذّر', i ? 'ok' : 'err'); label.value = ''; draw(); } catch (e) { M.toast(err(e), 'err'); } }, { cls: 'gold', icon: 'plus' }),
+      M.btn('تنزيل نسخة كاملة (مع السجلات)', () => save(null, 'full'), { cls: 'soft' }), M.btn('استعادة من ملف', () => file.click(), { cls: 'soft' }), file)), h('div', { class: 'card' }, h('h3', null, 'النسخ المحفوظة في السحابة'), list));
+};
+
+/* ---------- تقارير الفترات ونشاط الطاقم ---------- */
+const iso = d => d.toISOString().slice(0, 10), dAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+const PER = { range: 'week', from: dAgo(6), to: iso(new Date()), tab: 'act', data: null, key: '' };
+const RT = { act: ['نشاط الطلاب', ['الرقم', 'الاسم', 'المستوى', 'القسم', 'مرات الدخول', 'أيام الحضور', 'دقائق الدراسة', 'مقاطع محفوظة', 'اختبارات', 'اعتمادات'], s => [s.sid, s.name, s.level, s.section, s.logins, s.days, s.mins, s.memorized, s.exams, s.approvals]],
+  read: ['المقروء وغير المقروء', ['الرقم', 'الاسم', 'القسم', 'القراءة في الفترة', 'دقائق الدراسة', 'مقاطع محفوظة'], s => [s.sid, s.name, s.section, s.mins > 0 ? 'قرأ' : 'لم يقرأ', s.mins, s.memorized]],
+  att: ['الحضور', ['الرقم', 'الاسم', 'الحالة', 'أيام الحضور', 'مرات الدخول'], s => [s.sid, s.name, s.active ? 'نشط' : 'متوقف', s.days, s.logins]],
+  staff: ['نشاط الطاقم', ['الاسم', 'الدور', 'عدد العمليات', 'مرات الدخول', 'عمليات على الطلاب', 'اعتمادات', 'اطّلاعات', 'تصديرات', 'آخر عملية'], s => [s.actor, ROLE[s.role] || s.role, s.actions, s.logins, s.student_ops, s.approvals, s.views, s.exports, fmtDT(s.last_action)]] };
+M.views.adminPeriod = () => {
+  M.setTitle('تقارير الفترات'); audit('view.report', 'period'); if (!cloudOn()) return need();
+  let alive = true; M.cleanups.push(() => { alive = false; document.body.classList.remove('printing-report'); });
+  const tabs = Object.keys(RT).filter(k => k !== 'staff' || M.rank() >= 3); if (!tabs.includes(PER.tab)) PER.tab = 'act';
+  const key = PER.tab + PER.from + PER.to;
+  if (PER.key !== key) { PER.key = key; PER.data = null; rpc(PER.tab === 'staff' ? 'mj_admin_staff_report' : 'mj_admin_period', { p_from: PER.from, p_to: PER.to }).then(d => { if (alive && PER.key === key) { PER.data = d || []; M._alSkip = true; M.rerender(); } }).catch(e => { if (alive) { PER.data = []; PER.er = err(e); M._alSkip = true; M.rerender(); } }); }
+  if (M._alSkip) M._alSkip = false;
+  const [title, head, fn] = RT[PER.tab], data = (PER.data || []).map(fn), period = PER.from + ' → ' + PER.to;
+  const set = (k, f, t) => { PER.range = k; PER.from = f; PER.to = t; M.rerender(); };
+  const table = h('table', { class: 'rep' }, h('thead', null, h('tr', null, head.map(x => h('th', null, x)))), h('tbody', null, data.map(r => h('tr', null, r.map(c => h('td', null, c == null || c === '' ? '—' : String(c)))))));
+  const name = 'minhaj-' + PER.tab + '-' + PER.from + '_' + PER.to;
+  const xls = async () => { audit('export.report', null, { report: PER.tab, period }); const html = '<html dir="rtl"><head><meta charset="utf-8"></head><body><h3>' + esc(title) + ' — ' + period + '</h3><table border="1"><tr>' + head.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr>' + data.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></body></html>'; await download(name + '.xls', new Blob(['﻿' + html], { type: 'application/vnd.ms-excel;charset=utf-8' })); };
+  const csv = async () => { audit('export.report', null, { report: PER.tab, fmt: 'csv', period }); const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; await download(name + '.csv', new Blob(['﻿' + [head, ...data].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); };
+  const print = async () => { audit('export.report', null, { report: PER.tab, fmt: 'print', period }); document.body.classList.add('printing-report'); const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.PrintPage; try { if (P && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) await P.print({ name: title }); else window.print(); } catch (e) { M.toast('تعذّرت الطباعة', 'err'); } };
+  const df = h('input', { type: 'date', value: PER.from, onchange: e => set('custom', e.target.value || PER.from, PER.to) }), dt = h('input', { type: 'date', value: PER.to, onchange: e => set('custom', PER.from, e.target.value || PER.to) });
+  const today = iso(new Date());
+  return h('div', { class: 'screen' }, h('div', { class: 'noprint' }, back()),
+    h('div', { class: 'seg noprint' }, tabs.map(k => h('button', { class: k === PER.tab ? 'on' : '', onclick: () => { PER.tab = k; M.rerender(); } }, RT[k][0]))),
+    h('div', { class: 'chips noprint' }, [['day', 'اليوم', today, today], ['week', 'آخر 7 أيام', dAgo(6), today], ['month', 'آخر 30 يوماً', dAgo(29), today]].map(([k, l, f, t]) => h('button', { class: 'chip' + (PER.range === k ? ' on' : ''), onclick: () => set(k, f, t) }, l))),
+    h('div', { class: 'row wrap noprint', style: { gap: '8px', margin: '6px 0' } }, h('span', { class: 'hint' }, 'من'), df, h('span', { class: 'hint' }, 'إلى'), dt),
+    h('div', { class: 'card rep-wrap' }, h('h3', null, 'معهد البخاري — ' + title), h('div', { class: 'hint' }, 'الفترة: ' + period + ' · ' + data.length + ' سطر' + (PER.data === null ? ' (جارٍ التحميل…)' : '')), PER.er ? h('div', { class: 'hint' }, PER.er) : null, h('div', { class: 'tblscroll' }, table)),
+    h('div', { class: 'row wrap noprint', style: { gap: '8px', marginTop: '10px' } }, M.btn('طباعة / حفظ PDF', print, { cls: 'gold' }), M.btn('تصدير Excel', xls, { cls: 'soft' }), M.btn('تصدير CSV', csv, { cls: 'soft' })));
+};
+})();
+
+'use strict';
+/* MINHAJ — الدخول بالبصمة / الوجه.
+   لا يقرأ التطبيق ولا الخادم أي بيانات بيومترية ولا يخزّنها: نظام الهاتف وحده يتحقق من المستخدم (BiometricPrompt في أندرويد، WebAuthn في المتصفح).
+   ما يُخزَّن: رمز جهاز عشوائي قابل للإلغاء (مجزَّأ في الخادم)، مشفّر على الهاتف بمفتاح AndroidKeyStore مرتبط بالمصادقة البيومترية.
+   كلمة المرور تبقى متاحة دائماً كبديل، ويستطيع المستخدم أو المدير إلغاء التفعيل في أي وقت. */
+(() => {
+const X = M._acc, C = M.cloud, NS = 'minhaj.bio.';
+const rd = o => { try { return JSON.parse(localStorage.getItem(NS + o)); } catch (e) { return null; } };
+const wr = (o, v) => { try { v ? localStorage.setItem(NS + o, JSON.stringify(v)) : localStorage.removeItem(NS + o); } catch (e) { } };
+const nat = () => window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.Biometric || null;
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const fail = (msg, code) => { const e = new Error(msg); e.code = code; return e; };
+const QUIET = new Set(['cancelled', 'error10', 'error13', 'error5', 'NotAllowedError']);
+
+const caps = async () => {
+  const n = nat();
+  if (n) { try { const r = await n.available(); return { kind: 'native', ok: !!r.available, mode: r.mode }; } catch (e) { return { kind: 'native', ok: false }; } }
+  if (window.PublicKeyCredential && /^https:/.test(location.protocol)) { try { return { kind: 'web', ok: await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(), mode: 'web' }; } catch (e) { } }
+  return { kind: 'none', ok: false };
+};
+const ownerOf = () => { const s = M.session; if (!s) return null; if (s.role === 'student') return s.id; return s.sr && s.sr !== 'super' ? 'st:' + s.id : 'admin'; };
+
+async function enable(owner, label, pw, who) {
+  const cp = await caps(); if (!cp.ok) throw fail('هذا الجهاز لا يدعم البصمة/الوجه أو لم تُسجَّل بصمة في إعداداته', 'unavailable');
+  const r = await C.rpc('mj_dev_register', { p_owner: owner, p_pw: pw, p_label: label }); if (!r) throw fail('رمز المرور غير صحيح', 'badpw');
+  const cred = 'dv:' + r.dev + ':' + r.tok; let rec;
+  try {
+    if (cp.kind === 'native') { const o = await nat().enroll({ alias: 'mj_' + owner, token: r.tok, title: 'تفعيل الدخول بالبصمة / الوجه', cancel: 'إلغاء' }); rec = { dev: r.dev, kind: 'native', mode: o.mode }; }
+    else {
+      const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'منهاج', id: location.hostname }, user: { id: rnd(16), name: String(owner).slice(0, 60), displayName: who.name || 'منهاج' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
+      if (!c) throw fail('لم يكتمل التسجيل', 'cancelled'); rec = { dev: r.dev, kind: 'web', cid: b64(c.rawId), tok: r.tok };
+    }
+  } catch (e) { try { await C.rpc('mj_dev_revoke_self', { p_owner: owner, p_pw: cred, p_dev: r.dev }); } catch (x) { } throw e.code ? e : fail(e.message || 'تعذّر التفعيل', e.name); }
+  wr(owner, Object.assign(rec, { user: who.user || '', name: who.name || '', at: Date.now() }));
+}
+async function unlock(owner) {
+  const rec = rd(owner); if (!rec) throw fail('غير مفعّل', 'none'); let tok;
+  try {
+    if (rec.kind === 'native') { const n = nat(); if (!n) throw fail('غير متاح', 'unavailable'); tok = (await n.unlock({ alias: 'mj_' + owner, title: 'التحقق من هويتك', cancel: 'استخدام كلمة المرور' })).token; }
+    else { const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(rec.cid) }], userVerification: 'required', rpId: location.hostname, timeout: 60000 } }); if (!a) throw fail('أُلغي', 'cancelled'); tok = rec.tok; }
+  } catch (e) { if (e.code === 'invalidated') { wr(owner, null); throw fail('تغيّرت بصمات الجهاز — فعّل الدخول بالبصمة من جديد من الإعدادات', 'invalidated'); } throw e.code ? e : fail(e.message || 'فشل التحقق', e.name || 'error'); }
+  return 'dv:' + rec.dev + ':' + tok;
+}
+async function disable(owner, pw) {
+  const rec = rd(owner); let srv = true;
+  if (rec) { try { srv = await C.rpc('mj_dev_revoke_self', { p_owner: owner, p_pw: pw, p_dev: rec.dev }); } catch (e) { srv = false; }
+    try { if (rec.kind === 'native' && nat()) await nat().remove({ alias: 'mj_' + owner }); } catch (e) { } wr(owner, null); }
+  return srv;
+}
+M.bio = { caps, enable, unlock, disable, has: o => !!rd(o), rec: rd };
+
+/* ---------- الدخول من البوابة ---------- */
+const note = (m, msg, code) => { if (!QUIET.has(code) && m && m.err) m.err.textContent = msg; };
+const _gs = M.gwStudent, _ga = M.gwAdmin;
+M.gwStudent = st => {
+  if (!rd(st.id)) return _gs(st);
+  let m, busy = false;
+  const go = async () => { if (busy) return; busy = true;
+    try { const cred = await unlock(st.id); m.err.textContent = ''; const ok = await X.studentLogin(st, cred);
+      if (ok) m.close(); else { wr(st.id, null); m.err.textContent = 'أُلغي الدخول بالبصمة لهذا الحساب — أدخل رمز المرور'; } }
+    catch (e) { note(m, e.message, e.code); } busy = false; };
+  m = _gs(st, [M.btn('🔐 الدخول بالبصمة / الوجه', go, { cls: 'soft' })]); setTimeout(go, 400); return m;
+};
+M.gwAdmin = () => {
+  const keys = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k === NS + 'admin' || k.startsWith(NS + 'st:'))) keys.push(k.slice(NS.length)); }
+  if (!keys.length) return _ga();
+  let m, busy = false;
+  const go = async o => { if (busy) return; busy = true; const rec = rd(o);
+    try { const cred = await unlock(o); m.err.textContent = ''; const ok = await X.adminLogin(rec.user, cred);
+      if (ok) m.close(); else { wr(o, null); m.err.textContent = 'أُلغي الدخول بالبصمة لهذا الحساب — أدخل رمز المرور'; } }
+    catch (e) { note(m, e.message, e.code); } busy = false; };
+  m = _ga(keys.map(o => M.btn('🔐 بصمة / وجه: ' + (rd(o).name || rd(o).user || o), () => go(o), { cls: 'soft' })));
+  if (keys.length === 1) setTimeout(() => go(keys[0]), 400); return m;
+};
+
+/* ---------- بطاقة التفعيل في الإعدادات ---------- */
+const CONSENT = 'عند التفعيل يستخدم التطبيق نظام التعرّف في هاتفك (بصمة الإصبع أو الوجه) للتحقق من هويتك فقط. لا يحصل التطبيق ولا الخادم على بصمتك أو صورة وجهك ولا يخزّنهما؛ يُحفظ على هاتفك رمز عشوائي مشفّر يمكنك أو مدير المعهد إلغاءه في أي وقت. كلمة المرور تبقى متاحة دائماً.';
+function card() {
+  const o = ownerOf(); if (!o) return null;
+  const s = M.session, who = s.role === 'student' ? { name: (M.student() || {}).name, user: (M.student() || {}).user } : { name: s.name || M.A.admin.name, user: s.user || M.A.admin.user };
+  const box = h('div', { class: 'card' }, h('h2', null, 'الدخول بالبصمة / الوجه'));
+  const draw = async () => {
+    const cp = await caps(), rec = rd(o), kids = [h('h2', null, 'الدخول بالبصمة / الوجه')];
+    if (rec) {
+      kids.push(h('p', { class: 'mut' }, '✔ مفعّل على هذا الجهاز منذ ' + new Date(rec.at).toLocaleDateString('ar-u-nu-latn') + (rec.mode === 'weak' ? ' (مستوى حماية متوسط: التعرّف على الوجه)' : '') + (rec.kind === 'web' ? ' — في المتصفح يعتمد على قفل جهازك وهو أقل حماية من تطبيق الجوال.' : '')),
+        M.btn('إيقاف الدخول بالبصمة', () => X.passModal('إيقاف الدخول بالبصمة', 'أدخل رمز المرور للتأكيد', [{ ph: 'رمز المرور', ac: 'current-password' }], async ([pw]) => { const srv = await disable(o, pw); M.toast(srv ? 'تم الإيقاف وإلغاء رمز الجهاز' : 'أُوقف على هذا الجهاز؛ لم يصل الإلغاء للخادم (اطلب من المدير إلغاءه)', srv ? 'ok' : 'err'); draw(); return true; }, 'إيقاف'), { cls: 'ghost' }));
+    } else if (!cp.ok) kids.push(h('p', { class: 'mut' }, cp.kind === 'none' ? 'الدخول بالبصمة غير متاح هنا (يعمل داخل تطبيق الجوال أو متصفح آمن https يدعم قفل الجهاز).' : 'هذا الجهاز لا يدعم البصمة/الوجه أو لم تُسجَّل أي بصمة في إعدادات الهاتف.'));
+    else {
+      const ok = h('input', { type: 'checkbox' });
+      kids.push(h('p', { class: 'mut' }, CONSENT), s.role === 'student' ? h('p', { class: 'hint' }, 'للطلاب القاصرين: يُستحسن أن يكون ذلك بعلم وليّ الأمر وموافقته.') : null,
+        h('label', { class: 'gw-chk' }, ok, h('span', null, 'أوافق (أنا أو وليّ أمري) على استخدام البصمة/الوجه للدخول')),
+        M.btn('تفعيل الدخول بالبصمة / الوجه', () => { if (!ok.checked) { M.toast('يلزم الموافقة أولاً', 'err'); return; }
+          X.passModal('تفعيل الدخول بالبصمة', 'أدخل رمز المرور للتأكيد ثم اتبع نافذة النظام', [{ ph: 'رمز المرور', ac: 'current-password' }],
+            async ([pw]) => { try { await enable(o, (navigator.userAgent.match(/\(([^)]+)\)/) || [, 'جهاز'])[1].slice(0, 50), pw, who); M.toast('تم تفعيل الدخول بالبصمة', 'ok'); draw(); return true; } catch (e) { return e.message || 'تعذّر التفعيل'; } }, 'تفعيل'); }, { cls: 'gold' }));
+    }
+    box.replaceChildren(...kids.filter(Boolean));
+  };
+  draw(); return box;
+}
+const _set = M.views.settings;
+M.views.settings = () => { const r = _set(); try { const c = card(); if (c) r.insertBefore(c, r.children[1] || null); } catch (e) { } return r; };
 })();
 
 'use strict';
@@ -3472,7 +3740,7 @@ function resultView(E, r) {
   const total = E.qs.length, per = 100 / total, fmt = v => (Math.round(v * 10) / 10).toString().replace(/\.0$/, '');
   const teacher = Math.round(E.score * per * 10) / 10, wr = E.res.filter(x => x.auto != null), autoSum = wr.reduce((a, x) => a + x.auto, 0), auto = wr.length ? Math.round(autoSum / wr.length * 1000) / 10 : null;
   const pct = Math.round(teacher);
-  if (!E.saved) { E.saved = true; (M.S.exams = M.S.exams || []).push({ book: E.book, title: E.title, level: E.level, mode: E.mode, score: teacher, auto, total: 100, pct, date: Date.now(), by: M.session && M.session.role === 'admin' ? (M.A.admin.name || 'المدير') : 'رمز المدرس' }); M.S.finished = M.S.finished || {}; if (teacher >= PASS) M.S.finished[E.book] = Date.now(); M.save(true); }
+  if (!E.saved) { E.saved = true; (M.S.exams = M.S.exams || []).push({ book: E.book, title: E.title, level: E.level, mode: E.mode, score: teacher, auto, total: 100, pct, date: Date.now(), by: M.session && M.session.role === 'admin' ? (M.session.name || M.A.admin.name || 'المدير') : 'رمز المدرس' }); M.S.finished = M.S.finished || {}; if (teacher >= PASS) M.S.finished[E.book] = Date.now(); M.save(true); }
   const g = teacher >= PASS ? 'ممتاز — حافظ للمتن' : teacher >= 80 ? 'جيد جداً — لم يبلغ الإتقان' : teacher >= 70 ? 'جيد — يحتاج مراجعة' : 'يحتاج مراجعة قوية', wrong = E.res.filter(x => x.teacher < 1);
   r.append(h('div', { class: 'card hero', style: { textAlign: 'center' } }, h('div', { style: { fontSize: '54px' } }, teacher >= PASS ? '🌟' : '📖'), h('h2', null, g), h('div', { style: { font: '800 38px var(--head)' } }, fmt(teacher) + ' / 100'), h('div', null, E.title + ' — ' + LV(E.level).ar),
       h('div', { class: 'grid3', style: { marginTop: '14px' } }, [['الأسئلة', total], ['درجة المدرس', fmt(teacher)], ['درجة البرنامج', auto == null ? '—' : fmt(auto)]].map(([l, v]) => h('div', { class: 'stat' }, h('b', null, v), h('span', null, l))))),
