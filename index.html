@@ -2877,7 +2877,7 @@ function openProfile(key, user) {
   if (!M.S.user) M.S.user = { name: user, created: Date.now(), photo: null };
   M.applyTheme(); M.save(true);
 }
-M.logout = () => { M.save(true); if (M.cloud.cred) M.cloud.flush(); M.cloud.cred = null; M._apw = null; M.cstats = {}; M.cloudAdmin = false; M.session = null; M.hist.length = 0; M.go('gateway'); };
+M.logout = () => { M.save(true); if (M.cloud.cred) M.cloud.flush(); M.cloud.cred = null; M._apw = null; M.cstats = {}; M._alAt = 0; M._gwAt = 0; M.cloudAdmin = false; M.session = null; M.hist.length = 0; M.go('gateway'); };
 /* دمج قائمة الطلاب القادمة من السحابة مع النسخة المحلية؛ يعيد true إن تغيّر شيء */
 M.syncRoster = list => {
   let ch = false; const ids = new Set(list.map(x => x.id));
@@ -2970,7 +2970,9 @@ function stats(st) {
 M.views.adminHome = () => {
   M.setTitle('لوحة المدير');
   let alive = true; M.cleanups.push(() => { alive = false; });
-  if (M.cloudAdmin && M._apw) M.cloud.rpc('mj_admin_list', { p_pw: M._apw }).then(list => { if (!list || !alive) return; list.forEach(x => { M.cstats[x.id] = x; }); M.syncRoster(list); if (alive) M.rerender(); }).catch(() => { });
+  if (M._alSkip) M._alSkip = false;
+  else if (M.cloudAdmin && M._apw) M.cloud.rpc('mj_admin_list', { p_pw: M._apw }).then(list => { if (!list) return; const before = JSON.stringify(M.cstats); list.forEach(x => { M.cstats[x.id] = x; });
+    const ch = M.syncRoster(list) || JSON.stringify(M.cstats) !== before; if (ch && alive) { M._alSkip = true; M.rerender(); } }).catch(() => { });
   const a = M.A.admin, sts = M.A.students;
   const rows = sts.map(st => { const s = stats(st); return h('div', { class: 'gw-row' }, avatar(st.name),
     h('div', { class: 'grow' }, h('b', null, st.name), h('div', { class: 'hint', style: { margin: 0 } }, 'المستخدم: ' + st.user + ' · مقاطع محفوظة: ' + s.mem + ' · دقائق: ' + (s.mins || 0) + ' · آخر نشاط: ' + s.last + (M.cloudAdmin && !st.cloud ? ' · ⚠ غير مرفوع للسحابة: افتحه واحفظه برمز مرور' : ''))),
