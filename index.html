@@ -425,6 +425,55 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--gold);box-s
   body.printing-paper .paper-wrap .paper-page{border:0!important;box-shadow:none!important;margin:0!important;width:auto!important}
   body.printing-paper #view{background-image:none!important}
 }
+
+/* ===== تحديث التصميم v3: ثلاثي الأبعاد (زمردي وذهبي) + لوحة المدير ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;perspective:900px;margin:12px 0}
+.stat3d{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:0;border-radius:22px;font:inherit;color:var(--txt);cursor:pointer;
+  background:linear-gradient(145deg,#fff 0%,#edf3ef 100%);transform:rotateX(7deg);transform-origin:50% 100%;transition:transform .25s,box-shadow .25s;
+  box-shadow:0 1px 0 #fff inset,0 -4px 0 rgba(11,77,58,.10) inset,0 12px 20px rgba(11,77,58,.20),0 2px 5px rgba(0,0,0,.08)}
+.stat3d:hover,.stat3d:focus-visible{transform:rotateX(0) translateY(-5px);box-shadow:0 1px 0 #fff inset,0 -4px 0 rgba(201,162,75,.45) inset,0 18px 28px rgba(11,77,58,.26)}
+.stat3d b{font:800 28px var(--head);color:#0B4D3A;text-shadow:0 2px 0 rgba(201,162,75,.35)}
+.stat3d.warn b{color:#b5533c}.stat3d.off b{color:#8b8b8b}.stat3d.ok b{color:#0F6A4E}
+.stat3d span{font-size:12px;color:var(--mut);text-align:center;line-height:1.4}
+.tilt{transform-style:preserve-3d;transition:transform .2s ease-out;will-change:transform}
+.card.hero.tilt{box-shadow:0 18px 34px rgba(11,77,58,.32),0 2px 0 rgba(255,255,255,.35) inset}
+.prof{display:flex;gap:14px;align-items:center}
+.gw-av.ph{padding:0;overflow:hidden;border:3px solid #C9A24B;box-shadow:0 6px 16px rgba(0,0,0,.28),0 0 0 3px rgba(255,255,255,.7)}
+.gw-av.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.gw-card{transform-style:preserve-3d;box-shadow:0 1px 0 #fff inset,0 10px 22px rgba(11,77,58,.16)}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;font:700 12px var(--head);white-space:nowrap}
+.pill.ok{background:#dcf2e6;color:#0B4D3A;box-shadow:0 1px 0 #fff inset}.pill.off{background:#ececec;color:#6a6a6a}
+.adm-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.adm-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:20px;text-align:start;font:inherit;color:var(--txt);cursor:pointer;
+  background:linear-gradient(145deg,#fff,#f0f5f2);box-shadow:0 1px 0 #fff inset,0 6px 14px rgba(11,77,58,.14);transition:transform .18s,box-shadow .18s}
+.adm-row:hover,.adm-row:focus-visible{transform:translateY(-3px) scale(1.01);box-shadow:0 1px 0 #fff inset,0 12px 22px rgba(11,77,58,.22)}
+.adm-row .gw-av{width:50px;height:50px;font-size:22px}
+.adm-row b{font:800 16px var(--head)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:0;padding:7px 14px;border-radius:99px;font:700 13px var(--head);color:var(--em);background:#eaf1ed;cursor:pointer;box-shadow:0 2px 0 rgba(11,77,58,.12);transition:.15s}
+.chip.on{color:#fff;background:linear-gradient(145deg,#12805e,#0B4D3A);box-shadow:0 3px 0 #08382a,0 6px 12px rgba(11,77,58,.3);transform:translateY(-1px)}
+.tl{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.tl small{color:var(--mut);white-space:nowrap;font-size:11px}
+.tl .dot{width:11px;height:11px;border-radius:50%;background:#C9A24B;flex:none;box-shadow:0 0 0 3px rgba(201,162,75,.22)}
+.tl .dot.login,.tl .dot.completed,.tl .dot.passed{background:#0F6A4E;box-shadow:0 0 0 3px rgba(15,106,78,.2)}
+.tl .dot.logout{background:#9a9a9a;box-shadow:none}.tl .dot.exam{background:#2f6f9f;box-shadow:0 0 0 3px rgba(47,111,159,.2)}.tl .dot.adm{background:#8a4b8f;box-shadow:0 0 0 3px rgba(138,75,143,.2)}
+.tbl{border-radius:16px;overflow:hidden;box-shadow:0 1px 0 #fff inset,0 4px 12px rgba(11,77,58,.1)}
+.tbl .tr{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:#fff}
+.tbl .tr.th{background:linear-gradient(145deg,#12805e,#0B4D3A);color:#fff;font:700 13px var(--head)}
+.tblscroll{overflow-x:auto}
+table.rep{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+table.rep th{background:#0B4D3A;color:#fff;padding:8px;font:700 12px var(--head);text-align:center}
+table.rep td{border:1px solid var(--line);padding:7px 8px;text-align:center}
+table.rep tr:nth-child(even) td{background:#f5f8f6}
+.gw-av.ph+*{min-width:0}
+@media (prefers-reduced-motion:reduce){.stat3d,.tilt,.adm-row{transition:none;transform:none}}
+@media print{
+  body.printing-report,body.printing-report #app,body.printing-report #view{height:auto!important;overflow:visible!important;display:block!important;position:static!important;background:#fff!important;max-width:none!important;padding:0!important;margin:0!important}
+  body.printing-report #top,body.printing-report #nav,body.printing-report .nav,body.printing-report .top,body.printing-report .noprint,body.printing-report .toast,body.printing-report .modal{display:none!important}
+  body.printing-report #view{background-image:none!important}
+  body.printing-report .rep-wrap{box-shadow:none!important;border:0!important}
+  body.printing-report table.rep{min-width:0;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -2782,7 +2831,33 @@ C.pull = async () => {
   if (!d || (d._ts || 0) < (M.S._ts || 0)) C.push();
   return false;
 };
-addEventListener('pagehide', () => { if (C.cred && failed !== undefined) C.push(true); });
+/* ---- سجل نشاط الطالب: أحداث تُجمَّع وتُرسَل دفعات ---- */
+const Q = []; let evT = null, lastPage = '', lastPageAt = 0, snap = null;
+C.ev = (k, p, d) => {
+  if (!C.cred || C.cred.who === 'admin') return;
+  if (k === 'page') { if (p === lastPage && Date.now() - lastPageAt < 30000) return; lastPage = p; lastPageAt = Date.now(); }
+  if (k === 'attempts') { const q = Q[Q.length - 1]; if (q && q.k === 'attempts' && Date.now() - q.t < 60000) { q.d.n += d.n; return; } }
+  Q.push({ k, p: p || null, d: d || null, t: Date.now() });
+  clearTimeout(evT); if (Q.length >= 15) C.flushEv(); else evT = setTimeout(() => C.flushEv(), 20000);
+};
+C.flushEv = async keep => {
+  clearTimeout(evT); const c = C.cred; if (!Q.length || !c || c.who === 'admin') return;
+  const batch = Q.splice(0, 50);
+  try { const n = await C.rpc('mj_log_events', { p_who: c.who, p_pw: c.pw, p_events: batch }, { keepalive: !!keep }); if (n === -1) return; }
+  catch (e) { if (!keep) { Q.unshift(...batch); if (Q.length > 200) Q.splice(0, Q.length - 200); evT = setTimeout(() => C.flushEv(), 45000); } }
+};
+const snapNow = () => ({ mem: new Set(Object.keys(M.S.mem || {})), ex: (M.S.exams || []).length, fin: new Set(Object.keys(M.S.finished || {})), att: (M.S.attempts || []).length });
+C.snap = () => { snap = snapNow(); lastPage = ''; };
+const diffEvents = () => {
+  if (!snap || !C.cred || C.cred.who === 'admin') return;
+  Object.keys(M.S.mem || {}).forEach(k => { if (!snap.mem.has(k)) { const r = M.S.mem[k]; C.ev('memorized', null, { label: r.label, ref: r.ref, kind: r.kind, mastery: r.mastery }); } });
+  (M.S.exams || []).slice(snap.ex).forEach(x => C.ev('exam', x.book, { title: x.title, level: x.level, score: x.score, auto: x.auto, pct: x.pct, pass: x.pct >= 90 || x.score >= 90, by: x.by || null }));
+  Object.keys(M.S.finished || {}).forEach(k => { if (!snap.fin.has(k)) { const b = M.getBook && M.getBook(k); C.ev('completed', k, { title: b ? b.title : k }); } });
+  const na = (M.S.attempts || []).length - snap.att; if (na > 0) C.ev('attempts', null, { n: na });
+  snap = snapNow();
+};
+const _save2 = M.save; M.save = now => { _save2(now); diffEvents(); };
+addEventListener('pagehide', () => { if (C.cred && failed !== undefined) { C.flushEv(true); C.push(true); } });
 addEventListener('online', () => { if (C.cred) C.push(); });
 })();
 
@@ -2821,6 +2896,7 @@ M.go = (name, params, noHist) => {
   if (name === 'editBook' && !M.canFix()) { const b = M.getBook(params && params.id); if (b && b.builtin) { M.toast('يتطلب رمز المدير', 'err'); return; } }
   if (st && name === 'quranPick' && params && !M.surahOK(params.s)) { M.toast('هذه السورة غير متاحة لحسابك', 'err'); return; }
   if (st) { const sec = SECOF[name]; if (sec && M.hiddenSec(sec)) { M.toast('هذا القسم غير متاح لحسابك', 'err'); return; } }
+  if (st && M.cloud.cred) M.cloud.ev('page', name, null);
   return _go(name, params, noHist);
 };
 const _ab = M.allBooks;
@@ -2877,13 +2953,13 @@ function openProfile(key, user) {
   if (!M.S.user) M.S.user = { name: user, created: Date.now(), photo: null };
   M.applyTheme(); M.save(true);
 }
-M.logout = () => { M.save(true); if (M.cloud.cred) M.cloud.flush(); M.cloud.cred = null; M._apw = null; M.cstats = {}; M._alAt = 0; M._gwAt = 0; M.cloudAdmin = false; M.session = null; M.hist.length = 0; M.go('gateway'); };
+M.logout = () => { M.save(true); if (M.cloud.cred && M.cloud.cred.who !== 'admin') M.cloud.ev('logout', null, { secs: Math.round((Date.now() - (M.cloud.loginAt || Date.now())) / 1000) }); if (M.cloud.cred && M.cloud.cred.who === 'admin' && M._apw) M.cloud.rpc('mj_admin_log', { p_pw: M._apw, p_action: 'admin.logout', p_target: null, p_detail: null }).catch(() => { }); if (M.cloud.cred) { M.cloud.flushEv(); M.cloud.flush(); } M.cloud.cred = null; M._apw = null; M.cstats = {}; M._alAt = 0; M._gwAt = 0; M.cloudAdmin = false; M.session = null; M.hist.length = 0; M.go('gateway'); };
 /* دمج قائمة الطلاب القادمة من السحابة مع النسخة المحلية؛ يعيد true إن تغيّر شيء */
 M.syncRoster = list => {
   let ch = false; const ids = new Set(list.map(x => x.id));
   list.forEach(x => { let st = M.A.students.find(s => s.id === x.id);
     if (!st) { st = { id: x.id, name: x.name, user: x.user || '', salt: '', hash: '', secs: {}, books: null, cloud: true }; M.A.students.push(st); ch = true; }
-    ['name', 'user', 'secs', 'surahs', 'books', 'created'].forEach(k => { if (x[k] !== undefined && JSON.stringify(st[k]) !== JSON.stringify(x[k])) { st[k] = x[k]; ch = true; } });
+    ['name', 'user', 'secs', 'surahs', 'books', 'created', 'sid', 'level', 'section', 'active', 'photo', 'note'].forEach(k => { if (x[k] !== undefined && JSON.stringify(st[k]) !== JSON.stringify(x[k])) { st[k] = x[k]; ch = true; } });
     if (!st.cloud) { st.cloud = true; ch = true; } });
   const keep = M.A.students.filter(s => !s.cloud || ids.has(s.id)); if (keep.length !== M.A.students.length) { M.A.students = keep; ch = true; }
   if (ch) saveA(); return ch;
@@ -2895,14 +2971,18 @@ async function studentLogin(st, pw) {
   try { prof = await M.cloud.rpc('mj_login_student', { p_id: st.id, p_pw: pw }); } catch (e) { net = false; }
   if (net) {
     if (!prof) return false;
-    ['name', 'user', 'secs', 'surahs', 'books'].forEach(k => { if (prof[k] !== undefined) st[k] = prof[k]; });
+    if (prof.blocked) throw new Error('هذا الحساب متوقف — تواصل مع إدارة المعهد');
+    ['name', 'user', 'secs', 'surahs', 'books', 'sid', 'level', 'section', 'photo'].forEach(k => { if (prof[k] !== undefined) st[k] = prof[k]; });
     st.salt = rnd(12); st.hash = await pbk(pw, st.salt); st.cloud = true; saveA();
   } else {
     if (!st.hash) throw new Error('يلزم اتصال بالإنترنت للدخول أول مرة من هذا الجهاز');
     if (await pbk(pw, st.salt) !== st.hash) return false;
   }
+  if (st.active === false) throw new Error('هذا الحساب متوقف — تواصل مع إدارة المعهد');
   M.session = { role: 'student', id: st.id }; openProfile(sKey(st.id), st.name);
-  if (net) { M.cloud.cred = { who: st.id, pw }; try { await M.cloud.pull(); } catch (e) { } }
+  if (st.photo) M.S.user.photo = st.photo;
+  M.cloud.loginAt = Date.now();
+  if (net) { M.cloud.cred = { who: st.id, pw }; try { await M.cloud.pull(); } catch (e) { } M.cloud.snap(); }
   fixPlan(); M.save(true); M.hist.length = 0; M.go('home'); return true;
 }
 async function adminLogin(user, pw) {
@@ -2937,7 +3017,7 @@ function passModal(title, sub, fields, onok, okLabel) {
 }
 const COL = [['#0F6A4E', '#0B4D3A'], ['#C9A24B', '#9c7a2c'], ['#2f6f9f', '#1d4a6e'], ['#8a4b8f', '#5c2f61'], ['#b5533c', '#7d3220'], ['#3d8b6b', '#25594a']];
 const colOf = s => COL[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
-const avatar = (name, big) => { const c = colOf(name); return h('div', { class: 'gw-av' + (big ? ' big' : ''), style: { background: `linear-gradient(135deg,${c[0]},${c[1]})` } }, (name || '؟').trim().charAt(0)); };
+const avatar = (name, big, photo) => { const c = colOf(name); return h('div', { class: 'gw-av' + (big ? ' big' : '') + (photo ? ' ph' : ''), style: { background: `linear-gradient(135deg,${c[0]},${c[1]})` } }, photo ? h('img', { src: photo, alt: '' }) : (name || '؟').trim().charAt(0)); };
 
 /* ---------- الصفحة الرئيسية (الافتتاحية) ---------- */
 M.views.gateway = () => {
@@ -2949,7 +3029,7 @@ M.views.gateway = () => {
       if (M.syncRoster(p.students || []) && alive) M.rerender(); }).catch(() => { }); }
   const sts = M.A.students;
   const cards = sts.map(st => h('button', { class: 'gw-card', onclick: () => passModal('أهلاً ' + st.name, 'أدخل رمز المرور للدخول إلى صفحتك', [{ ph: 'رمز المرور', ac: 'current-password' }], async ([pw]) => { const ok = await studentLogin(st, pw); return ok ? true : 'رمز المرور غير صحيح'; }) },
-    avatar(st.name), h('b', null, st.name), h('small', null, 'اضغط للدخول')));
+    avatar(st.name, false, st.photo), h('b', null, st.name), h('small', null, 'اضغط للدخول')));
   return h('div', { class: 'screen gw' },
     h('div', { class: 'gw-hero' },
       h('img', { src: window.__LOGO, alt: 'منهاج Mokkal', class: 'gw-logo' }),
@@ -3006,6 +3086,15 @@ M.views.adminStudent = ({ id }) => {
   const name = h('input', { value: st.name, placeholder: 'اسم الطالب كما يظهر في الصفحة الرئيسية', maxlength: 40 });
   const user = h('input', { value: st.user, placeholder: 'اسم المستخدم', dir: 'ltr', autocomplete: 'off' });
   const pw = h('input', { type: 'text', placeholder: isNew ? 'رمز المرور (6 أحرف على الأقل)' : 'رمز جديد — اتركه فارغاً للإبقاء على الحالي', dir: 'ltr', autocomplete: 'off' });
+  const sidIn = h('input', { value: st.sid || '', placeholder: isNew ? 'يُولَّد تلقائياً (S0001…) — أو اكتب رقماً خاصاً' : '', dir: 'ltr', autocomplete: 'off', disabled: !isNew && !!st.sid, maxlength: 20 });
+  const levelIn = h('input', { value: st.level || '', placeholder: 'المستوى الدراسي (مثال: المستوى الأول)', maxlength: 40 });
+  const secIn = h('input', { value: st.section || '', placeholder: 'القسم / الحلقة', maxlength: 40 });
+  let photo = st.photo || null, photoCh = false, active = st.active !== false;
+  const phWrap = h('div', { class: 'row', style: { gap: '12px', alignItems: 'center' } });
+  const phFile = h('input', { type: 'file', accept: 'image/*', style: { display: 'none' } });
+  const drawPh = () => phWrap.replaceChildren(avatar(name.value || st.name || '؟', true, photo), h('div', { class: 'row wrap', style: { gap: '6px' } }, M.btn(photo ? 'تغيير الصورة' : 'إضافة صورة', () => phFile.click(), { cls: 'soft sm' }), photo ? M.btn('حذف الصورة', () => { photo = null; photoCh = true; drawPh(); }, { cls: 'ghost sm' }) : null));
+  phFile.addEventListener('change', async () => { const f = phFile.files[0]; if (!f) return; try { const img = await createImageBitmap(f), c = document.createElement('canvas'); c.width = c.height = 160; const sz = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 160, 160); photo = c.toDataURL('image/jpeg', .78); photoCh = true; drawPh(); } catch (e) { M.toast('تعذّر قراءة الصورة', 'err'); } });
+  drawPh();
   const secs = {}; SECS.forEach(([k]) => secs[k] = st.secs ? st.secs[k] !== false : true);
   const all = M.builtinBooks();
   const GRP = { hadith: all.filter(b => b.type === 'hadith' || b.type === 'text'), poetry: all.filter(b => b.type === 'poem') };
@@ -3030,15 +3119,15 @@ M.views.adminStudent = ({ id }) => {
     const n = name.value.trim(), u = user.value.trim(); if (!n || !u) return M.toast('الاسم واسم المستخدم مطلوبان', 'err');
     if (M.A.students.some(s => s.id !== st.id && norm(s.user) === norm(u)) || norm(u) === norm(M.A.admin.user)) return M.toast('اسم المستخدم مستخدم من قبل', 'err');
     if (isNew && pw.value.length < 6) return M.toast('رمز المرور 6 أحرف على الأقل', 'err'); if (pw.value && pw.value.length < 6) return M.toast('رمز المرور 6 أحرف على الأقل', 'err');
-    st.name = n; st.user = u; st.secs = { ...secs };
+    st.name = n; st.user = u; st.secs = { ...secs }; st.level = levelIn.value.trim(); st.section = secIn.value.trim(); st.active = active; if (isNew) st.sid = sidIn.value.trim().toUpperCase() || undefined; if (photoCh) st.photo = photo;
     st.surahs = lim.quran ? [...sur].sort((x, y) => x - y) : null;
     if (!lim.hadith && !lim.poetry) st.books = null;
     else st.books = [...(lim.hadith ? [...sel.hadith] : GRP.hadith.map(b => b.id)), ...(lim.poetry ? [...sel.poetry] : GRP.poetry.map(b => b.id))];
     if (isNew) st.created = Date.now();
     if (M.cloudAdmin) {
       if (!st.cloud && !pw.value) return M.toast('هذا الحساب غير مرفوع للسحابة: اكتب له رمز مرور (6 أحرف) ليُرفع', 'err');
-      let r; try { r = await M.cloud.rpc('mj_admin_save_student', { p_pw: M._apw, p_student: { id: st.id, name: st.name, user: st.user, secs: st.secs, surahs: st.surahs, books: st.books, created: st.created }, p_spw: pw.value || null }); } catch (e) { return M.toast(cloudErr(e), 'err'); }
-      if (r !== 'ok') return M.toast({ dup: 'اسم المستخدم مستخدم من قبل', nopw: 'رمز المرور 6 أحرف على الأقل', denied: 'رُفضت صلاحية المدير', invalid: 'بيانات ناقصة' }[r] || 'تعذّر الحفظ', 'err');
+      let r; try { r = await M.cloud.rpc('mj_admin_save_student', { p_pw: M._apw, p_student: Object.assign({ id: st.id, name: st.name, user: st.user, secs: st.secs, surahs: st.surahs, books: st.books, created: st.created, level: st.level, section: st.section, active: st.active, sid: st.sid }, photoCh ? { photo: st.photo || null } : {}), p_spw: pw.value || null }); } catch (e) { return M.toast(cloudErr(e), 'err'); }
+      if (r !== 'ok') return M.toast({ dup: 'اسم المستخدم مستخدم من قبل', dupsid: 'الرقم التعريفي مستخدم من قبل', nopw: 'رمز المرور 6 أحرف على الأقل', denied: 'رُفضت صلاحية المدير', invalid: 'بيانات ناقصة' }[r] || 'تعذّر الحفظ', 'err');
       st.cloud = true;
     }
     if (pw.value) { st.salt = rnd(12); st.hash = await pbk(pw.value, st.salt); }
@@ -3047,7 +3136,10 @@ M.views.adminStudent = ({ id }) => {
   };
   const r = h('div', { class: 'screen' },
     h('div', { class: 'row', style: { gap: '8px', marginBottom: '10px' } }, M.btn('رجوع', () => M.go('adminHome'), { cls: 'ghost sm', icon: 'back' })),
-    h('div', { class: 'card' }, h('h2', null, isNew ? 'إضافة طالب' : 'تعديل حساب الطالب'), h('label', { class: 'f' }, 'الاسم'), name, h('label', { class: 'f' }, 'اسم المستخدم'), user, h('label', { class: 'f' }, 'رمز المرور'), pw),
+    h('div', { class: 'card' }, h('h2', null, isNew ? 'إضافة طالب' : 'تعديل حساب الطالب'), h('label', { class: 'f' }, 'الصورة الشخصية'), phWrap, phFile, h('label', { class: 'f' }, 'الاسم الكامل'), name, h('label', { class: 'f' }, 'الرقم التعريفي (Student ID)'), sidIn, h('label', { class: 'f' }, 'اسم المستخدم'), user, h('label', { class: 'f' }, 'رمز المرور'), pw,
+      h('label', { class: 'f' }, 'المستوى الدراسي'), levelIn, h('label', { class: 'f' }, 'القسم'), secIn,
+      h('label', { class: 'gw-chk', style: { marginTop: '10px' } }, h('input', { type: 'checkbox', checked: active, onchange: e => { active = e.target.checked; } }), h('span', null, 'الحساب نشط (يستطيع الدخول)')),
+      st.created ? h('div', { class: 'hint' }, 'تاريخ التسجيل: ' + new Date(st.created).toLocaleDateString('ar-u-nu-latn')) : null),
     h('div', { class: 'note' }, icon('info'), 'فعّل القسم الذي يراه الطالب، ثم اختر داخل كل قسم الكتب أو السور التي تظهر له.'),
     secCard('quran', 'القرآن الكريم', picker('quran', surItems, sur, b => surName(b.n))),
     secCard('hadith', 'الحديث والمتون النثرية', picker('hadith', GRP.hadith, sel.hadith, b => b.title)),
@@ -3059,10 +3151,179 @@ M.views.adminStudent = ({ id }) => {
   return r;
 };
 
+M._acc = { saveA, avatar, stats, cloudErr, rnd, pbk, passModal, sKey };
 /* ---------- إعدادات المدير داخل صفحة الإعدادات ---------- */
 const _settings = M.views.settings;
 M.views.settings = () => { const r = _settings(); if (M.session && M.session.role === 'admin') r.insertBefore(h('div', { class: 'card' }, h('h2', null, 'حساب المدير'), h('p', { class: 'mut' }, 'غيّر اسم المستخدم ورمز مرور المدير، وأدِر حسابات الطلاب.'),
   h('div', { class: 'row wrap', style: { gap: '8px' } }, M.btn('تعديل بيانات المدير', () => M.adminCreds(), { icon: 'lock', cls: 'gold' }), M.btn('لوحة المدير', () => M.go('adminHome'), { cls: 'soft' }))), r.children[0] || null); return r; };
+})();
+
+'use strict';
+/* MINHAJ — لوحة المدير الشاملة: إحصائيات، بحث وتصفية، ملف الطالب وسجل نشاطه، سجل العمليات الإدارية، التقارير والتصدير. */
+(() => {
+const X = M._acc, C = M.cloud;
+const fmtD = ts => ts ? new Date(ts).toLocaleDateString('ar-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '—';
+const fmtT = ts => ts ? new Date(ts).toLocaleTimeString('ar-u-nu-latn', { hour: '2-digit', minute: '2-digit' }) : '';
+const fmtDT = ts => ts ? fmtD(ts) + ' ' + fmtT(ts) : '—';
+const mins = n => { n = Math.round(n || 0); return n >= 60 ? Math.floor(n / 60) + ' س ' + (n % 60) + ' د' : n + ' د'; };
+const PAGE = { home: 'الرئيسية', quran: 'القرآن', quranPick: 'اختيار سورة', hadith: 'الحديث', hadithBook: 'كتاب حديث', hadithView: 'قراءة درس', poetry: 'المتون المنظومة', poemBook: 'متن منظوم', session: 'جلسة حفظ', review: 'المراجعة', tests: 'الاختبارات', testRun: 'اختبار', exam: 'اختبار متن', library: 'مكتبتي', book: 'كتاب', stats: 'الإحصائيات', settings: 'الإعدادات', profile: 'الملف الشخصي', achievements: 'الإنجازات' };
+const KIND = { login: 'دخول إلى التطبيق', logout: 'خروج من التطبيق', page: 'فتح صفحة', read: 'قراءة درس', memorized: 'حفظ مقطع', reviewed: 'مراجعة', skipped: 'تجاوز درس', exam: 'اختبار', completed: 'إتمام مقرر', passed: 'اجتياز مستوى', helped: 'مساعدة', attempts: 'محاولات استظهار', heartbeat: 'نشاط' };
+const ACT = { 'admin.login': 'دخول المدير', 'admin.logout': 'خروج المدير', 'admin.creds': 'تغيير بيانات المدير', 'student.create': 'إضافة طالب', 'student.update': 'تعديل بيانات طالب', 'student.delete': 'حذف طالب (أُرشف)', 'student.reset': 'تصفير تقدّم طالب', 'fixes.save': 'تصحيح نصوص المتون', 'view.student': 'اطّلع على ملف طالب', 'view.dashboard': 'فتح لوحة المدير', 'view.report': 'فتح التقارير', 'export.report': 'تصدير تقرير', 'view.audit': 'فتح سجل العمليات', 'view.page': 'فتح صفحة' };
+const CH = { name: 'الاسم', user: 'اسم المستخدم', level: 'المستوى', section: 'القسم', active: 'حالة الحساب', photo: 'الصورة', permissions: 'الصلاحيات', password: 'كلمة المرور' };
+const cloudOn = () => !!(M.cloudAdmin && M._apw);
+const rpc = (fn, a) => C.rpc(fn, Object.assign({ p_pw: M._apw }, a));
+const audit = (action, target, detail) => { if (cloudOn()) C.rpc('mj_admin_log', { p_pw: M._apw, p_action: action, p_target: target || null, p_detail: detail || null }).catch(() => { }); };
+const days7 = () => { const d = new Date(); d.setDate(d.getDate() - 7); return d.getTime(); };
+/* بيانات الطلاب: من السحابة إن توفرت، وإلا من النسخة المحلية */
+M.adm = { list: null, dash: null };
+const rows = () => {
+  const base = M.adm.list || M.A.students.map(s => Object.assign({ mem: (X.stats(s) || {}).mem || 0, mins: (X.stats(s) || {}).mins || 0, last: (X.stats(s) || {}).last }, s));
+  return base.map(s => Object.assign({ active: true }, s));
+};
+const st = s => !s.active ? 'off' : (s.last_login ? ((s.week_mins || 0) > 0 ? 'adv' : 'lag') : 'never');
+const pill = s => h('span', { class: 'pill ' + (s.active ? 'ok' : 'off') }, s.active ? 'نشط' : 'متوقف');
+function load(done) {
+  if (!cloudOn()) return;
+  Promise.all([rpc('mj_admin_list'), rpc('mj_admin_dashboard')]).then(([list, dash]) => {
+    if (!list) return; const before = JSON.stringify([M.adm.list, M.adm.dash]);
+    M.adm.list = list; M.adm.dash = dash; list.forEach(x => { M.cstats[x.id] = x; }); const ch = X && M.syncRoster(list);
+    if (JSON.stringify([list, dash]) !== before || ch) done();
+  }).catch(() => { });
+}
+const tile = (n, label, cls, onclick) => h('button', { class: 'stat3d ' + (cls || ''), onclick }, h('b', null, String(n)), h('span', null, label));
+
+/* ---------- لوحة المدير ---------- */
+const FILTERS = [['all', 'الكل'], ['active', 'نشط'], ['off', 'متوقف'], ['never', 'لم يسجل دخوله'], ['adv', 'متقدم'], ['lag', 'متأخر'], ['done', 'أتم مقرراً'], ['notdone', 'لم يتم']];
+const AF = { q: '', f: 'all' };
+const match = (s, f) => ({ all: true, active: s.active, off: !s.active, never: !s.last_login && s.active, adv: st(s) === 'adv', lag: st(s) === 'lag', done: (s.finished || 0) > 0, notdone: !(s.finished || 0) })[f];
+M.views.adminHome = () => {
+  M.setTitle('لوحة المدير'); const a = M.A.admin;
+  let alive = true; M.cleanups.push(() => { alive = false; });
+  if (M._alSkip) M._alSkip = false; else { audit('view.dashboard'); load(() => { if (alive) { M._alSkip = true; M.rerender(); } }); }
+  const R = rows(), D = M.adm.dash;
+  const tot = D ? D.total : R.length, act = D ? D.active : R.filter(s => s.active).length;
+  const adv = D ? D.advancing : R.filter(s => st(s) === 'adv').length, done = D ? D.completed : R.filter(s => s.finished > 0).length;
+  const logged = D ? D.logged_today : '—', never = D ? D.never_logged : R.filter(s => !s.last_login).length;
+  const list = h('div', { class: 'adm-list' });
+  const draw = () => {
+    const q = AF.q.trim().toLowerCase(), f = R.filter(s => match(s, AF.f) && (!q || [s.name, s.sid, s.user].some(v => String(v || '').toLowerCase().includes(q))));
+    list.replaceChildren(...(f.length ? f.map(s => h('button', { class: 'adm-row', onclick: () => M.go('adminStudentView', { id: s.id }) },
+      X.avatar(s.name, false, s.photo),
+      h('div', { class: 'grow' }, h('b', null, s.name), h('div', { class: 'hint', style: { margin: 0 } }, [s.sid, s.level, s.section].filter(Boolean).join(' · ') || ('@' + s.user)),
+        h('div', { class: 'hint', style: { margin: 0 } }, 'محفوظ: ' + (s.mem || 0) + ' · هذا الأسبوع: ' + mins(s.week_mins) + ' · آخر دخول: ' + fmtD(s.last_login))),
+      pill(s))) : [h('div', { class: 'hint' }, R.length ? 'لا نتائج مطابقة.' : 'لم تُضَف حسابات بعد. اضغط «إضافة طالب».')]));
+  };
+  const search = h('input', { type: 'search', placeholder: 'ابحث بالاسم أو الرقم التعريفي أو اسم المستخدم', value: AF.q, oninput: e => { AF.q = e.target.value; draw(); } });
+  const chips = h('div', { class: 'chips' });
+  const drawChips = () => chips.replaceChildren(...FILTERS.map(([k, l]) => h('button', { class: 'chip' + (AF.f === k ? ' on' : ''), onclick: () => { AF.f = k; drawChips(); draw(); } }, l)));
+  drawChips(); draw();
+  return h('div', { class: 'screen' },
+    h('div', { class: 'card hero tilt' }, h('div', { style: { font: '800 20px var(--head)' } }, 'لوحة المدير — ' + (a.name || a.user)),
+      h('div', { style: { opacity: .92, fontSize: '13px', marginTop: '6px' } }, cloudOn() ? '☁ متصل بالسحابة — بيانات الطلاب موحّدة بين كل الأجهزة' : '⚠ غير متصل بالسحابة — التعديلات تُحفظ على هذا الجهاز فقط' + (C.setupMissing ? ' (لم تُنشأ جداول قاعدة البيانات بعد)' : ''))),
+    h('div', { class: 'stat-grid' },
+      tile(tot, 'إجمالي الطلاب', '', () => { AF.f = 'all'; drawChips(); draw(); }), tile(act, 'النشطون', 'ok', () => { AF.f = 'active'; drawChips(); draw(); }),
+      tile(tot - act, 'غير النشطين', 'off', () => { AF.f = 'off'; drawChips(); draw(); }), tile(logged, 'سجّلوا دخولهم اليوم', '', null),
+      tile(never, 'لم يسجلوا دخولهم', 'warn', () => { AF.f = 'never'; drawChips(); draw(); }), tile(adv, 'متقدمون في الحفظ', 'ok', () => { AF.f = 'adv'; drawChips(); draw(); }),
+      tile(Math.max(act - adv, 0), 'متأخرون في الحفظ', 'warn', () => { AF.f = 'lag'; drawChips(); draw(); }), tile(done, 'أتمّوا مقرراً', 'ok', () => { AF.f = 'done'; drawChips(); draw(); }),
+      tile(Math.max(tot - done, 0), 'لم يتموا مقرراً', '', () => { AF.f = 'notdone'; drawChips(); draw(); })),
+    h('div', { class: 'hint' }, 'متقدم = لديه نشاط حفظ خلال آخر 7 أيام · متأخر = نشط بلا نشاط خلال 7 أيام · «أتم مقرراً» = اجتاز اختبار متن بنسبة 90٪ فأكثر.'),
+    h('div', { class: 'row wrap', style: { gap: '8px', margin: '12px 0' } }, M.btn('إضافة طالب', () => M.go('adminStudent', { id: 'new' }), { cls: 'gold', icon: 'plus' }),
+      M.btn('التقارير والتصدير', () => M.go('adminReport'), { cls: 'soft' }), M.btn('سجل العمليات الإدارية', () => M.go('adminAudit'), { cls: 'soft', icon: 'info' }),
+      M.btn('صفحتي الشخصية', () => M.go('home'), { cls: 'soft' }), M.btn('بيانات المدير ورمز المرور', () => M.adminCreds(), { cls: 'soft', icon: 'lock' }), M.btn('خروج', () => M.logout(), { cls: 'ghost' })),
+    h('div', { class: 'card' }, h('h3', null, 'الطلاب'), search, chips, list));
+};
+
+/* ---------- ملف الطالب وسجل نشاطه ---------- */
+const lastWhen = o => { const v = Object.values(o || {}); return v.length ? Math.max(...v) : null; };
+M.views.adminStudentView = ({ id }) => {
+  const s0 = rows().find(x => x.id === id); if (!s0) { M.go('adminHome'); return h('div'); }
+  M.setTitle(s0.name); audit('view.student', id, { name: s0.name });
+  const box = h('div'), S = s0;
+  const hd = h('div', { class: 'card hero tilt prof' }, X.avatar(S.name, true, S.photo), h('div', { class: 'grow' }, h('b', { style: { font: '800 20px var(--head)' } }, S.name),
+    h('div', { style: { opacity: .92, fontSize: '13px' } }, [S.sid, '@' + S.user, S.level, S.section].filter(Boolean).join(' · ')), h('div', { style: { marginTop: '6px' } }, pill(S)),
+    h('div', { style: { opacity: .9, fontSize: '12px', marginTop: '6px' } }, 'تاريخ التسجيل: ' + fmtD(S.created) + ' · آخر دخول: ' + fmtDT(S.last_login) + ' · عدد مرات الدخول: ' + (S.logins || 0))));
+  const tiles = h('div', { class: 'stat-grid' }, tile(S.mem || 0, 'مقاطع محفوظة', 'ok'), tile(mins(S.week_mins), 'هذا الأسبوع', ''), tile(mins(S.mins), 'مجموع المدة', ''), tile(S.finished || 0, 'مقررات مكتملة', 'ok'), tile(S.exams || 0, 'اختبارات', ''), tile(S.last || '—', 'آخر يوم نشاط', ''));
+  const act = h('div', { class: 'card' }, h('h3', null, 'سجل النشاط'), h('div', { class: 'hint' }, 'جارٍ التحميل…'));
+  const ach = h('div', { class: 'card' }, h('h3', null, 'متابعة الحفظ والإنجاز'), h('div', { class: 'hint' }, 'جارٍ التحميل…'));
+  box.append(hd, tiles, ach, act, h('div', { class: 'row wrap', style: { gap: '8px', marginTop: '10px' } }, M.btn('تعديل الحساب', () => M.go('adminStudent', { id }), { cls: 'gold' }), M.btn('تقرير الطالب (طباعة)', () => M.go('adminReport', { id }), { cls: 'soft' }), M.btn('رجوع', () => M.go('adminHome'), { cls: 'ghost' })));
+  if (cloudOn()) {
+    Promise.all([rpc('mj_admin_state', { p_id: id }), rpc('mj_admin_activity', { p_id: id, p_limit: 120 })]).then(([state, evs]) => {
+      const T = state || {}, mem = Object.values(T.mem || {}), ex = (T.exams || []).slice().reverse(), fin = T.finished || {}, days = T.days || {};
+      const dayK = Object.keys(days).sort(), lastDay = pred => { const k = dayK.filter(k => pred(days[k])).pop(); return k || null; };
+      const stat = (ok, y, n) => h('span', { class: 'pill ' + (ok ? 'ok' : 'off') }, ok ? y : n);
+      const rowsA = [
+        ['قراءة الدرس', stat(dayK.some(k => days[k].secs > 0), 'قرأ', 'لم يقرأ'), lastDay(d => d.secs > 0)],
+        ['حفظ الدرس', stat(mem.length > 0, 'حفظ (' + mem.length + ')', 'لم يحفظ'), mem.length ? new Date(Math.max(...mem.map(m => m.created || 0))).toISOString().slice(0, 10) : null],
+        ['المراجعة', stat(dayK.some(k => days[k].rev > 0 || days[k].attempts > 0), 'راجع', 'لم يراجع'), lastDay(d => d.rev > 0 || d.attempts > 0)],
+        ['إتمام المقرر', stat(Object.keys(fin).length > 0, 'مكتمل (' + Object.keys(fin).length + ')', 'غير مكتمل'), Object.keys(fin).length ? new Date(lastWhen(fin)).toISOString().slice(0, 10) : null],
+        ['الاختبار', stat(ex.some(e => e.pct >= 90 || e.score >= 90), 'ناجح', ex.length ? 'لم ينجح' : 'لم يختبر'), ex.length ? new Date(ex[0].date).toISOString().slice(0, 10) : null]];
+      ach.replaceChildren(h('h3', null, 'متابعة الحفظ والإنجاز'), h('div', { class: 'tbl' }, h('div', { class: 'tr th' }, h('span', null, 'النشاط'), h('span', null, 'الحالة'), h('span', null, 'آخر تاريخ')),
+        ...rowsA.map(r => h('div', { class: 'tr' }, h('span', null, r[0]), r[1], h('span', null, r[2] || '—')))),
+        h('div', { class: 'hint' }, '«تجاوز المستوى» و«المساعدة» لا يسجّلهما التطبيق تلقائياً بعد؛ ويُسجَّل اعتماد المعلم في سجل الاختبارات أدناه.'),
+        ex.length ? h('div', null, h('h4', null, 'الاختبارات'), ...ex.slice(0, 12).map(e => h('div', { class: 'gw-row' }, h('div', { class: 'grow' }, h('b', null, e.title), h('div', { class: 'hint', style: { margin: 0 } }, (e.level === 'hard' ? 'صعب' : 'متوسط') + ' · ' + fmtD(e.date) + (e.by ? ' · اعتمدها: ' + e.by : ''))), h('span', { class: 'pill ' + ((e.pct >= 90 || e.score >= 90) ? 'ok' : 'off') }, Math.round(e.score) + '/100')))) : null,
+        mem.length ? h('div', null, h('h4', null, 'آخر ما حفظه'), ...mem.sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 12).map(m => h('div', { class: 'gw-row' }, h('div', { class: 'grow' }, h('b', null, m.label), h('div', { class: 'hint', style: { margin: 0 } }, fmtD(m.created) + ' · مرات المراجعة: ' + (m.reps || 0))), h('span', { class: 'pill ok' }, (m.mastery != null ? m.mastery : '—') + '٪')))) : null);
+      const lab = e => { const d = e.detail || {}; let t = KIND[e.kind] || e.kind;
+        if (e.kind === 'page') t += ': ' + (PAGE[e.page] || e.page); if (e.kind === 'logout' && d.secs != null) t += ' — مدة الجلسة ' + mins(d.secs / 60);
+        if (e.kind === 'memorized') t += ': ' + (d.label || ''); if (e.kind === 'exam') t += ': ' + (d.title || '') + ' — ' + Math.round(d.score || 0) + '/100' + (d.pass ? ' (ناجح)' : ' (لم ينجح)') + (d.by ? ' · اعتمدها ' + d.by : '');
+        if (e.kind === 'completed') t += ': ' + (d.title || ''); if (e.kind === 'attempts') t += ': ' + (d.n || 0); return t; };
+      act.replaceChildren(h('h3', null, 'سجل النشاط'), ...(evs && evs.length ? evs.map(e => h('div', { class: 'tl' }, h('i', { class: 'dot ' + e.kind }), h('div', { class: 'grow' }, lab(e)), h('small', null, fmtDT(e.ts)))) : [h('div', { class: 'hint' }, 'لا يوجد نشاط مسجَّل بعد — يبدأ التسجيل عند دخول الطالب بالنسخة الجديدة.')]));
+    }).catch(e => { act.replaceChildren(h('h3', null, 'سجل النشاط'), h('div', { class: 'hint' }, X.cloudErr(e))); });
+  } else { act.replaceChildren(h('h3', null, 'سجل النشاط'), h('div', { class: 'hint' }, 'يتطلب الاتصال بالسحابة.')); ach.replaceChildren(h('h3', null, 'متابعة الحفظ والإنجاز'), h('div', { class: 'hint' }, 'يتطلب الاتصال بالسحابة.')); }
+  return h('div', { class: 'screen' }, box);
+};
+
+/* ---------- سجل العمليات الإدارية (للإضافة فقط) ---------- */
+M.views.adminAudit = () => {
+  M.setTitle('سجل العمليات الإدارية'); audit('view.audit');
+  const box = h('div', { class: 'card' }, h('h3', null, 'سجل العمليات الإدارية'), h('div', { class: 'hint' }, 'سجل للإضافة فقط: لا يمكن تعديله أو حذفه من التطبيق.'));
+  const list = h('div'); let before = null; const more = M.btn('عرض الأقدم', () => get(), { cls: 'soft sm' });
+  const get = () => rpc('mj_admin_audit', { p_limit: 100, p_before: before }).then(rs => { if (!rs) return;
+    rs.forEach(r => { before = r.id; const d = r.detail || {}, ch = Array.isArray(d.changed) ? ' — ' + d.changed.map(c => CH[c] || c).join('، ') : '';
+      list.append(h('div', { class: 'tl' }, h('i', { class: 'dot adm' }), h('div', { class: 'grow' }, h('b', null, ACT[r.action] || r.action), ' ', h('span', { class: 'hint' }, (d.name ? d.name + ' ' : '') + (r.target && !d.name ? r.target : '') + ch), h('div', { class: 'hint', style: { margin: 0 } }, 'بواسطة: ' + r.actor)), h('small', null, fmtDT(r.ts)))); });
+    more.style.display = rs.length < 100 ? 'none' : ''; if (!list.children.length) list.append(h('div', { class: 'hint' }, 'لا سجلات بعد.')); }).catch(e => list.append(h('div', { class: 'hint' }, X.cloudErr(e))));
+  if (cloudOn()) get(); else list.append(h('div', { class: 'hint' }, 'يتطلب الاتصال بالسحابة وتسجيل الدخول كمدير.'));
+  box.append(list, more);
+  return h('div', { class: 'screen' }, h('div', { class: 'row', style: { marginBottom: '10px' } }, M.btn('رجوع', () => M.go('adminHome'), { cls: 'ghost sm', icon: 'back' })), box);
+};
+
+/* ---------- التقارير: طباعة PDF وتصدير Excel ---------- */
+const REPORTS = {
+  summary: ['ملخص الطلاب', ['الرقم', 'الاسم', 'المستوى', 'القسم', 'الحالة', 'محفوظ', 'هذا الأسبوع (د)', 'المجموع (د)', 'مقررات', 'اختبارات', 'آخر دخول'], s => [s.sid, s.name, s.level, s.section, s.active ? 'نشط' : 'متوقف', s.mem, s.week_mins, s.mins, s.finished, s.exams, fmtD(s.last_login)]],
+  attend: ['الحضور وتسجيل الدخول', ['الرقم', 'الاسم', 'الحالة', 'عدد مرات الدخول', 'آخر دخول', 'آخر يوم نشاط', 'اليوم (د)'], s => [s.sid, s.name, s.active ? 'نشط' : 'متوقف', s.logins, fmtDT(s.last_login), s.last, s.today_mins]],
+  hifz: ['الحفظ والمراجعة', ['الرقم', 'الاسم', 'مقاطع محفوظة', 'الأسبوع (د)', 'المجموع (د)', 'مقررات مكتملة', 'اختبارات'], s => [s.sid, s.name, s.mem, s.week_mins, s.mins, s.finished, s.exams]],
+  adv: ['المتقدمون والمتأخرون', ['الرقم', 'الاسم', 'الوضع', 'محفوظ', 'الأسبوع (د)', 'آخر نشاط'], s => [s.sid, s.name, { adv: 'متقدم', lag: 'متأخر', never: 'لم يدخل', off: 'متوقف' }[st(s)], s.mem, s.week_mins, s.last]]
+};
+const download = async (name, blob) => {
+  try { if (M.cap.dl) { await M.cap.dl.save({ filename: name, data: blob }); M.toast('حُفظ الملف', 'ok'); return; } } catch (e) { }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); M.toast('جارٍ التحميل', 'ok'); } catch (e) { M.toast('تعذّر التحميل', 'err'); }
+};
+const esc = v => String(v == null ? '' : v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+M.views.adminReport = ({ id } = {}) => {
+  M.setTitle('التقارير'); audit('view.report', id || null);
+  let alive = true; M.cleanups.push(() => { alive = false; document.body.classList.remove('printing-report'); });
+  if (M._alSkip) M._alSkip = false; else load(() => { if (alive) { M._alSkip = true; M.rerender(); } });
+  const R = id ? rows().filter(s => s.id === id) : rows(), keys = Object.keys(REPORTS), cur = M._rep && REPORTS[M._rep] ? M._rep : 'summary';
+  const [title, head, fn] = REPORTS[cur], data = R.map(fn);
+  const table = h('table', { class: 'rep' }, h('thead', null, h('tr', null, head.map(x => h('th', null, x)))), h('tbody', null, data.map(r => h('tr', null, r.map(c => h('td', null, c == null || c === '' ? '—' : String(c)))))));
+  const now = new Date().toLocaleDateString('ar-u-nu-latn');
+  const xls = async () => { audit('export.report', null, { report: cur }); const html = '<html dir="rtl"><head><meta charset="utf-8"></head><body><h3>' + esc(title) + ' — ' + now + '</h3><table border="1"><tr>' + head.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr>' + data.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></body></html>';
+    await download('minhaj-' + cur + '.xls', new Blob(['﻿' + html], { type: 'application/vnd.ms-excel;charset=utf-8' })); };
+  const csv = async () => { audit('export.report', null, { report: cur, fmt: 'csv' }); const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; await download('minhaj-' + cur + '.csv', new Blob(['﻿' + [head, ...data].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); };
+  const print = async () => { audit('export.report', null, { report: cur, fmt: 'print' }); document.body.classList.add('printing-report'); const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.PrintPage;
+    try { if (P && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) await P.print({ name: title }); else window.print(); } catch (e) { M.toast('تعذّرت الطباعة', 'err'); } };
+  return h('div', { class: 'screen' }, h('div', { class: 'row noprint', style: { marginBottom: '10px' } }, M.btn('رجوع', () => M.go(id ? 'adminStudentView' : 'adminHome', id ? { id } : undefined), { cls: 'ghost sm', icon: 'back' })),
+    h('div', { class: 'seg noprint' }, keys.map(k => h('button', { class: k === cur ? 'on' : '', onclick: () => { M._rep = k; M._alSkip = true; M.rerender(); } }, REPORTS[k][0]))),
+    h('div', { class: 'card rep-wrap' }, h('h3', null, 'معهد البخاري — ' + title), h('div', { class: 'hint' }, (id ? 'تقرير فردي — ' : 'كل الطلاب — ') + now + ' · ' + R.length + ' طالب'), h('div', { class: 'tblscroll' }, table)),
+    h('div', { class: 'row wrap noprint', style: { gap: '8px', marginTop: '10px' } }, M.btn('طباعة / حفظ PDF', print, { cls: 'gold' }), M.btn('تصدير Excel', xls, { cls: 'soft' }), M.btn('تصدير CSV', csv, { cls: 'soft' })));
+};
+
+/* ميل ثلاثي الأبعاد خفيف عند تمرير المؤشر (للحواسيب فقط) */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const t = e.target.closest && e.target.closest('.tilt,.gw-card'); if (!t) return;
+    const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    t.style.transform = 'perspective(700px) rotateY(' + (x * 8).toFixed(1) + 'deg) rotateX(' + (-y * 8).toFixed(1) + 'deg) translateY(-3px)'; }, { passive: true });
+  document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('.tilt,.gw-card'); if (t && !t.contains(e.relatedTarget)) t.style.transform = ''; });
+}
 })();
 
 'use strict';
@@ -3211,7 +3472,7 @@ function resultView(E, r) {
   const total = E.qs.length, per = 100 / total, fmt = v => (Math.round(v * 10) / 10).toString().replace(/\.0$/, '');
   const teacher = Math.round(E.score * per * 10) / 10, wr = E.res.filter(x => x.auto != null), autoSum = wr.reduce((a, x) => a + x.auto, 0), auto = wr.length ? Math.round(autoSum / wr.length * 1000) / 10 : null;
   const pct = Math.round(teacher);
-  if (!E.saved) { E.saved = true; (M.S.exams = M.S.exams || []).push({ book: E.book, title: E.title, level: E.level, mode: E.mode, score: teacher, auto, total: 100, pct, date: Date.now() }); M.S.finished = M.S.finished || {}; if (teacher >= PASS) M.S.finished[E.book] = Date.now(); M.save(true); }
+  if (!E.saved) { E.saved = true; (M.S.exams = M.S.exams || []).push({ book: E.book, title: E.title, level: E.level, mode: E.mode, score: teacher, auto, total: 100, pct, date: Date.now(), by: M.session && M.session.role === 'admin' ? (M.A.admin.name || 'المدير') : 'رمز المدرس' }); M.S.finished = M.S.finished || {}; if (teacher >= PASS) M.S.finished[E.book] = Date.now(); M.save(true); }
   const g = teacher >= PASS ? 'ممتاز — حافظ للمتن' : teacher >= 80 ? 'جيد جداً — لم يبلغ الإتقان' : teacher >= 70 ? 'جيد — يحتاج مراجعة' : 'يحتاج مراجعة قوية', wrong = E.res.filter(x => x.teacher < 1);
   r.append(h('div', { class: 'card hero', style: { textAlign: 'center' } }, h('div', { style: { fontSize: '54px' } }, teacher >= PASS ? '🌟' : '📖'), h('h2', null, g), h('div', { style: { font: '800 38px var(--head)' } }, fmt(teacher) + ' / 100'), h('div', null, E.title + ' — ' + LV(E.level).ar),
       h('div', { class: 'grid3', style: { marginTop: '14px' } }, [['الأسئلة', total], ['درجة المدرس', fmt(teacher)], ['درجة البرنامج', auto == null ? '—' : fmt(auto)]].map(([l, v]) => h('div', { class: 'stat' }, h('b', null, v), h('span', null, l))))),
