@@ -392,8 +392,18 @@ function toast(msg) {
 /* ---------- الحالة والتخزين ---------- */
 const COLS = ['preachers', 'weeks', 'occasions', 'settings', 'users'];
 const LS = 'daroul-wassatiya-v1';
-let DB = null;
-let loadTimer = null;
+const OUTK = 'daroul-wassatiya-outbox';
+const MIGK = 'daroul-wassatiya-migrated';
+const TOKK = 'dwv-token';
+const SB_URL = 'https://czsfhdhkropnyyoshzvj.supabase.co';
+const SB_KEY = 'sb_publishable_B0qa5n9vJMEu8kGDBJw92Q_OEa4BLpQ';
+const SRV = ['preachers', 'weeks', 'occasions', 'settings'];
+const OLD_TS = '2000-01-01T00:00:00.000Z';
+let outbox = [];
+let syncing = false;
+let syncState = 'idle';
+let syncTimer = null;
+
 
 const S = {
   raw: { preachers: {}, weeks: {}, occasions: {}, settings: {}, users: {} },
@@ -419,23 +429,19 @@ function localSave() {
 async function put(col, id, body, sec) {
   if (!canEdit(sec || SECMAP[col])) { toast('ليست لديك صلاحية التعديل في هذا القسم'); throw new Error('forbidden'); }
   const clean = JSON.parse(JSON.stringify(body));
-  if (DB) {
-    await DB.collection(col).doc(id).set(clean);
-  } else {
-    S.raw[col][id] = clean;
-    localSave();
-    render();
-  }
+  S.raw[col][id] = clean;
+  localSave();
+  if (SRV.includes(col)) queue({ op: 'put', col: col, id: id, data: clean, at: nowISO() });
+  render();
+  scheduleSync();
 }
 async function del(col, id, sec) {
   if (!canEdit(sec || SECMAP[col])) { toast('ليست لديك صلاحية التعديل في هذا القسم'); throw new Error('forbidden'); }
-  if (DB) {
-    await DB.collection(col).doc(id).delete();
-  } else {
-    delete S.raw[col][id];
-    localSave();
-    render();
-  }
+  delete S.raw[col][id];
+  localSave();
+  if (SRV.includes(col)) queue({ op: 'del', col: col, id: id, at: nowISO() });
+  render();
+  scheduleSync();
 }
 
 /* ---------- قراءات مشتقة ---------- */
@@ -457,7 +463,7 @@ const hasJaji = () => Object.values(S.raw.preachers).some((p) => p.name === 'ج�
 const SESS = 'dwv-session';
 const SEC_LABELS = { sched: 'الجدول', pre: 'الخطباء', log: 'السجل', rep: 'التقارير', set: 'الإعدادات' };
 const SECMAP = { preachers: 'pre', weeks: 'sched', occasions: 'sched', settings: 'set' };
-const DIR = { username: 'lion', name: 'المدير', salt: 'dwv-director', hash: '2254fe9307b135efed664bf5b3906d9bb03444ec255c042f8fee3957036a3713' };
+const DIR = { username: 'lion', name: 'المدير' };
 let ME = null; // { username, name, role: 'director' | 'user', perms }
 
 async function sha(s) {
@@ -481,11 +487,17 @@ function canEdit(sec) {
   const p = ME.perms && ME.perms[sec];
   return !!(p && p.e);
 }
-function resolveMe(u) {
-  if (u === DIR.username) return { username: u, name: 'المدير', role: 'director', perms: {} };
-  const rec = S.raw.users[u];
-  if (!rec || rec.active === false) return null;
-  return { username: u, name: rec.name || u, role: 'user', perms: rec.perms || {} };
+function readSess() {
+  try { const s = JSON.parse(sessionStorage.getItem(SESS)); return s && s.username ? s : null; } catch (e) { return null; }
+}
+function sessionToken() { return sessionStorage.getItem(TOKK) || ''; }
+function writeSess(me, token) { sessionStorage.setItem(SESS, JSON.stringify(me)); sessionStorage.setItem(TOKK, token); }
+function clearSess() { sessionStorage.removeItem(SESS); sessionStorage.removeItem(TOKK); }
+function logoutNow() {
+  const t = sessionToken();
+  clearSess();
+  ME = null;
+  if (t) rpc('dwv_logout', { p_token: t }).catch(() => {});
 }
 const isApproved = (c) => !!(settings().approved && settings().approved[c]);
 
@@ -595,41 +607,131 @@ function upcomingReminders(days) {
 }
 
 /* ---------- الاشتراك في البيانات ---------- */
-function setLoadTimer() {
-  clearTimeout(loadTimer);
-  loadTimer = setTimeout(() => {
-    if (S.src === 'loading') { S.src = 'local'; render(); toast('تعذّر تحديث البيانات السحابية حالياً، والعرض قد لا يكون محدّثاً'); }
-  }, 10000);
+function queue(item) {
+  outbox = outbox.filter((o) => !(o.col === item.col && o.id === item.id));
+  outbox.push(item);
+  saveOutbox();
 }
-
-function subscribeAll() {
-  setLoadTimer();
-  COLS.forEach((col) => {
-    DB.collection(col).onSnapshot(
-      (snap) => {
-        const m = {};
-        snap.docs.forEach((d) => { if (d.exists) m[d.id] = d.data(); });
-        S.raw[col] = m;
-        S.src = 'cloud';
-        clearTimeout(loadTimer);
-        render();
-      },
-      (e) => { toast('تعذّر الاتصال بالسحابة: ' + (e && e.message ? e.message : '')); }
-    );
+function loadOutbox() {
+  try { outbox = JSON.parse(localStorage.getItem(OUTK)) || []; } catch (e) { outbox = []; }
+}
+function saveOutbox() {
+  try { localStorage.setItem(OUTK, JSON.stringify(outbox)); } catch (e) { /* ignore */ }
+}
+async function rpc(name, args) {
+  const res = await fetch(SB_URL + '/rest/v1/rpc/' + name, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
   });
-}
-
-async function init() {
-  S.raw = localLoad();
-  render();
-  try {
-    const db = window.claude && window.claude.use ? await window.claude.use('db') : null;
-    if (db) { DB = db; S.src = 'loading'; subscribeAll(); }
-    else { S.src = 'local'; render(); }
-  } catch (e) {
-    S.src = 'local';
-    render();
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch (e) { body = null; }
+  if (!res.ok) {
+    const err = new Error((body && (body.message || body.code)) || ('HTTP ' + res.status));
+    err.status = res.status;
+    throw err;
   }
+  return body;
+}
+function isNetErr(e) { return !(e && e.status); }
+function isSessErr(e) { return !!(e && /unauthorized/.test(e.message || '')); }
+
+/* الإرسال الأولي للبيانات المحلية القديمة: بختم زمني قديم، فلا تكتب فوق سحابة أحدث */
+function migrateLocal() {
+  if (localStorage.getItem(MIGK)) return;
+  SRV.forEach((col) => {
+    Object.keys(S.raw[col] || {}).forEach((id) => {
+      if (!outbox.some((o) => o.col === col && o.id === id)) {
+        outbox.push({ op: 'put', col: col, id: id, data: S.raw[col][id], at: OLD_TS });
+      }
+    });
+  });
+  saveOutbox();
+  localStorage.setItem(MIGK, '1');
+}
+async function flush() {
+  while (outbox.length) {
+    const it = outbox[0];
+    try {
+      if (it.op === 'put') {
+        await rpc('dwv_put', { p_token: sessionToken(), p_col: it.col, p_id: it.id, p_data: it.data, p_updated: it.at });
+      } else {
+        await rpc('dwv_delete', { p_token: sessionToken(), p_col: it.col, p_id: it.id });
+      }
+    } catch (e) {
+      if (isNetErr(e) || isSessErr(e)) throw e;
+      toast('تعذّر حفظ بعض التغييرات: ' + e.message);
+    }
+    outbox.shift();
+    saveOutbox();
+  }
+}
+async function pull() {
+  const snap = (await rpc('dwv_get_all', { p_token: sessionToken() })) || {};
+  ['preachers', 'weeks', 'occasions', 'settings', 'users'].forEach((col) => {
+    const next = Object.assign({}, snap[col] || {});
+    outbox.forEach((o) => {
+      if (o.col !== col) return;
+      if (o.op === 'put') next[o.id] = o.data; else delete next[o.id];
+    });
+    S.raw[col] = next;
+  });
+  localSave();
+}
+async function sync() {
+  if (!ME || !sessionToken() || syncing) return;
+  syncing = true;
+  setSync('syncing');
+  try {
+    migrateLocal();
+    await flush();
+    await pull();
+    setSync('ok');
+  } catch (e) {
+    if (isSessErr(e)) { syncing = false; forceLogout(); return; }
+    setSync('offline');
+  } finally {
+    syncing = false;
+  }
+  rerender();
+}
+function setSync(state) { syncState = state; updateSrc(); }
+function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 400); }
+function forceLogout(msg) {
+  clearSess();
+  ME = null;
+  S.tab = 'dash';
+  render();
+  toast(msg || 'انتهت الجلسة، سجّل الدخول من جديد');
+}
+/* إدارة الحسابات تتطلب الاتصال (كلمات المرور لا تُخزَّن محلياً) */
+async function userUpsert(u, name, pw, perms, active) {
+  if (!navigator.onLine) { toast('إدارة الحسابات تتطلب الاتصال بالإنترنت'); throw new Error('offline'); }
+  try {
+    await rpc('dwv_user_upsert', { p_token: sessionToken(), p_username: u, p_name: name, p_password: pw || null, p_perms: perms || {}, p_active: active !== false });
+  } catch (e) {
+    const m = /weak_password/.test(e.message) ? 'كلمة المرور 6 أحرف على الأقل'
+      : /password_required/.test(e.message) ? 'كلمة المرور مطلوبة للحساب الجديد'
+      : /forbidden/.test(e.message) ? 'لا تملك صلاحية إدارة الحسابات'
+      : 'تعذّر حفظ الحساب: ' + e.message;
+    toast(m);
+    throw e;
+  }
+  await pull();
+  rerender();
+}
+function rerender() {
+  const open = document.querySelector('.modal.open, #modal.open, #modal:not([hidden])');
+  if (open) updateSrc(); else render();
+}
+function init() {
+  loadOutbox();
+  S.raw = localLoad();
+  window.addEventListener('online', () => { if (ME) sync(); });
+  setInterval(() => { if (ME) sync(); }, 30000);
+  render();
+  if (ME) sync();
 }
 
 /* ---------- عمليات على الأسابيع والإعدادات ---------- */
@@ -671,27 +773,25 @@ async function suggest(c) {
 /* ---------- العرض ---------- */
 function updateSrc() {
   const map = {
-    loading: ['جارٍ الاتصال…', 'pill'],
-    cloud: ['متزامن سحابياً', 'pill cloud'],
-    local: ['حفظ على هذا الجهاز', 'pill local'],
+    idle: ['جاهز', 'pill'],
+    syncing: ['جارٍ المزامنة…', 'pill'],
+    ok: ['متزامن سحابياً', 'pill cloud'],
+    offline: ['بلا اتصال: الحفظ على الجهاز', 'pill local'],
+    pending: ['بانتظار المزامنة', 'pill local'],
   };
+  let key = syncState;
+  if (key === 'ok' && outbox.length) key = 'pending';
+  const m = map[key] || map.idle;
   const src = $('#src');
-  src.textContent = map[S.src][0];
-  src.className = map[S.src][1];
+  src.textContent = m[0];
+  src.className = m[1];
 }
 function setNav(on) {
   $('nav.tabs').hidden = !on;
 }
 function render() {
   updateSrc();
-  const sess = sessionStorage.getItem(SESS);
-  if (sess && S.src === 'loading') {
-    ME = null; setNav(false); $('#who').textContent = '';
-    $('#app').innerHTML = '<div class="empty">جارٍ التحقق من الجلسة…</div>';
-    return;
-  }
-  ME = sess ? resolveMe(sess) : null;
-  if (sess && !ME) sessionStorage.removeItem(SESS);
+  ME = readSess();
   if (!ME) {
     setNav(false); $('#who').textContent = '';
     $('#app').innerHTML = viewLogin();
@@ -1177,8 +1277,7 @@ const A = {
   tab(d) { S.tab = d.tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   close() { closeModal(); },
   logout() {
-    sessionStorage.removeItem(SESS);
-    ME = null;
+    logoutNow();
     S.tab = 'dash';
     render();
     toast('تم تسجيل الخروج');
@@ -1191,12 +1290,13 @@ const A = {
   async toggleU(d) {
     const r = S.raw.users[d.u];
     if (!r) return;
-    await put('users', d.u, { ...r, active: r.active === false }, 'users');
+    await userUpsert(d.u, r.name, null, r.perms, r.active === false);
     toast(r.active === false ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب');
   },
   async delU(d) {
-    await del('users', d.u, 'users');
-    toast('حُذف الحساب');
+    const r = S.raw.users[d.u] || {};
+    await userUpsert(d.u, r.name, null, r.perms, false);
+    toast('عُطّل الحساب (لم يُحذف نهائياً للحفاظ على السجل)');
   },
   addP() { openPreacher(''); },
   async addJaji() {
@@ -1321,19 +1421,18 @@ const F = {
     const fd = new FormData(f);
     const u = String(fd.get('username') || '').trim().toLowerCase();
     const pw = String(fd.get('password') || '');
-    let ok = false;
-    if (u === DIR.username) {
-      const a = (S.raw.settings.main && S.raw.settings.main.directorAuth) || DIR;
-      ok = (await sha(a.salt + '|' + pw)) === a.hash;
-    } else {
-      const rec = S.raw.users[u];
-      if (rec && rec.active !== false) ok = (await sha(rec.salt + '|' + pw)) === rec.hash;
+    let res = null;
+    try {
+      res = await rpc('dwv_login', { p_user: u, p_pw: pw });
+    } catch (e) {
+      err.textContent = isNetErr(e) ? 'تعذّر الاتصال بالخادم. تحقّق من الإنترنت' : 'اسم المستخدم أو كلمة المرور غير صحيحة';
+      return;
     }
-    if (!ok) { err.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة'; return; }
-    sessionStorage.setItem(SESS, u);
+    writeSess({ username: res.username, name: res.name, role: res.username === DIR.username ? 'director' : 'user', perms: res.perms || {} }, res.token);
     S.tab = 'dash';
     render();
-    toast('مرحباً ' + (ME ? ME.name : ''));
+    toast('مرحباً ' + res.name);
+    sync();
   },
   async user(f) {
     const err = f.querySelector('[data-err]');
@@ -1348,15 +1447,13 @@ const F = {
     if (!edit && S.raw.users[u]) { err.textContent = 'اسم المستخدم مستخدم مسبقاً'; return; }
     if ((!edit || pw) && pw.length < 6) { err.textContent = 'كلمة المرور 6 أحرف على الأقل'; return; }
     const old = S.raw.users[u] || {};
-    let salt = old.salt, hash = old.hash;
-    if (pw) { salt = randHex(); hash = await sha(salt + '|' + pw); }
     const perms = {};
     Object.keys(SEC_LABELS).forEach((k) => {
       const e = fd.has('e_' + k);
       const v = fd.has('v_' + k) || e;
       if (v || e) perms[k] = { v, e };
     });
-    await put('users', u, { name, salt, hash, perms, active: old.active !== false, createdAt: old.createdAt || nowISO() }, 'users');
+    await userUpsert(u, name, pw || null, perms, old.active !== false);
     if (edit) { closeModal(); toast('حُفظت التعديلات'); }
     else { f.reset(); toast('أُنشئ الحساب: ' + u); }
   },
@@ -1365,9 +1462,7 @@ const F = {
     if (!ME || ME.role !== 'director') return;
     const pw = String(new FormData(f).get('pw') || '');
     if (pw.length < 6) { err.textContent = '6 أحرف على الأقل'; return; }
-    const salt = randHex();
-    const hash = await sha(salt + '|' + pw);
-    await saveSettings({ directorAuth: { salt, hash } });
+    await userUpsert(DIR.username, DIR.name, pw, {}, true);
     f.reset();
     toast('تم تغيير كلمة مرور المدير');
   },
