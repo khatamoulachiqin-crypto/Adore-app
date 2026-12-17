@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دار الوسطية — خطباء الجمعة</title>
+<meta name="claude:search" content="تطبيق عربي لإدارة خطباء الجمعة وجدولها نصف السنوي لمعهد ومسجد دار الوسطية: دليل الخطباء، الجدول والاقتراح الذكي، تسجيل الخطب والاعتذارات والبدلاء، بطاقات الشكر، تذكيرات واتساب، وتقارير دورية للمدير. يعمل من الهاتف والحاسوب مع مزامنة سحابية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* دار الوسطية — تصميم موحّد: أخضر زمردي، ذهبي، أبيض، رمادي فاتح */
+:root{
+  --em:#0e4a38; --em2:#17634c; --em3:#0a3327; --em4:#e8f1ed; --em5:#d3e6dc;
+  --gold:#c9a24b; --gold2:#f4e9c8; --gold3:#fbf6e6;
+  --ivory:#f6f5f0; --card:#ffffff; --soft:#faf9f5; --ink:#1b2a24; --mut:#5d6f66; --line:#e5e3da; --line2:#d6d3c6;
+  --ok:#1f7a4d; --okbg:#e6f4ec; --warn:#8f5a06; --warnbg:#fbf1dc; --bad:#9c3323; --badbg:#f9e6e1;
+  --r:14px; --rs:10px;
+  --sh1:0 1px 2px rgba(10,51,39,.05);
+  --sh2:0 1px 3px rgba(10,51,39,.06),0 8px 24px -12px rgba(10,51,39,.18);
+  --sh3:0 2px 6px rgba(10,51,39,.08),0 18px 40px -18px rgba(10,51,39,.35);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--ivory);
+  background-image:radial-gradient(circle at 1px 1px, rgba(14,74,56,.055) 1px, transparent 0);
+  background-size:22px 22px;
+  color:var(--ink);font-family:'Cairo','Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:800;letter-spacing:-.01em}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- الترويسة ---------- */
+.top{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;padding-top:max(12px, env(safe-area-inset-top));
+  background:linear-gradient(120deg,var(--em3) 0%,var(--em) 55%,var(--em2) 100%);
+  color:#fff;box-shadow:0 1px 0 rgba(201,162,75,.6),0 8px 24px -14px rgba(10,51,39,.6);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.emblem{width:52px;height:40px;flex:0 0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.brand h1{font-family:'Amiri',serif;font-weight:700;font-size:20px;line-height:1.2}
+.brand .sub{font-family:'Tajawal',sans-serif;font-size:10px;font-weight:500;letter-spacing:.2em;color:var(--gold2);opacity:.85;margin-top:2px}
+.top-end{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:end}
+
+.pill{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;
+  background:var(--gold2);color:var(--em3);line-height:1.5;
+}
+.top .pill{background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600}
+.top .pill.cloud::before{content:"";width:7px;height:7px;border-radius:50%;background:#7ee2a8;box-shadow:0 0 0 3px rgba(126,226,168,.2)}
+.top .pill.local::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.mut{background:#eef0ec;color:var(--mut)}
+
+/* المستخدم في الترويسة */
+#who{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:700}
+#who:empty{display:none}
+.av{
+  width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:inline-grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--em3);
+  font-weight:800;font-size:12px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.2);
+}
+.av.lg{width:46px;height:46px;font-size:16px;border-radius:14px}
+
+/* ---------- التبويبات ---------- */
+.tabs{
+  position:sticky;top:var(--top-h,68px);z-index:19;
+  display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+  padding:8px 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);box-shadow:var(--sh1);
+}
+.tabs[hidden]{display:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;scroll-snap-align:start;min-height:38px;padding:6px 14px;border-radius:999px;
+  border:1px solid transparent;background:transparent;color:var(--mut);font-weight:700;font-size:14px;cursor:pointer;
+  transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),transform .15s var(--ease);
+}
+.tab:hover{background:var(--em4);color:var(--em)}
+.tab[aria-selected="true"]{background:var(--em);color:#fff;box-shadow:0 4px 12px -4px rgba(14,74,56,.6)}
+.tab[hidden]{display:none}
+
+/* ---------- الهيكل ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:18px 14px 96px;display:grid;gap:14px;animation:rise .35s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh2);padding:16px 18px;transition:box-shadow .25s var(--ease)}
+.card h2{font-size:17px;color:var(--em3);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--em4);padding:2px 9px;border-radius:999px}
+.mut{color:var(--mut);font-size:13.5px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar.end{justify-content:space-between}
+
+/* ---------- لوحة التحكم ---------- */
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(201,162,75,.22),transparent 55%),linear-gradient(155deg,var(--em3),var(--em) 65%,var(--em2));
+  border-radius:18px;padding:20px 22px;box-shadow:var(--sh3);
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -50px -80px auto;width:240px;height:240px;
+  border-radius:50%;border:1.5px solid rgba(201,162,75,.3);
+}
+.hero h2{color:#fff;font-family:'Amiri',serif;font-size:24px;position:relative;z-index:1}
+.hero p{color:var(--gold2);position:relative;z-index:1;font-size:14px}
+.hero .next{
+  position:relative;z-index:1;margin-top:12px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(201,162,75,.4);border-radius:12px;padding:10px 14px;
+}
+.hero .next b{font-family:'Amiri',serif;font-size:19px;color:#fff}
+
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh1);border-top:3px solid var(--em);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.tile:hover{transform:translateY(-1px);box-shadow:var(--sh2)}
+.tile .n{font-size:26px;font-weight:800;color:var(--em3);font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .l{font-size:13px;color:var(--mut);font-weight:700}
+.tile.gold{border-top-color:var(--gold)}
+.tile.bad{border-top-color:var(--bad)}
+.tile.ok{border-top-color:var(--ok)}
+.tile.warn{border-top-color:var(--warn)}
+
+/* ---------- الأزرار ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:38px;padding:6px 14px;border-radius:var(--rs);border:1px solid var(--em);
+  background:var(--em);color:#fff;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;
+  box-shadow:0 1px 2px rgba(10,51,39,.12);
+  transition:transform .12s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+.btn:hover{background:var(--em2);box-shadow:0 6px 16px -8px rgba(14,74,56,.7)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--em);border-color:var(--line2);box-shadow:none}
+.btn.ghost:hover{background:var(--em4);border-color:var(--em5);box-shadow:none}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--em3)}
+.btn.gold:hover{background:#d8b466;box-shadow:0 6px 16px -8px rgba(201,162,75,.8)}
+.btn.ok-btn{background:var(--ok);border-color:var(--ok)}
+.btn.bad-btn{background:var(--bad);border-color:var(--bad)}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e}
+.btn.link{background:none;border:none;color:var(--em);text-decoration:underline;min-height:32px;padding:4px 6px;box-shadow:none}
+.btn.sm{min-height:32px;padding:4px 11px;font-size:13px;border-radius:9px}
+
+/* ---------- النماذج ---------- */
+label{display:grid;gap:5px;font-weight:700;font-size:13px;color:var(--em3)}
+input,select,textarea{
+  width:100%;min-height:40px;padding:8px 12px;border-radius:var(--rs);border:1px solid var(--line2);
+  background:#fff;font-weight:600;font-size:14.5px;transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+textarea{min-height:84px;resize:vertical;font-weight:500}
+input:focus,select:focus,textarea:focus{border-color:var(--em2);box-shadow:0 0 0 3px rgba(23,99,76,.14);outline:none}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.field-full{grid-column:1/-1}
+.err{color:var(--bad);font-weight:700;font-size:13px;min-height:0}
+.search{flex:1 1 220px}
+.search input{background:#fff}
+
+/* ---------- الجدول الزمني ---------- */
+.cycle-head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+.rows{display:grid;gap:8px}
+.row{
+  display:grid;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;
+  background:#fff;border:1px solid var(--line);border-inline-start:4px solid #cdd8d2;
+  grid-template-columns:1.1fr 1.4fr auto;transition:box-shadow .2s var(--ease);
+}
+.row:hover{box-shadow:var(--sh2)}
+.row.ok{border-inline-start-color:var(--ok)}
+.row.bad{border-inline-start-color:var(--bad)}
+.row.warn{border-inline-start-color:var(--warn)}
+.row.fri{background:#fff}
+.row .dt{font-weight:800;color:var(--em3);font-size:14.5px}
+.row .occ{display:inline-block;color:var(--em3);font-weight:800;font-size:12.5px;margin-top:3px;background:var(--gold2);padding:1px 8px;border-radius:999px}
+.row .sub,.row .reason,.row .title{font-size:13px;color:var(--mut);margin-top:3px}
+.row .title{color:var(--em3);font-weight:700}
+.row .ra{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.row .rs{justify-self:start}
+@media (min-width:720px){
+  .row{grid-template-columns:1.1fr 1.6fr auto auto}
+  .row .ra{grid-column:auto;justify-content:end}
+}
+
+/* ---------- الخطباء ---------- */
+.pcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(248px,1fr))}
+.pc{
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh1);
+  padding:14px;display:grid;gap:10px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease);
+}
+.pc:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--em5)}
+.pc-head{display:flex;align-items:center;gap:10px;min-width:0}
+.pc-head .nm{font-family:'Amiri',serif;font-size:19px;font-weight:700;color:var(--em3);line-height:1.3;min-width:0}
+.pc .pill{margin-inline-start:auto}
+.pc .meta{font-size:13px;color:var(--mut);line-height:1.8}
+.pc .meta a{color:var(--em);font-weight:700;text-decoration:none}
+.pc.paused{opacity:.72;background:var(--soft)}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stats span{font-size:12px;background:var(--gold3);border:1px solid #f0e3b8;color:var(--em3);border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums;font-weight:700}
+
+/* ---------- الجداول والقوائم ---------- */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;height:44px}
+.tbl th{color:#fff;background:var(--em);font-weight:700;position:sticky;top:0;white-space:nowrap}
+.tbl th:first-child{border-start-start-radius:10px}
+.tbl th:last-child{border-start-end-radius:10px}
+.tbl tbody tr{transition:background .15s var(--ease)}
+.tbl tbody tr:hover{background:var(--soft)}
+.tbl td.n{font-variant-numeric:tabular-nums;text-align:center}
+.scroll{overflow-x:auto;border-radius:12px;-webkit-overflow-scrolling:touch}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:box-shadow .2s var(--ease)}
+.item:hover{box-shadow:var(--sh1)}
+
+/* ---------- التقارير ---------- */
+.report{
+  white-space:pre-wrap;background:var(--soft);border:1px dashed var(--gold);border-radius:12px;
+  padding:14px;font-size:14.5px;line-height:1.9;min-height:120px;width:100%;
+}
+.empty{padding:22px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:12px;background:var(--soft);font-size:14px}
+
+/* ---------- النوافذ المنبثقة ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,51,39,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0;animation:fade .2s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal[hidden]{display:none}
+.sheet{
+  position:relative;background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;
+  border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:0 -16px 48px rgba(0,0,0,.22);animation:up .3s var(--ease);
+}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+@media (min-width:640px){
+  .modal{align-items:center}
+  .sheet{border-radius:18px;box-shadow:var(--sh3)}
+}
+.sheet h3{color:var(--em3);font-size:18px;margin-bottom:12px;padding-inline-end:36px}
+.sheet .x{position:absolute;top:12px;inset-inline-end:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--mut);transition:background .2s var(--ease)}
+.sheet .x:hover{background:var(--em4);color:var(--em)}
+.sheet form{display:grid;gap:12px}
+.sheet .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}
+
+/* ---------- بطاقة الشكر ---------- */
+.gcard{
+  position:relative;text-align:center;padding:24px 20px;border-radius:18px;
+  background:radial-gradient(circle at 50% 0%, rgba(201,162,75,.18), transparent 60%),linear-gradient(180deg,#fffdf6,#f6efdc);
+  border:2px solid var(--gold);color:var(--em3);outline:6px double rgba(14,74,56,.16);outline-offset:-14px;
+}
+.gcard .emb{width:80px;height:60px;margin:0 auto 6px;display:block}
+.gcard .k{font-weight:800;color:var(--gold);letter-spacing:.04em;font-size:14px}
+.gcard .nm{font-family:'Amiri',serif;font-size:32px;font-weight:700;color:var(--em3);margin:8px 0 4px;text-wrap:balance}
+.gcard .dt{font-size:14px;color:var(--mut)}
+.gcard .tt{font-family:'Amiri',serif;font-size:20px;color:var(--em);margin:10px 0;text-wrap:balance}
+.gcard .body{font-size:15px;line-height:1.9;max-width:44ch;margin:0 auto}
+.gcard .pray{font-family:'Amiri',serif;font-size:19px;color:var(--em2);margin-top:12px;font-weight:700}
+.gcard .foot{margin-top:14px;font-weight:800;color:var(--em3);border-top:1px solid var(--line);padding-top:10px}
+
+/* ---------- الإشعارات ---------- */
+#toast{
+  position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;
+  background:var(--em3);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;
+  box-shadow:var(--sh3);opacity:0;transform:translateY(12px);pointer-events:none;
+  transition:opacity .25s var(--ease), transform .25s var(--ease);z-index:60;
+  border-inline-start:3px solid var(--gold);
+}
+#toast.on{opacity:1;transform:none}
+
+/* ---------- تسجيل الدخول ---------- */
+.login-page{min-height:calc(100vh - 150px);display:grid;place-items:center;padding:12px 0}
+.login{
+  width:100%;max-width:400px;padding:26px 24px 22px;position:relative;overflow:hidden;
+  border-top:3px solid var(--gold);
+}
+.login::before{
+  content:"";position:absolute;inset:-60px -60px auto auto;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,162,75,.16),transparent 70%);pointer-events:none;
+}
+.login-brand{display:grid;justify-items:center;gap:6px;text-align:center;margin-bottom:12px}
+.login-brand .emblem{width:84px;height:62px;filter:none}
+.login-brand h2{font-family:'Amiri',serif;font-size:21px;color:var(--em3);margin:0}
+.login-brand .sub{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.login h2{justify-content:center;margin-bottom:4px}
+.login .intro{text-align:center;margin-bottom:14px}
+.login form{display:grid;gap:12px}
+.login label{font-size:13px}
+.login .btn{min-height:44px;font-size:15px;margin-top:4px}
+.login .err:empty{display:none}
+
+/* ---------- الصلاحيات ---------- */
+.top-end .pill{background:rgba(255,255,255,.12)}
+.perms{display:grid;gap:8px;grid-template-columns:1fr auto auto;align-items:center}
+.perms .hd{font-weight:800;color:var(--em3);font-size:13px}
+.perms label{display:flex;gap:6px;align-items:center;font-weight:600;font-size:13.5px;min-height:34px;cursor:pointer;color:var(--ink)}
+.perms input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--em);box-shadow:none}
+
+/* ---------- الطباعة ---------- */
+@media print{
+  .top,.tabs,.btn,.x,#toast,.no-print{display:none!important}
+  body{background:#fff}
+  .wrap{padding:0;max-width:none;animation:none}
+  .card,.row,.tile,.pc{box-shadow:none}
+}
+
+/* ---------- الشاشات الصغيرة ---------- */
+@media (max-width:640px){
+  .top{padding:10px 14px;padding-top:max(10px, env(safe-area-inset-top))}
+  .brand h1{font-size:16px}
+  .brand .sub{font-size:9px}
+  .emblem{width:44px;height:34px}
+  .top .pill{display:none}
+  #who{font-size:13px}
+  .wrap{padding:14px 10px 96px}
+  .card{padding:14px}
+  .tile .n{font-size:22px}
+  .tbl{font-size:12.5px}
+  .tbl th,.tbl td{padding:6px 7px;height:40px}
+  .gcard .nm{font-size:26px}
+}
+@media (max-width:420px){
+  .brand h1{font-size:15px}
+  .top-end #who span:last-child{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="emblem" viewBox="0 0 120 92" aria-hidden="true">
+      <path d="M70 8 Q94 18 91 46 Q82 30 66 27 Z" fill="#c9a24b"/>
+      <path d="M10 58 Q30 46 58 54 L58 84 Q30 76 10 86 Z" fill="none" stroke="#f1e3b8" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M110 58 Q90 46 62 54 L62 84 Q90 76 110 86 Z" fill="none" stroke="#f1e3b8" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M58 54 L62 54 L62 84 L58 84 Z" fill="#c9a24b"/>
+    </svg>
+    <div>
+      <h1>معهد ومسجد دار الوسطية</h1>
+      <p class="sub">INSTITUT DAROUL WASSATIYA</p>
+    </div>
+  </div>
+  <div class="top-end">
+    <span id="who" class="pill"></span>
+    <span id="src" class="pill">جارٍ الاتصال…</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="الأقسام">
+  <button role="tab" class="tab" data-act="tab" data-tab="dash">الرئيسية</button>
+  <button role="tab" class="tab" data-act="tab" data-tab="sched">الجدول</button>
+  <button role="tab" class="tab" data-act="tab" data-tab="pre">الخطباء</button>
+  <button role="tab" class="tab" data-act="tab" data-tab="log">السجل</button>
+  <button role="tab" class="tab" data-act="tab" data-tab="rep">التقارير</button>
+  <button role="tab" class="tab" data-act="tab" data-tab="set">الإعدادات</button>
+  <button role="tab" class="tab" data-act="tab" data-tab="users" hidden>المستخدمون</button>
+  <button class="tab" data-act="logout" id="logout" hidden>تسجيل الخروج</button>
+</nav>
+
+<main id="app" class="wrap"></main>
+
+<div id="modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="x" data-act="close" aria-label="إغلاق">✕</button>
+    <div id="sheet"></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------- أدوات عامة ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => iso(new Date());
+const fromISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = (s) => (s ? fromISO(s).toLocaleDateString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const halfOf = (s) => (+s.slice(5, 7) <= 6 ? 'H1' : 'H2');
+const cycleOf = (s) => s.slice(0, 4) + '-' + halfOf(s);
+const cycleParts = (c) => { const [y, h] = c.split('-'); return { y: +y, h }; };
+const cycleLabel = (c) => { const { y, h } = cycleParts(c); return `${h === 'H1' ? 'الدورة الأولى (يناير – يونيو)' : 'الدورة الثانية (يوليو – ديسمبر)'} ${y}`; };
+const byDate = (a, b) => a.date.localeCompare(b.date);
+const initials = (name) => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return ((w[0] || '؟')[0] + (w.length > 1 ? w[1][0] : '')).toUpperCase(); };
+const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nowISO = () => new Date().toISOString();
+
+/* رموز الدول للهاتف — السنغال هي الافتراضية */
+const COUNTRIES = [
+  ['221', 'السنغال'], ['222', 'موريتانيا'], ['223', 'مالي'], ['224', 'غينيا'], ['225', 'ساحل العاج'],
+  ['226', 'بوركينا فاسو'], ['227', 'النيجر'], ['228', 'توغو'], ['229', 'بنين'], ['230', 'موريشيوس'],
+  ['231', 'ليبيريا'], ['232', 'سيراليون'], ['233', 'غانا'], ['234', 'نيجيريا'], ['235', 'تشاد'],
+  ['236', 'أفريقيا الوسطى'], ['237', 'الكاميرون'], ['238', 'الرأس الأخضر'], ['239', 'ساو تومي وبرينسيبي'],
+  ['240', 'غينيا الاستوائية'], ['241', 'الغابون'], ['242', 'الكونغو'], ['243', 'الكونغو الديمقراطية'],
+  ['244', 'أنغولا'], ['245', 'غينيا بيساو'], ['248', 'سيشل'], ['249', 'السودان'], ['211', 'جنوب السودان'],
+  ['250', 'رواندا'], ['251', 'إثيوبيا'], ['252', 'الصومال'], ['253', 'جيبوتي'], ['254', 'كينيا'],
+  ['255', 'تنزانيا'], ['256', 'أوغندا'], ['257', 'بوروندي'], ['258', 'موزمبيق'], ['260', 'زامبيا'],
+  ['261', 'مدغشقر'], ['263', 'زيمبابوي'], ['264', 'ناميبيا'], ['265', 'ملاوي'], ['266', 'ليسوتو'],
+  ['267', 'بوتسوانا'], ['268', 'إسواتيني'], ['269', 'جزر القمر'], ['220', 'غامبيا'],
+  ['27', 'جنوب أفريقيا'], ['20', 'مصر'], ['212', 'المغرب'], ['213', 'الجزائر'], ['216', 'تونس'], ['218', 'ليبيا'],
+  ['90', 'تركيا'], ['92', 'باكستان'], ['93', 'أفغانستان'], ['98', 'إيران'], ['880', 'بنغلاديش'],
+  ['60', 'ماليزيا'], ['62', 'إندونيسيا'], ['86', 'الصين'], ['91', 'الهند'], ['94', 'سريلانكا'],
+  ['961', 'لبنان'], ['962', 'الأردن'], ['963', 'سوريا'], ['964', 'العراق'], ['965', 'الكويت'],
+  ['966', 'السعودية'], ['967', 'اليمن'], ['968', 'عُمان'], ['970', 'فلسطين'], ['971', 'الإمارات'],
+  ['973', 'البحرين'], ['974', 'قطر'],
+  ['33', 'فرنسا'], ['32', 'بلجيكا'], ['34', 'إسبانيا'], ['39', 'إيطاليا'], ['41', 'سويسرا'],
+  ['44', 'المملكة المتحدة'], ['49', 'ألمانيا'], ['31', 'هولندا'], ['351', 'البرتغال'], ['46', 'السويد'],
+  ['47', 'النرويج'], ['358', 'فنلندا'], ['353', 'أيرلندا'], ['30', 'اليونان'],
+  ['1', 'الولايات المتحدة / كندا'], ['52', 'المكسيك'], ['55', 'البرازيل'],
+  ['61', 'أستراليا'], ['64', 'نيوزيلندا'], ['7', 'روسيا / كازاخستان'], ['81', 'اليابان'], ['82', 'كوريا الجنوبية'],
+  ['84', 'فيتنام'], ['63', 'الفلبين'], ['66', 'تايلاند'],
+];
+const ccOptions = (sel) => COUNTRIES.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n} (+${c})</option>`).join('');
+/** يفصل الرقم المحفوظ إلى رمز الدولة والرقم المحلي */
+function splitPhone(phone) {
+  const d = String(phone || '').replace(/\D/g, '');
+  for (const len of [3, 2, 1]) {
+    const code = d.slice(0, len);
+    if (COUNTRIES.some(([c]) => c === code)) return { cc: code, local: d.slice(len) };
+  }
+  return { cc: String(settings().cc || '221'), local: d };
+}
+/** يبني الرقم الكامل بالرمز الدولي */
+function fullPhone(cc, raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith(cc)) return d;
+  else if (d.startsWith('0')) d = d.slice(1);
+  return cc + d;
+}
+
+function fridaysOf(c) {
+  const { y, h } = cycleParts(c);
+  const out = [];
+  const m0 = h === 'H1' ? 0 : 6;
+  for (let m = m0; m < m0 + 6; m++) {
+    const d = new Date(y, m, 1);
+    while (d.getMonth() === m) { if (d.getDay() === 5) out.push(iso(d)); d.setDate(d.getDate() + 1); }
+  }
+  return out;
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('on'), 3200);
+}
+
+/* ---------- الحالة والتخزين ---------- */
+const COLS = ['preachers', 'weeks', 'occasions', 'settings', 'users'];
+const LS = 'daroul-wassatiya-v1';
+const OUTK = 'daroul-wassatiya-outbox';
+const MIGK = 'daroul-wassatiya-migrated';
+const TOKK = 'dwv-token';
+const SB_URL = 'https://czsfhdhkropnyyoshzvj.supabase.co';
+const SB_KEY = 'sb_publishable_B0qa5n9vJMEu8kGDBJw92Q_OEa4BLpQ';
+const SRV = ['preachers', 'weeks', 'occasions', 'settings'];
+const OLD_TS = '2000-01-01T00:00:00.000Z';
+let outbox = [];
+let syncing = false;
+let syncState = 'idle';
+let syncTimer = null;
+
+
+const S = {
+  raw: { preachers: {}, weeks: {}, occasions: {}, settings: {}, users: {} },
+  src: 'loading',
+  tab: 'dash',
+  cycle: cycleOf(todayISO()),
+  logF: { cycle: 'all', status: 'الكل', preacher: '', q: '' },
+  preQ: '',
+  rep: { type: 'q', year: new Date().getFullYear(), idx: Math.floor(new Date().getMonth() / 3) },
+};
+
+function localLoad() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS));
+    if (d && typeof d === 'object') return Object.assign({ preachers: {}, weeks: {}, occasions: {}, settings: {}, users: {} }, d);
+  } catch (e) { /* تخزين غير متاح */ }
+  return { preachers: {}, weeks: {}, occasions: {}, settings: {}, users: {} };
+}
+function localSave() {
+  try { localStorage.setItem(LS, JSON.stringify(S.raw)); } catch (e) { /* ignore */ }
+}
+
+async function put(col, id, body, sec) {
+  if (!canEdit(sec || SECMAP[col])) { toast('ليست لديك صلاحية التعديل في هذا القسم'); throw new Error('forbidden'); }
+  const clean = JSON.parse(JSON.stringify(body));
+  S.raw[col][id] = clean;
+  localSave();
+  if (SRV.includes(col)) queue({ op: 'put', col: col, id: id, data: clean, at: nowISO() });
+  render();
+  scheduleSync();
+}
+async function del(col, id, sec) {
+  if (!canEdit(sec || SECMAP[col])) { toast('ليست لديك صلاحية التعديل في هذا القسم'); throw new Error('forbidden'); }
+  delete S.raw[col][id];
+  localSave();
+  if (SRV.includes(col)) queue({ op: 'del', col: col, id: id, at: nowISO() });
+  render();
+  scheduleSync();
+}
+
+/* ---------- قراءات مشتقة ---------- */
+const settings = () => S.raw.settings.main || {};
+const P = (id) => S.raw.preachers[id];
+const nameOf = (id) => (P(id) ? P(id).name : '—');
+const preachersList = (onlyActive) =>
+  Object.entries(S.raw.preachers)
+    .map(([id, p]) => ({ id, ...p }))
+    .filter((p) => !onlyActive || p.status !== 'paused')
+    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+const activeP = () => preachersList(true);
+const weekOf = (d) => S.raw.weeks[d] || { date: d };
+const hasJaji = () => Object.values(S.raw.preachers).some((p) => p.name === 'جاجي درامي');
+
+/* ---------- الدخول والصلاحيات ----------
+   ملاحظة: هذه الصلاحيات تعمل داخل التطبيق. من يملك رابط التحرير كمساهم يستطيع
+   الكتابة مباشرة إلى البيانات، لذا شارك الرابط بصلاحية «مساهم» مع الموثوقين فقط. */
+const SESS = 'dwv-session';
+const SEC_LABELS = { sched: 'الجدول', pre: 'الخطباء', log: 'السجل', rep: 'التقارير', set: 'الإعدادات' };
+const SECMAP = { preachers: 'pre', weeks: 'sched', occasions: 'sched', settings: 'set' };
+const DIR = { username: 'lion', name: 'المدير' };
+let ME = null; // { username, name, role: 'director' | 'user', perms }
+
+async function sha(s) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+function randHex() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(12))).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function canView(sec) {
+  if (!ME) return false;
+  if (ME.role === 'director') return true;
+  if (sec === 'dash') return true;
+  const p = ME.perms && ME.perms[sec];
+  return !!(p && p.v);
+}
+function canEdit(sec) {
+  if (!ME) return false;
+  if (ME.role === 'director') return true;
+  if (sec === 'users') return false;
+  const p = ME.perms && ME.perms[sec];
+  return !!(p && p.e);
+}
+function readSess() {
+  try { const s = JSON.parse(sessionStorage.getItem(SESS)); return s && s.username ? s : null; } catch (e) { return null; }
+}
+function sessionToken() { return sessionStorage.getItem(TOKK) || ''; }
+function writeSess(me, token) { sessionStorage.setItem(SESS, JSON.stringify(me)); sessionStorage.setItem(TOKK, token); }
+function clearSess() { sessionStorage.removeItem(SESS); sessionStorage.removeItem(TOKK); }
+function logoutNow() {
+  const t = sessionToken();
+  clearSess();
+  ME = null;
+  if (t) rpc('dwv_logout', { p_token: t }).catch(() => {});
+}
+const isApproved = (c) => !!(settings().approved && settings().approved[c]);
+
+function rowsFor(c) {
+  const set = new Set(fridaysOf(c));
+  Object.values(S.raw.occasions).forEach((o) => { if (o.date && cycleOf(o.date) === c) set.add(o.date); });
+  return [...set].sort().map((date) => ({
+    date,
+    w: weekOf(date),
+    occ: (S.raw.occasions[date] && S.raw.occasions[date].name) || '',
+    friday: fromISO(date).getDay() === 5,
+  }));
+}
+
+/** الحالة المعروضة: مجدول / أنجز / اعتذر / مستبدل */
+function statusOf(w) {
+  if (w.status === 'completed') return 'أنجز';
+  if (w.status === 'apologized') return w.substituteId ? 'مستبدل' : 'اعتذر';
+  return 'مجدول';
+}
+function statusClass(st) {
+  return st === 'أنجز' ? 'ok' : st === 'اعتذر' ? 'bad' : st === 'مستبدل' ? 'warn' : 'mut';
+}
+
+function balance(pid) {
+  const W = Object.values(S.raw.weeks);
+  return {
+    assigned: W.filter((w) => w.preacherId === pid).length,
+    completed: W.filter((w) => w.status === 'completed' && (w.deliveredById || w.preacherId) === pid).length,
+    apologized: W.filter((w) => w.preacherId === pid && w.status === 'apologized').length,
+    substitutes: W.filter((w) => w.substituteId === pid).length,
+  };
+}
+
+function waLink(phone, text) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = d.slice(1);
+  const cc = String(settings().cc || '221').replace(/\D/g, '');
+  if (d && cc && !d.startsWith(cc) && d.length <= 9) d = cc + d;
+  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+}
+
+function reminderMsg(p, r) {
+  return `السلام عليكم ورحمة الله وبركاته\n` +
+    `فضيلة الشيخ ${p.name} حفظه الله ورعاه ومتّعه بالصحة والعافية\n` +
+    `نذكّركم بموعد خطبة الجمعة يوم ${fmt(r.date)}${r.occ ? ` بمناسبة ${r.occ}` : ''}.\n` +
+    `نسأل الله أن يبارك في جهدكم، ونشكركم على تفضّلكم وحرصكم.\n` +
+    `مع خالص التقدير،\n` +
+    `معهد ومسجد دار الوسطية`;
+}
+
+function thanksText(name, date, title) {
+  return `بطاقة شكر وامتنان\n` +
+    `فضيلة الشيخ ${name}\n` +
+    `على خطبة الجمعة ليوم ${fmt(date)}\n` +
+    `عنوان الخطبة: «${title}»\n\n` +
+    `نشكر فضيلتكم على جهدكم المبارك وعطائكم الطيب، ونسأل الله أن يجزيكم خير الجزاء.\n` +
+    `حفظه الله ورعاه ومتّعه بالصحة والعافية.\n\n` +
+    `معهد ومسجد دار الوسطية`;
+}
+
+function scheduleText(c) {
+  const lines = [`جدول خطب الجمعة — ${cycleLabel(c)}`, `معهد ومسجد دار الوسطية`, ''];
+  rowsFor(c).forEach((r, i) => {
+    const pid = r.w.substituteId && r.w.status !== 'completed' ? r.w.substituteId : (r.w.deliveredById || r.w.preacherId);
+    const st = statusOf(r.w);
+    lines.push(`${i + 1}. ${fmt(r.date)}${r.occ ? ` (${r.occ})` : ''} — ${pid ? nameOf(pid) : 'غير معيّن'} — ${st}`);
+  });
+  return lines.join('\n');
+}
+
+function reportRange() {
+  const { type, year, idx } = S.rep;
+  if (type === 'q') {
+    const m0 = idx * 3;
+    return { label: `الربع ${idx + 1} ${year}`, start: iso(new Date(year, m0, 1)), end: iso(new Date(year, m0 + 3, 0)) };
+  }
+  const m0 = idx * 6;
+  return { label: `${idx === 0 ? 'النصف الأول' : 'النصف الثاني'} ${year}`, start: iso(new Date(year, m0, 1)), end: iso(new Date(year, m0 + 6, 0)) };
+}
+function reportText() {
+  const { label, start, end } = reportRange();
+  const done = Object.values(S.raw.weeks)
+    .filter((w) => w.status === 'completed' && w.date >= start && w.date <= end)
+    .sort(byDate);
+  const head = [`تقرير الخطب المنجزة — ${label}`, `معهد ومسجد دار الوسطية`, `من ${fmt(start)} إلى ${fmt(end)}`, ''];
+  if (!done.length) return head.concat(['لا توجد خطب منجزة في هذه الفترة.']).join('\n');
+  const body = done.map((w, i) => `${i + 1}. الخطيب: ${nameOf(w.deliveredById || w.preacherId)}\n   التاريخ: ${fmt(w.date)}\n   عنوان الخطبة: ${w.title || '—'}`);
+  return head.concat(body, ['', `إجمالي الخطب المنجزة: ${done.length}`]).join('\n');
+}
+
+function upcomingReminders(days) {
+  const today = todayISO();
+  const limit = iso(addDays(new Date(), days));
+  const cycles = new Set([cycleOf(today), cycleOf(limit)]);
+  const out = [];
+  cycles.forEach((c) => rowsFor(c).forEach((r) => {
+    if (r.date < today || r.date > limit) return;
+    const st = statusOf(r.w);
+    if (st === 'أنجز' || st === 'اعتذر') return;
+    const pid = r.w.substituteId || r.w.preacherId;
+    if (!pid) return;
+    out.push({ ...r, pid });
+  }));
+  return out.sort(byDate);
+}
+
+/* ---------- الاشتراك في البيانات ---------- */
+function queue(item) {
+  outbox = outbox.filter((o) => !(o.col === item.col && o.id === item.id));
+  outbox.push(item);
+  saveOutbox();
+}
+function loadOutbox() {
+  try { outbox = JSON.parse(localStorage.getItem(OUTK)) || []; } catch (e) { outbox = []; }
+}
+function saveOutbox() {
+  try { localStorage.setItem(OUTK, JSON.stringify(outbox)); } catch (e) { /* ignore */ }
+}
+async function rpc(name, args) {
+  const res = await fetch(SB_URL + '/rest/v1/rpc/' + name, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch (e) { body = null; }
+  if (!res.ok) {
+    const err = new Error((body && (body.message || body.code)) || ('HTTP ' + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+function isNetErr(e) { return !(e && e.status); }
+function isSessErr(e) { return !!(e && /unauthorized/.test(e.message || '')); }
+
+/* الإرسال الأولي للبيانات المحلية القديمة: بختم زمني قديم، فلا تكتب فوق سحابة أحدث */
+function migrateLocal() {
+  if (localStorage.getItem(MIGK)) return;
+  SRV.forEach((col) => {
+    Object.keys(S.raw[col] || {}).forEach((id) => {
+      if (!outbox.some((o) => o.col === col && o.id === id)) {
+        outbox.push({ op: 'put', col: col, id: id, data: S.raw[col][id], at: OLD_TS });
+      }
+    });
+  });
+  saveOutbox();
+  localStorage.setItem(MIGK, '1');
+}
+async function flush() {
+  while (outbox.length) {
+    const it = outbox[0];
+    try {
+      if (it.op === 'put') {
+        await rpc('dwv_put', { p_token: sessionToken(), p_col: it.col, p_id: it.id, p_data: it.data, p_updated: it.at });
+      } else {
+        await rpc('dwv_delete', { p_token: sessionToken(), p_col: it.col, p_id: it.id });
+      }
+    } catch (e) {
+      if (isNetErr(e) || isSessErr(e)) throw e;
+      toast('تعذّر حفظ بعض التغييرات: ' + e.message);
+    }
+    outbox.shift();
+    saveOutbox();
+  }
+}
+async function pull() {
+  const snap = (await rpc('dwv_get_all', { p_token: sessionToken() })) || {};
+  ['preachers', 'weeks', 'occasions', 'settings', 'users'].forEach((col) => {
+    const next = Object.assign({}, snap[col] || {});
+    outbox.forEach((o) => {
+      if (o.col !== col) return;
+      if (o.op === 'put') next[o.id] = o.data; else delete next[o.id];
+    });
+    S.raw[col] = next;
+  });
+  localSave();
+}
+async function sync() {
+  if (!ME || !sessionToken() || syncing) return;
+  syncing = true;
+  setSync('syncing');
+  try {
+    migrateLocal();
+    await flush();
+    await pull();
+    setSync('ok');
+  } catch (e) {
+    if (isSessErr(e)) { syncing = false; forceLogout(); return; }
+    setSync('offline');
+  } finally {
+    syncing = false;
+  }
+  rerender();
+}
+function setSync(state) { syncState = state; updateSrc(); }
+function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 400); }
+function forceLogout(msg) {
+  clearSess();
+  ME = null;
+  S.tab = 'dash';
+  render();
+  toast(msg || 'انتهت الجلسة، سجّل الدخول من جديد');
+}
+/* إدارة الحسابات تتطلب الاتصال (كلمات المرور لا تُخزَّن محلياً) */
+async function userUpsert(u, name, pw, perms, active) {
+  if (!navigator.onLine) { toast('إدارة الحسابات تتطلب الاتصال بالإنترنت'); throw new Error('offline'); }
+  try {
+    await rpc('dwv_user_upsert', { p_token: sessionToken(), p_username: u, p_name: name, p_password: pw || null, p_perms: perms || {}, p_active: active !== false });
+  } catch (e) {
+    const m = /weak_password/.test(e.message) ? 'كلمة المرور 6 أحرف على الأقل'
+      : /password_required/.test(e.message) ? 'كلمة المرور مطلوبة للحساب الجديد'
+      : /forbidden/.test(e.message) ? 'لا تملك صلاحية إدارة الحسابات'
+      : 'تعذّر حفظ الحساب: ' + e.message;
+    toast(m);
+    throw e;
+  }
+  await pull();
+  rerender();
+}
+function rerender() {
+  const open = document.querySelector('.modal.open, #modal.open, #modal:not([hidden])');
+  if (open) updateSrc(); else render();
+}
+function init() {
+  loadOutbox();
+  S.raw = localLoad();
+  window.addEventListener('online', () => { if (ME) sync(); });
+  setInterval(() => { if (ME) sync(); }, 30000);
+  render();
+  if (ME) sync();
+}
+
+/* ---------- عمليات على الأسابيع والإعدادات ---------- */
+async function updateWeek(date, patch) {
+  const cur = S.raw.weeks[date] || { date };
+  await put('weeks', date, { ...cur, ...patch, date, updatedAt: nowISO() });
+}
+async function saveSettings(patch, sec) {
+  await put('settings', 'main', { ...(S.raw.settings.main || {}), ...patch }, sec || 'set');
+}
+
+/** اقتراح جدول ذكي: أولوية لمن اعتذر في دورات سابقة، ثم لمن لديه عدد أقل من التكليفات */
+async function suggest(c) {
+  if (isApproved(c)) return toast('الجدول معتمد. ألغِ الاعتماد أولاً لتغييره');
+  const act = activeP();
+  if (!act.length) return toast('أضف خطباء نشطين أولاً');
+  const rows = rowsFor(c).filter((r) => r.friday && !r.w.preacherId && r.w.status !== 'completed');
+  if (!rows.length) return toast('لا توجد جُمع فارغة في هذه الدورة');
+  const pool = act.map((p) => {
+    const W = Object.values(S.raw.weeks);
+    return {
+      p,
+      ap: W.filter((w) => w.preacherId === p.id && w.status === 'apologized' && cycleOf(w.date) !== c).length,
+      n: W.filter((w) => w.preacherId === p.id).length,
+    };
+  });
+  const sortPool = () => pool.sort((a, b) => (b.ap - a.ap) || (a.n - b.n) || a.p.name.localeCompare(b.p.name, 'ar'));
+  sortPool();
+  for (const r of rows) {
+    const pick = pool[0];
+    pick.n += 1;
+    pick.ap = 0;
+    sortPool();
+    await updateWeek(r.date, { preacherId: pick.p.id });
+  }
+  toast(`تم اقتراح ${rows.length} خطيب. راجع الجدول ثم اعتمده`);
+}
+
+/* ---------- العرض ---------- */
+function updateSrc() {
+  const map = {
+    idle: ['جاهز', 'pill'],
+    syncing: ['جارٍ المزامنة…', 'pill'],
+    ok: ['متزامن سحابياً', 'pill cloud'],
+    offline: ['بلا اتصال: الحفظ على الجهاز', 'pill local'],
+    pending: ['بانتظار المزامنة', 'pill local'],
+  };
+  let key = syncState;
+  if (key === 'ok' && outbox.length) key = 'pending';
+  const m = map[key] || map.idle;
+  const src = $('#src');
+  src.textContent = m[0];
+  src.className = m[1];
+}
+function setNav(on) {
+  $('nav.tabs').hidden = !on;
+}
+function render() {
+  updateSrc();
+  ME = readSess();
+  if (!ME) {
+    setNav(false); $('#who').textContent = '';
+    $('#app').innerHTML = viewLogin();
+    return;
+  }
+  setNav(true);
+  if (!(S.tab === 'dash' || canView(S.tab))) S.tab = 'dash';
+  document.querySelectorAll('.tab[data-tab]').forEach((b) => {
+    const t = b.dataset.tab;
+    b.hidden = !(t === 'dash' || canView(t));
+    b.setAttribute('aria-selected', String(t === S.tab));
+  });
+  $('#logout').hidden = false;
+  $('#who').innerHTML = '<span class="av">' + esc(initials(ME.name)) + '</span><span>' + esc(ME.name) + '</span>';
+  const views = { dash: viewDash, sched: viewSched, pre: viewPre, log: viewLog, rep: viewRep, set: viewSet, users: viewUsers };
+  $('#app').innerHTML = (views[S.tab] || viewDash)();
+}
+
+function viewDash() {
+  const today = todayISO();
+  const c = cycleOf(today);
+  const rows = rowsFor(c);
+  let done = 0, ap = 0, sched = 0;
+  rows.forEach((r) => {
+    const st = statusOf(r.w);
+    if (st === 'أنجز') done++;
+    else if (st === 'اعتذر' || st === 'مستبدل') ap++;
+    else if (r.w.preacherId) sched++;
+  });
+  const next = rows.find((r) => r.date >= today && statusOf(r.w) === 'مجدول');
+  const rem = upcomingReminders(settings().reminderDays ? +settings().reminderDays : 7);
+  const remHTML = rem.length
+    ? `<div class="list">${rem.map((r) => {
+        const p = P(r.pid);
+        const link = p ? waLink(p.phone, reminderMsg(p, r)) : '';
+        return `<div class="item"><div><b>${esc(p ? p.name : '—')}</b><div class="mut">${fmt(r.date)}${r.occ ? ` — ${esc(r.occ)}` : ''}</div></div>
+          ${p && p.phone ? `<a class="btn wa sm" target="_blank" rel="noopener" href="${esc(link)}">تذكير واتساب</a>` : `<span class="pill warn">لا يوجد رقم</span>`}</div>`;
+      }).join('')}</div>`
+    : `<div class="empty">لا توجد تذكيرات مستحقة خلال الأيام المحددة.</div>`;
+
+  return `
+  <section class="hero">
+    <h2>السلام عليكم ورحمة الله</h2>
+    <p>${esc(cycleLabel(c))}</p>
+    <div class="next">
+      ${next
+        ? `<div class="mut" style="color:var(--gold2)">الجمعة القادمة</div><b>${fmt(next.date)}</b><div style="margin-top:4px">الخطيب: ${esc(nameOf(next.w.substituteId || next.w.preacherId))}${next.occ ? ` — ${esc(next.occ)}` : ''}</div>`
+        : `<div>لا توجد جمعة قادمة مجدولة في هذه الدورة</div>`}
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="tile"><div class="n">${activeP().length}</div><div class="l">الخطباء النشطون</div></div>
+    <div class="tile"><div class="n">${sched}</div><div class="l">مجدولة</div></div>
+    <div class="tile ok"><div class="n">${done}</div><div class="l">أنجزت هذه الدورة</div></div>
+    <div class="tile bad"><div class="n">${ap}</div><div class="l">اعتذارات أو بدلاء</div></div>
+  </section>
+
+  <section class="card">
+    <h2>تذكيرات الخطب القادمة <small>قبل ${settings().reminderDays || 7} أيام</small></h2>
+    ${remHTML}
+  </section>
+
+  <section class="card">
+    <h2>إرسال إلى المدير</h2>
+    <p class="mut">أرسل جدول الدورة الحالية إلى رقم المدير عبر واتساب.</p>
+    <div class="bar" style="margin-top:10px">
+      ${settings().directorPhone
+        ? `<a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink(settings().directorPhone, scheduleText(c)))}">إرسال الجدول للمدير</a>`
+        : `<span class="pill warn">أضف رقم المدير في الإعدادات</span>`}
+      <button class="btn ghost" data-act="copyText" data-text="${esc(scheduleText(c))}">نسخ نص الجدول</button>
+    </div>
+  </section>`;
+}
+
+function rowHTML(r, locked) {
+  const w = r.w;
+  const st = statusOf(w);
+  const cls = statusClass(st);
+  const pOpts = `<option value="">— غير معيّن —</option>` + preachersList(false).map((p) => {
+    const hide = p.status === 'paused' && p.id !== w.preacherId;
+    return hide ? '' : `<option value="${p.id}" ${p.id === w.preacherId ? 'selected' : ''}>${esc(p.name)}${p.status === 'paused' ? ' (موقوف)' : ''}</option>`;
+  }).join('');
+  return `
+  <article class="row fri ${cls === 'ok' ? 'ok' : cls === 'bad' ? 'bad' : cls === 'warn' ? 'warn' : ''}">
+    <div>
+      <div class="dt">${fmt(r.date)}</div>
+      ${r.occ ? `<div class="occ">★ ${esc(r.occ)}</div>` : ''}
+      ${!r.friday ? `<div class="mut">مناسبة</div>` : ''}
+    </div>
+    <div>
+      <label><span class="sr">الخطيب</span>
+        <select ${locked ? 'disabled' : ''} data-change="assign" data-date="${r.date}">${pOpts}</select>
+      </label>
+      ${w.substituteId ? `<div class="sub">البديل: ${esc(nameOf(w.substituteId))}</div>` : ''}
+      ${w.reason ? `<div class="reason">سبب الاعتذار: ${esc(w.reason)}</div>` : ''}
+      ${w.title ? `<div class="title">«${esc(w.title)}»</div>` : ''}
+    </div>
+    <div class="rs"><span class="pill ${cls}">${st}</span></div>
+    <div class="ra">
+      <button class="btn ok-btn sm" data-act="sermon" data-date="${r.date}" ${(w.preacherId || w.substituteId) ? '' : 'disabled'}>أنجز</button>
+      <button class="btn ghost sm" data-act="apology" data-date="${r.date}">اعتذر</button>
+      ${w.status === 'completed' ? `<button class="btn link" data-act="card" data-date="${r.date}">بطاقة الشكر</button>` : ''}
+      ${st !== 'مجدول' ? `<button class="btn link" data-act="reset" data-date="${r.date}">إعادة الحالة</button>` : ''}
+    </div>
+  </article>`;
+}
+
+function viewSched() {
+  const c = S.cycle;
+  const locked = isApproved(c);
+  const { y } = cycleParts(c);
+  const years = [y - 1, y, y + 1, y + 2];
+  const cycOpts = years.flatMap((yy) => ['H1', 'H2'].map((h) => `<option value="${yy}-${h}" ${yy + '-' + h === c ? 'selected' : ''}>${esc(cycleLabel(yy + '-' + h))}</option>`)).join('');
+  const rows = rowsFor(c);
+  const occs = Object.values(S.raw.occasions).filter((o) => cycleOf(o.date) === c).sort(byDate);
+  return `
+  <section class="card">
+    <div class="cycle-head">
+      <label style="min-width:240px">الدورة
+        <select data-change="cycle">${cycOpts}</select>
+      </label>
+      <span class="pill ${locked ? 'ok' : 'mut'}">${locked ? 'الجدول معتمد ومقفل' : 'مسودة غير معتمدة'}</span>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <button class="btn gold" data-act="suggest" data-cycle="${c}" ${locked ? 'disabled' : ''}>اقتراح جدول ذكي</button>
+      ${locked
+        ? `<button class="btn ghost" data-act="approve" data-cycle="${c}" data-on="0">فك الاعتماد للتعديل</button>`
+        : `<button class="btn" data-act="approve" data-cycle="${c}" data-on="1">اعتماد الجدول</button>`}
+      <button class="btn ghost" data-act="copyText" data-text="${esc(scheduleText(c))}">نسخ الجدول</button>
+    </div>
+    <p class="mut" style="margin-top:8px">الاقتراح الذكي يُعطي الأولوية لمن اعتذر في دورات سابقة لتعويضه، ثم لمن لديه أقل عدد من التكليفات. ويجوز للخطيب أن يخطب أكثر من جمعتين متتاليتين.</p>
+  </section>
+
+  <section class="rows" aria-label="جمع الدورة">
+    ${rows.length ? rows.map((r) => rowHTML(r, locked)).join('') : `<div class="empty">لا توجد جُمع في هذه الدورة.</div>`}
+  </section>
+
+  <section class="card">
+    <h2>المناسبات الدينية <small>مثل عيد الفطر وعيد الأضحى</small></h2>
+    <form data-form="occasion" class="fields" style="margin-bottom:12px">
+      <label>التاريخ<input type="date" name="date" required></label>
+      <label>اسم المناسبة<input type="text" name="name" placeholder="مثال: عيد الفطر المبارك" required></label>
+      <label>الخطيب (اختياري)<select name="preacherId"><option value="">— لم يُحدد —</option>${activeP().map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
+      <div class="field-full"><button class="btn gold" type="submit">إضافة المناسبة</button></div>
+    </form>
+    <div class="list">
+      ${occs.length ? occs.map((o) => `<div class="item"><div><b>${esc(o.name)}</b><div class="mut">${fmt(o.date)}</div></div>
+        <button class="btn link" data-act="delOcc" data-date="${o.date}">حذف</button></div>`).join('') : `<div class="empty">لم تُضَف مناسبات لهذه الدورة.</div>`}
+    </div>
+  </section>`;
+}
+
+function preachersListHTML() {
+  const q = S.preQ.trim();
+  const list = preachersList(false).filter((p) => !q || p.name.includes(q) || (p.spec || '').includes(q) || (p.address || '').includes(q));
+  if (!list.length) return `<div class="empty">لا يوجد خطباء مطابقون.</div>`;
+  return `<div class="pcards">${list.map((p) => {
+    const b = balance(p.id);
+    const paused = p.status === 'paused';
+    return `
+    <article class="pc ${paused ? 'paused' : ''}">
+      <div class="pc-head"><span class="av lg">${esc(initials(p.name))}</span><span class="nm">${esc(p.name)}</span><span class="pill ${paused ? 'mut' : 'ok'}">${paused ? 'موقوف' : 'نشط'}</span></div>
+      <div class="meta">${p.spec ? `التخصص: ${esc(p.spec)}<br>` : ''}${p.address ? `العنوان: ${esc(p.address)}<br>` : ''}
+        ${p.phone ? `الهاتف: <a href="tel:+${esc(p.phone)}" dir="ltr">+${esc(p.phone)}</a>` : 'الهاتف: —'}</div>
+      <div class="stats">
+        <span>مكلّف: ${b.assigned}</span><span>أنجز: ${b.completed}</span><span>اعتذر: ${b.apologized}</span><span>بديل: ${b.substitutes}</span>
+      </div>
+      <div class="bar">
+        <button class="btn ghost sm" data-act="editP" data-id="${p.id}">تعديل</button>
+        <button class="btn ghost sm" data-act="toggleP" data-id="${p.id}">${paused ? 'تفعيل' : 'إيقاف مؤقت'}</button>
+      </div>
+    </article>`;
+  }).join('')}</div>`;
+}
+function viewPre() {
+  return `
+  <section class="card">
+    <div class="bar end">
+      <h2 style="margin:0">دليل الخطباء والأئمة <small>${activeP().length} نشط</small></h2>
+      ${hasJaji() ? '' : '<button class="btn ghost" data-act="addJaji">إضافة الشيخ جاجي درامي (خطيب العيدين)</button>'}
+      <button class="btn gold" data-act="addP">إضافة خطيب</button>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <label class="search">بحث بالاسم أو التخصص أو العنوان
+        <input type="search" data-search="pre" value="${esc(S.preQ)}" placeholder="ابحث…">
+      </label>
+    </div>
+  </section>
+  <section id="preList">${preachersListHTML()}</section>`;
+}
+
+function logRows() {
+  const f = S.logF;
+  const q = f.q.trim();
+  return Object.values(S.raw.weeks)
+    .filter((w) => w.status === 'completed' || w.status === 'apologized' || w.substituteId)
+    .filter((w) => f.cycle === 'all' || cycleOf(w.date) === f.cycle)
+    .filter((w) => f.status === 'الكل' || statusOf(w) === f.status)
+    .filter((w) => !f.preacher || [w.preacherId, w.substituteId, w.deliveredById].includes(f.preacher))
+    .filter((w) => !q || [w.title, w.reason, w.notes].some((x) => (x || '').includes(q)))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+function logListHTML() {
+  const list = logRows();
+  if (!list.length) return `<div class="empty">لا توجد سجلات مطابقة.</div>`;
+  return `<div class="scroll"><table class="tbl">
+    <thead><tr><th>التاريخ</th><th>الخطيب</th><th>الحالة</th><th>عنوان الخطبة</th><th>سبب الاعتذار</th><th>البديل</th></tr></thead>
+    <tbody>${list.map((w) => {
+      const st = statusOf(w);
+      return `<tr>
+        <td>${fmt(w.date)}</td>
+        <td>${esc(nameOf(w.preacherId))}${w.deliveredById && w.deliveredById !== w.preacherId ? `<div class="mut">أُنجزت بواسطة: ${esc(nameOf(w.deliveredById))}</div>` : ''}</td>
+        <td><span class="pill ${statusClass(st)}">${st}</span></td>
+        <td>${esc(w.title || '—')}</td>
+        <td>${esc(w.reason || '—')}</td>
+        <td>${w.substituteId ? esc(nameOf(w.substituteId)) : '—'}</td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function balanceHTML() {
+  const list = preachersList(false);
+  if (!list.length) return '';
+  return `<div class="scroll"><table class="tbl">
+    <thead><tr><th>الخطيب</th><th>مكلّف</th><th>أنجز</th><th>اعتذر</th><th>بديل</th></tr></thead>
+    <tbody>${list.map((p) => {
+      const b = balance(p.id);
+      return `<tr><td>${esc(p.name)}${p.status === 'paused' ? ' <span class="mut">(موقوف)</span>' : ''}</td>
+        <td class="n">${b.assigned}</td><td class="n">${b.completed}</td><td class="n">${b.apologized}</td><td class="n">${b.substitutes}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function viewLog() {
+  const cycles = [...new Set(Object.values(S.raw.weeks).map((w) => cycleOf(w.date)).concat([S.cycle]))].sort().reverse();
+  const f = S.logF;
+  const cycOpts = `<option value="all">كل الدورات</option>` + cycles.map((c) => `<option value="${c}" ${f.cycle === c ? 'selected' : ''}>${esc(cycleLabel(c))}</option>`).join('');
+  const pOpts = `<option value="">كل الخطباء</option>` + preachersList(false).map((p) => `<option value="${p.id}" ${f.preacher === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const stOpts = ['الكل', 'أنجز', 'اعتذر', 'مستبدل'].map((s) => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('');
+  return `
+  <section class="card">
+    <h2>سجل الخطب <small>الإنجاز والاعتذارات والبدلاء</small></h2>
+    <div class="fields">
+      <label>الدورة<select data-change="logf" data-k="cycle">${cycOpts}</select></label>
+      <label>الحالة<select data-change="logf" data-k="status">${stOpts}</select></label>
+      <label>الخطيب<select data-change="logf" data-k="preacher">${pOpts}</select></label>
+      <label>بحث في العنوان أو السبب<input type="search" data-search="log" value="${esc(f.q)}" placeholder="ابحث…"></label>
+    </div>
+  </section>
+  <section class="card" id="logList">${logListHTML()}</section>
+  <section class="card">
+    <h2>حصيلة الخطباء <small>للموازنة العادلة بين الخطباء</small></h2>
+    ${balanceHTML() || '<div class="empty">أضف خطباء أولاً.</div>'}
+  </section>`;
+}
+
+function viewRep() {
+  const { type, year, idx } = S.rep;
+  const range = reportRange();
+  const idxOpts = type === 'q'
+    ? [0, 1, 2, 3].map((i) => `<option value="${i}" ${i === idx ? 'selected' : ''}>الربع ${i + 1}</option>`).join('')
+    : [0, 1].map((i) => `<option value="${i}" ${i === idx ? 'selected' : ''}>${i === 0 ? 'النصف الأول' : 'النصف الثاني'}</option>`).join('');
+  return `
+  <section class="card">
+    <h2>تقرير دوري للمدير <small>${esc(range.label)}</small></h2>
+    <div class="fields">
+      <label>نوع التقرير<select data-change="rep" data-k="type">
+        <option value="q" ${type === 'q' ? 'selected' : ''}>ربع سنوي (كل 3 أشهر)</option>
+        <option value="h" ${type === 'h' ? 'selected' : ''}>نصف سنوي (كل 6 أشهر)</option>
+      </select></label>
+      <label>السنة<input type="number" min="2020" max="2100" value="${year}" data-change="rep" data-k="year"></label>
+      <label>الفترة<select data-change="rep" data-k="idx">${idxOpts}</select></label>
+    </div>
+  </section>
+  <section class="card">
+    <label>نص التقرير (جاهز للإرسال عبر واتساب)
+      <textarea id="repText" class="report" readonly>${esc(reportText())}</textarea>
+    </label>
+    <div class="bar" style="margin-top:12px">
+      <button class="btn ghost" data-act="copyText" data-from="repText">نسخ التقرير</button>
+      ${settings().directorPhone
+        ? `<a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink(settings().directorPhone, reportText()))}">إرسال التقرير للمدير</a>`
+        : `<span class="pill warn">أضف رقم المدير في الإعدادات</span>`}
+    </div>
+    <p class="mut" style="margin-top:8px">للطباعة: استخدم خيار الطباعة في متصفحك، وسيُخفى ما عدا التقرير.</p>
+  </section>`;
+}
+
+function viewSet() {
+  const s = settings();
+  return `
+  <section class="card">
+    <h2>إعدادات المعهد</h2>
+    <form data-form="settings" class="fields">
+      <label>رقم هاتف المدير<input type="tel" name="directorPhone" value="${esc(s.directorPhone || '')}" placeholder="مثال: 77xxxxxxx"></label>
+      <label>رمز الدولة الافتراضي للواتساب<select name="cc">${ccOptions(s.cc || '221')}</select></label>
+      <label>مدة التذكير قبل الجمعة
+        <select name="reminderDays">
+          <option value="7" ${String(s.reminderDays || 7) === '7' ? 'selected' : ''}>7 أيام</option>
+          <option value="5" ${String(s.reminderDays || 7) === '5' ? 'selected' : ''}>5 أيام</option>
+        </select>
+      </label>
+      <div class="field-full"><button class="btn" type="submit">حفظ الإعدادات</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <h2>الوصول والمشاركة</h2>
+    <p class="mut">شارك الرابط مع أعضاء اللجنة والأئمة. لحفظ التعديلات مشتركاً، يلزم منح كل عضو صلاحية «مساهم» (Contributor). من يملك صلاحية «مشاهد» يرى البيانات فقط.</p>
+    <p class="mut" style="margin-top:8px">التذكيرات تُرسَل بنقرة من لوحة الرئيسية عبر واتساب، ويُكتب نص الرسالة تلقائياً.</p>
+  </section>`;
+}
+
+/* ---------- الدخول وإدارة المستخدمين ---------- */
+function viewLogin() {
+  return `
+  <div class="login-page"><section class="card login">
+    <div class="login-brand">
+      <svg class="emblem" viewBox="0 0 120 92" aria-hidden="true">
+        <path d="M70 8 Q94 18 91 46 Q82 30 66 27 Z" fill="#c9a24b"/>
+        <path d="M10 58 Q30 46 58 54 L58 84 Q30 76 10 86 Z" fill="none" stroke="#0e4a38" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M110 58 Q90 46 62 54 L62 84 Q90 76 110 86 Z" fill="none" stroke="#0e4a38" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M58 54 L62 54 L62 84 L58 84 Z" fill="#c9a24b"/>
+      </svg>
+      <h2>معهد ومسجد دار الوسطية</h2>
+      <span class="sub">INSTITUT DAROUL WASSATIYA</span>
+    </div>
+    <h2>تسجيل الدخول</h2>
+    <p class="mut intro">أدخل اسم المستخدم وكلمة المرور اللذين أعطاك إياهما المدير.</p>
+    <form data-form="login">
+      <label>اسم المستخدم<input name="username" dir="ltr" autocomplete="username" autocapitalize="none" required></label>
+      <label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password" required></label>
+      <p class="err" data-err></p>
+      <button class="btn" type="submit">دخول</button>
+    </form>
+  </section></div>`;
+}
+
+function userForm(rec, u) {
+  const p = rec.perms || {};
+  return `
+  <form data-form="user" data-u="${esc(u)}" class="fields">
+    <label>اسم المستخدم (أحرف إنجليزية وأرقام وشرطة سفلية)<input name="username" dir="ltr" value="${esc(u)}" ${u ? 'readonly' : ''} required pattern="[a-z0-9_]{3,20}"></label>
+    <label>الاسم الكامل<input name="name" value="${esc(rec.name || '')}" required></label>
+    <label>كلمة المرور ${u ? '(اتركها فارغة للإبقاء على الحالية)' : '(6 أحرف على الأقل)'}<input name="password" type="password" dir="ltr" autocomplete="new-password" ${u ? '' : 'required minlength="6"'}></label>
+    <div class="field-full">
+      <div class="perms">
+        <span class="hd">القسم</span><span class="hd">عرض</span><span class="hd">تعديل</span>
+        ${Object.entries(SEC_LABELS).map(([k, l]) => `
+          <span>${l}</span>
+          <label><input type="checkbox" name="v_${k}" aria-label="عرض ${l}" ${p[k] && p[k].v ? 'checked' : ''}></label>
+          <label><input type="checkbox" name="e_${k}" aria-label="تعديل ${l}" ${p[k] && p[k].e ? 'checked' : ''}></label>`).join('')}
+      </div>
+    </div>
+    <div class="field-full"><p class="err" data-err></p><button class="btn" type="submit">${u ? 'حفظ التعديلات' : 'إنشاء الحساب'}</button></div>
+  </form>`;
+}
+
+function viewUsers() {
+  if (!canView('users')) return '<div class="empty">لا تملك صلاحية هذا القسم.</div>';
+  const list = Object.entries(S.raw.users).map(([u, r]) => ({ u, ...r })).sort((a, b) => a.u.localeCompare(b.u));
+  return `
+  <section class="card">
+    <h2>المستخدمون والصلاحيات <small>المدير: Lion</small></h2>
+    ${list.length ? `<div class="list">${list.map((r) => {
+      const perms = Object.entries(SEC_LABELS)
+        .filter(([k]) => r.perms && r.perms[k] && r.perms[k].v)
+        .map(([k, l]) => `${l} (${r.perms[k].e ? 'عرض وتعديل' : 'عرض فقط'})`).join('، ');
+      return `
+      <div class="item">
+        <div><b>${esc(r.name || r.u)}</b> <span class="mut" dir="ltr">@${esc(r.u)}</span>
+          <div class="mut">${perms || 'بدون صلاحيات'}</div></div>
+        <div class="bar">
+          <span class="pill ${r.active === false ? 'mut' : 'ok'}">${r.active === false ? 'معطّل' : 'فعّال'}</span>
+          <button class="btn ghost sm" data-act="editU" data-u="${esc(r.u)}">تعديل</button>
+          <button class="btn ghost sm" data-act="toggleU" data-u="${esc(r.u)}">${r.active === false ? 'تفعيل' : 'تعطيل'}</button>
+          <button class="btn link" data-act="delU" data-u="${esc(r.u)}">حذف</button>
+        </div>
+      </div>`;
+    }).join('')}</div>` : '<div class="empty">لم تُنشأ حسابات بعد.</div>'}
+  </section>
+  <section class="card">
+    <h2>إضافة مستخدم جديد</h2>
+    ${userForm({}, '')}
+  </section>
+  <section class="card">
+    <h2>كلمة مرور المدير</h2>
+    <form data-form="dirpass" class="fields">
+      <label>كلمة مرور جديدة (6 أحرف على الأقل)<input type="password" name="pw" dir="ltr" autocomplete="new-password" required minlength="6"></label>
+      <div class="field-full"><p class="err" data-err></p><button class="btn" type="submit">تغيير كلمة المرور</button></div>
+    </form>
+  </section>`;
+}
+
+/* ---------- النوافذ المنبثقة ---------- */
+function openModal(html, focusSel) {
+  $('#sheet').innerHTML = html;
+  $('#modal').hidden = false;
+  setTimeout(() => { const el = focusSel ? $('#sheet ' + focusSel) : $('#sheet input,#sheet select,#sheet textarea'); if (el) el.focus(); }, 30);
+}
+function closeModal() {
+  $('#modal').hidden = true;
+  $('#sheet').innerHTML = '';
+}
+
+function openPreacher(id) {
+  const p = id ? P(id) || {} : {};
+  const sp = p.phone ? splitPhone(p.phone) : { cc: String(settings().cc || '221'), local: '' };
+  openModal(`
+    <h3>${id ? 'تعديل بيانات الخطيب' : 'إضافة خطيب جديد'}</h3>
+    <form data-form="preacher" data-id="${esc(id || '')}">
+      <label>الاسم الكامل *<input name="name" required value="${esc(p.name || '')}" placeholder="الاسم الكامل"></label>
+      <div class="fields">
+        <label>رمز الدولة<select name="cc">${ccOptions(sp.cc)}</select></label>
+        <label>رقم الهاتف (واتساب)<input name="phone" type="tel" inputmode="numeric" dir="ltr" value="${esc(sp.local)}" placeholder="77 553 06 20"></label>
+      </div>
+      <label>العنوان / السكن<input name="address" value="${esc(p.address || '')}"></label>
+      <label>التخصص العلمي أو الدعوي (اختياري)<input name="spec" value="${esc(p.spec || '')}"></label>
+      <label>الحالة
+        <select name="status">
+          <option value="active" ${p.status !== 'paused' ? 'selected' : ''}>نشط</option>
+          <option value="paused" ${p.status === 'paused' ? 'selected' : ''}>موقوف مؤقتاً</option>
+        </select>
+      </label>
+      <p class="err" data-err></p>
+      <div class="acts"><button class="btn ghost" type="button" data-act="close">إلغاء</button><button class="btn" type="submit">حفظ</button></div>
+    </form>`);
+}
+
+function openSermon(date) {
+  const w = weekOf(date);
+  const opts = [...new Set([w.preacherId, w.substituteId].filter(Boolean))];
+  if (!opts.length) return toast('اختر الخطيب أولاً من القائمة');
+  const def = w.substituteId || w.preacherId;
+  openModal(`
+    <h3>تسجيل إنجاز الخطبة</h3>
+    <p class="mut">${fmt(date)}</p>
+    <form data-form="sermon" data-date="${date}">
+      <label>عنوان الخطبة *<input name="title" required value="${esc(w.title || '')}" placeholder="مثال: الوسطية منهج حياة"></label>
+      <label>من ألقى الخطبة
+        <select name="deliveredBy">${opts.map((id) => `<option value="${id}" ${id === def ? 'selected' : ''}>${esc(nameOf(id))}</option>`).join('')}</select>
+      </label>
+      <label>ملاحظات (اختياري)<textarea name="notes">${esc(w.notes || '')}</textarea></label>
+      <p class="err" data-err></p>
+      <div class="acts"><button class="btn ghost" type="button" data-act="close">إلغاء</button><button class="btn ok-btn" type="submit">تأكيد الإنجاز</button></div>
+    </form>`, 'input[name=title]');
+}
+
+function openApology(date) {
+  const w = weekOf(date);
+  const subs = activeP().filter((p) => p.id !== w.preacherId);
+  openModal(`
+    <h3>تسجيل اعتذار</h3>
+    <p class="mut">${fmt(date)} — ${esc(nameOf(w.preacherId))}</p>
+    <form data-form="apology" data-date="${date}">
+      <label>سبب الاعتذار *<textarea name="reason" required placeholder="اذكر السبب">${esc(w.reason || '')}</textarea></label>
+      <label>البديل (اختياري)
+        <select name="substituteId"><option value="">بدون بديل الآن</option>
+          ${subs.map((p) => `<option value="${p.id}" ${p.id === w.substituteId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+        </select>
+      </label>
+      <p class="err" data-err></p>
+      <div class="acts"><button class="btn ghost" type="button" data-act="close">إلغاء</button><button class="btn bad-btn" type="submit">حفظ الاعتذار</button></div>
+    </form>`, 'textarea[name=reason]');
+}
+
+function openCard(date) {
+  const w = weekOf(date);
+  if (w.status !== 'completed') return toast('سجّل الإنجاز أولاً لإنشاء البطاقة');
+  const name = nameOf(w.deliveredById || w.preacherId);
+  const txt = thanksText(name, date, w.title);
+  openModal(`
+    <div class="gcard" id="gcard">
+      <svg class="emb" viewBox="0 0 120 92" aria-hidden="true">
+        <path d="M70 8 Q94 18 91 46 Q82 30 66 27 Z" fill="#c9a24b"/>
+        <path d="M10 58 Q30 46 58 54 L58 84 Q30 76 10 86 Z" fill="none" stroke="#0e4a38" stroke-width="3"/>
+        <path d="M110 58 Q90 46 62 54 L62 84 Q90 76 110 86 Z" fill="none" stroke="#0e4a38" stroke-width="3"/>
+      </svg>
+      <div class="k">بطاقة شكر وامتنان</div>
+      <div class="nm">فضيلة الشيخ ${esc(name)}</div>
+      <div class="dt">خطبة الجمعة ليوم ${esc(fmt(date))}</div>
+      <div class="tt">«${esc(w.title)}»</div>
+      <p class="body">نشكر فضيلتكم على جهدكم المبارك وعطائكم الطيب، ونسأل الله أن يجزيكم خير الجزاء، ويبارك في علمكم وعملكم.</p>
+      <div class="pray">«حفظه الله ورعاه ومتّعه بالصحة والعافية»</div>
+      <div class="foot">معهد ومسجد دار الوسطية</div>
+    </div>
+    <div class="bar" style="margin-top:14px;justify-content:center">
+      <button class="btn ghost" data-act="copyText" data-text="${esc(txt)}">نسخ نص البطاقة</button>
+      <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">مشاركة إلى مجموعة الخطباء</a>
+    </div>
+    <p class="mut" style="text-align:center;margin-top:10px">لحفظ البطاقة كصورة، التقط لقطة شاشة للبطاقة.</p>`);
+}
+
+/* ---------- الإجراءات ---------- */
+const A = {
+  tab(d) { S.tab = d.tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  close() { closeModal(); },
+  logout() {
+    logoutNow();
+    S.tab = 'dash';
+    render();
+    toast('تم تسجيل الخروج');
+  },
+  editU(d) {
+    const r = S.raw.users[d.u];
+    if (!r) return;
+    openModal(`<h3>تعديل المستخدم @${esc(d.u)}</h3>${userForm(r, d.u)}`, 'input[name=name]');
+  },
+  async toggleU(d) {
+    const r = S.raw.users[d.u];
+    if (!r) return;
+    await userUpsert(d.u, r.name, null, r.perms, r.active === false);
+    toast(r.active === false ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب');
+  },
+  async delU(d) {
+    const r = S.raw.users[d.u] || {};
+    await userUpsert(d.u, r.name, null, r.perms, false);
+    toast('عُطّل الحساب (لم يُحذف نهائياً للحفاظ على السجل)');
+  },
+  addP() { openPreacher(''); },
+  async addJaji() {
+    if (hasJaji()) return toast('الشيخ جاجي درامي مسجّل مسبقاً');
+    await put('preachers', uid(), { name: 'جاجي درامي', phone: '', address: '', spec: 'إمامة صلاة العيدين وخطبتهما', status: 'active', createdAt: nowISO() });
+    toast('أُضيف الشيخ جاجي درامي إلى الدليل');
+  },
+  editP(d) { openPreacher(d.id); },
+  async toggleP(d) {
+    const p = P(d.id);
+    if (!p) return;
+    await put('preachers', d.id, { ...p, status: p.status === 'paused' ? 'active' : 'paused' });
+    toast(p.status === 'paused' ? 'تم تفعيل الخطيب' : 'تم إيقاف الخطيب مؤقتاً مع الحفاظ على سجله');
+  },
+  suggest(d) { suggest(d.cycle); },
+  async approve(d) {
+    const cur = settings().approved || {};
+    await saveSettings({ approved: { ...cur, [d.cycle]: d.on === '1' } }, 'sched');
+    toast(d.on === '1' ? 'تم اعتماد الجدول وقفله' : 'تم فك الاعتماد');
+  },
+  sermon(d) { openSermon(d.date); },
+  apology(d) { openApology(d.date); },
+  card(d) { openCard(d.date); },
+  async reset(d) {
+    await updateWeek(d.date, { status: 'scheduled', reason: '', substituteId: '', title: '', notes: '', deliveredById: '', completedAt: '' });
+    toast('أُعيدت حالة الخطبة إلى مجدولة');
+  },
+  async delOcc(d) { await del('occasions', d.date); toast('حُذفت المناسبة'); },
+  async copyText(d) {
+    const txt = d.from ? document.getElementById(d.from).value : d.text;
+    try { await navigator.clipboard.writeText(txt); toast('تم النسخ'); }
+    catch (e) { toast('تعذّر النسخ تلقائياً، حدّد النص وانسخه يدوياً'); }
+  },
+};
+
+const C = {
+  async assign(val, d) {
+    const c = cycleOf(d.date);
+    if (isApproved(c)) { toast('الجدول معتمد ومقفل. ألغِ الاعتماد للتعديل'); render(); return; }
+    await updateWeek(d.date, { preacherId: val });
+    toast(val ? `سُجّل ${nameOf(val)} لهذه الجمعة` : 'أُزيل الخطيب من هذه الجمعة');
+  },
+  cycle(val) { S.cycle = val; render(); },
+  logf(val, d) { S.logF[d.k] = val; render(); },
+  rep(val, d) {
+    if (d.k === 'type') { S.rep.type = val; S.rep.idx = 0; }
+    else if (d.k === 'year') { S.rep.year = +val || new Date().getFullYear(); }
+    else if (d.k === 'idx') { S.rep.idx = +val; }
+    render();
+  },
+};
+
+const F = {
+  async preacher(f) {
+    const err = f.querySelector('[data-err]');
+    const fd = new FormData(f);
+    const name = String(fd.get('name') || '').trim();
+    if (!name) { err.textContent = 'الاسم الكامل مطلوب'; return; }
+    const id = f.dataset.id || uid();
+    const old = P(id) || {};
+    try {
+      await put('preachers', id, {
+        name,
+        phone: fullPhone(String(fd.get('cc') || '221'), fd.get('phone')),
+        address: String(fd.get('address') || '').trim(),
+        spec: String(fd.get('spec') || '').trim(),
+        status: fd.get('status') === 'paused' ? 'paused' : 'active',
+        createdAt: old.createdAt || nowISO(),
+      });
+      closeModal();
+      toast('تم حفظ بيانات الخطيب');
+    } catch (e) { err.textContent = 'تعذّر الحفظ، حاول مرة أخرى'; }
+  },
+  async sermon(f) {
+    const err = f.querySelector('[data-err]');
+    const fd = new FormData(f);
+    const title = String(fd.get('title') || '').trim();
+    if (!title) { err.textContent = 'عنوان الخطبة مطلوب قبل تسجيل الإنجاز'; return; }
+    try {
+      await updateWeek(f.dataset.date, {
+        status: 'completed',
+        title,
+        notes: String(fd.get('notes') || '').trim(),
+        deliveredById: String(fd.get('deliveredBy') || ''),
+        completedAt: nowISO(),
+        reason: '',
+      });
+      openCard(f.dataset.date);
+      toast('تم تسجيل الإنجاز');
+    } catch (e) { err.textContent = 'تعذّر الحفظ، حاول مرة أخرى'; }
+  },
+  async apology(f) {
+    const err = f.querySelector('[data-err]');
+    const fd = new FormData(f);
+    const reason = String(fd.get('reason') || '').trim();
+    if (!reason) { err.textContent = 'سبب الاعتذار مطلوب'; return; }
+    try {
+      await updateWeek(f.dataset.date, {
+        status: 'apologized',
+        reason,
+        substituteId: String(fd.get('substituteId') || ''),
+        title: '',
+        deliveredById: '',
+      });
+      closeModal();
+      toast('تم تسجيل الاعتذار' + (fd.get('substituteId') ? ' وتعيين البديل' : ''));
+    } catch (e) { err.textContent = 'تعذّر الحفظ، حاول مرة أخرى'; }
+  },
+  async occasion(f) {
+    const fd = new FormData(f);
+    const date = String(fd.get('date') || '');
+    const name = String(fd.get('name') || '').trim();
+    if (!date || !name) return toast('أدخل التاريخ واسم المناسبة');
+    const preacherId = String(fd.get('preacherId') || '');
+    await put('occasions', date, { date, name, preacherId });
+    if (preacherId && !(S.raw.weeks[date] && S.raw.weeks[date].preacherId)) await updateWeek(date, { preacherId });
+    f.reset();
+    toast('أُضيفت المناسبة إلى الجدول');
+  },
+  async login(f) {
+    const err = f.querySelector('[data-err]');
+    const fd = new FormData(f);
+    const u = String(fd.get('username') || '').trim().toLowerCase();
+    const pw = String(fd.get('password') || '');
+    let res = null;
+    try {
+      res = await rpc('dwv_login', { p_user: u, p_pw: pw });
+    } catch (e) {
+      err.textContent = isNetErr(e) ? 'تعذّر الاتصال بالخادم. تحقّق من الإنترنت' : 'اسم المستخدم أو كلمة المرور غير صحيحة';
+      return;
+    }
+    writeSess({ username: res.username, name: res.name, role: res.username === DIR.username ? 'director' : 'user', perms: res.perms || {} }, res.token);
+    S.tab = 'dash';
+    render();
+    toast('مرحباً ' + res.name);
+    sync();
+  },
+  async user(f) {
+    const err = f.querySelector('[data-err]');
+    if (!ME || ME.role !== 'director') return;
+    const fd = new FormData(f);
+    const edit = f.dataset.u;
+    const u = edit || String(fd.get('username') || '').trim().toLowerCase();
+    const name = String(fd.get('name') || '').trim();
+    const pw = String(fd.get('password') || '');
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) { err.textContent = 'اسم المستخدم: أحرف إنجليزية وأرقام وشرطة سفلية (3 إلى 20)'; return; }
+    if (u === DIR.username) { err.textContent = 'هذا الاسم محجوز للمدير'; return; }
+    if (!edit && S.raw.users[u]) { err.textContent = 'اسم المستخدم مستخدم مسبقاً'; return; }
+    if ((!edit || pw) && pw.length < 6) { err.textContent = 'كلمة المرور 6 أحرف على الأقل'; return; }
+    const old = S.raw.users[u] || {};
+    const perms = {};
+    Object.keys(SEC_LABELS).forEach((k) => {
+      const e = fd.has('e_' + k);
+      const v = fd.has('v_' + k) || e;
+      if (v || e) perms[k] = { v, e };
+    });
+    await userUpsert(u, name, pw || null, perms, old.active !== false);
+    if (edit) { closeModal(); toast('حُفظت التعديلات'); }
+    else { f.reset(); toast('أُنشئ الحساب: ' + u); }
+  },
+  async dirpass(f) {
+    const err = f.querySelector('[data-err]');
+    if (!ME || ME.role !== 'director') return;
+    const pw = String(new FormData(f).get('pw') || '');
+    if (pw.length < 6) { err.textContent = '6 أحرف على الأقل'; return; }
+    await userUpsert(DIR.username, DIR.name, pw, {}, true);
+    f.reset();
+    toast('تم تغيير كلمة مرور المدير');
+  },
+  async settings(f) {
+    const fd = new FormData(f);
+    await saveSettings({
+      directorPhone: String(fd.get('directorPhone') || '').trim(),
+      cc: String(fd.get('cc') || '221'),
+      reminderDays: String(fd.get('reminderDays')) === '5' ? 5 : 7,
+    });
+    toast('تم حفظ الإعدادات');
+  },
+};
+
+/* ---------- ربط الأحداث ---------- */
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.id === 'modal') { closeModal(); return; }
+  const t = e.target.closest('[data-act]');
+  if (!t || t.disabled) return;
+  const fn = A[t.dataset.act];
+  if (fn) { e.preventDefault(); fn(t.dataset, t); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target.closest('[data-change]');
+  if (!t) return;
+  const fn = C[t.dataset.change];
+  if (fn) fn(t.value, t.dataset, t);
+});
+document.addEventListener('submit', (e) => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  const fn = F[f.dataset.form];
+  if (fn) fn(f);
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.search === 'pre') {
+    S.preQ = t.value;
+    const box = document.getElementById('preList');
+    if (box) box.innerHTML = preachersListHTML();
+  }
+  if (t.dataset && t.dataset.search === 'log') {
+    S.logF.q = t.value;
+    const box = document.getElementById('logList');
+    if (box) box.innerHTML = logListHTML();
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+init();
+})();
+
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
