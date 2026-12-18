@@ -474,6 +474,19 @@ table.rep tr:nth-child(even) td{background:#f5f8f6}
   body.printing-report .rep-wrap{box-shadow:none!important;border:0!important}
   body.printing-report table.rep{min-width:0;font-size:11px}
 }
+
+/* الصوتيات والأغلفة */
+.num.cov{padding:0;overflow:hidden;background:none}.num.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.audbar .reciters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.audbar .rc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;background:none;border:2px solid transparent;border-radius:14px;padding:4px;cursor:pointer;color:var(--txt);font:600 12px var(--ui)}
+.audbar .rc.on{border-color:var(--gold)}
+.audbar .rc img,.audbar .rc i,.rcimg{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--soft);display:grid;place-items:center;font:800 18px var(--head);font-style:normal;color:var(--em)}
+.playbtn{width:52px;height:52px;border-radius:50%;border:none;background:var(--gold);color:#2A2108;display:grid;place-items:center;cursor:pointer;flex:none}
+.playbtn.on{background:var(--em);color:#fff}.playbtn:disabled{opacity:.4}
+.bookcover{display:block;width:120px;max-width:40%;border-radius:12px;margin:0 auto 10px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.aurows{max-height:50vh;overflow:auto;margin-top:8px}
+.aurow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.aurow.ok b{color:var(--em)}.aurow small{direction:ltr;min-width:48px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -866,7 +879,7 @@ M.FRX.push(
   [/^سرعة القراءة الآلية: (.+)$/, (m, x) => 'Vitesse de la voix : ' + x], [/^حجم الخط — (\d+)px$/, (m, n) => 'Taille du texte — ' + n + 'px'],
 );
 /* واجهة الإدارة والأدوار والبصمة — لا تستبدل ترجمة موجودة */
-{ const N = {"لوحة المدير": "Tableau de bord", "لوحة المدرّس": "Tableau de l'enseignant", "دخول المدير / الطاقم": "Connexion direction / équipe", "دخول المدير": "Connexion direction", "اسم المستخدم": "Nom d'utilisateur", "رمز المرور": "Mot de passe", "إجمالي الطلاب": "Total des élèves", "النشطون": "Actifs", "غير النشطين": "Inactifs", "سجّلوا دخولهم اليوم": "Connectés aujourd'hui", "لم يسجلوا دخولهم": "Jamais connectés", "متقدمون في الحفظ": "En avance", "متأخرون في الحفظ": "En retard", "أتمّوا مقرراً": "Programme terminé", "لم يتموا مقرراً": "Programme non terminé", "الكل": "Tous", "نشط": "Actif", "متوقف": "Suspendu", "لم يسجل دخوله": "Jamais connecté", "متقدم": "En avance", "متأخر": "En retard", "أتم مقرراً": "Programme terminé", "لم يتم": "Non terminé", "ابحث بالاسم أو الرقم التعريفي أو اسم المستخدم": "Rechercher par nom, numéro ou identifiant", "إضافة طالب": "Ajouter un élève", "التقارير والتصدير": "Rapports et export", "سجل العمليات الإدارية": "Journal d'audit", "صفحتي الشخصية": "Ma page", "بيانات المدير ورمز المرور": "Identifiants de la direction", "خروج": "Déconnexion", "الطلاب": "Élèves", "تقارير الفترات": "Rapports par période", "أجهزة البصمة": "Appareils biométriques", "الطاقم والصلاحيات": "Équipe et rôles", "النسخ الاحتياطي والاستعادة": "Sauvegarde et restauration", "ملف الطالب": "Dossier de l'élève", "سجل النشاط": "Journal d'activité", "متابعة الحفظ والإنجاز": "Suivi de mémorisation", "اعتماد الإنجاز بالاسم": "Validation nominative", "اعتماد": "Valider", "سجل الاعتمادات": "Historique des validations", "معتمد": "Validé", "قراءة الدرس": "Lecture de la leçon", "حفظ الدرس": "Mémorisation de la leçon", "المراجعة": "Révision", "إتمام المقرر": "Programme terminé", "الاختبار": "Examen", "قرأ": "Lu", "لم يقرأ": "Non lu", "ناجح": "Réussi", "لم ينجح": "Échoué", "لم يختبر": "Non testé", "مقاطع محفوظة": "Segments mémorisés", "هذا الأسبوع": "Cette semaine", "مجموع المدة": "Durée totale", "مقررات مكتملة": "Programmes terminés", "اختبارات": "Examens", "آخر يوم نشاط": "Dernière activité", "تعديل الحساب": "Modifier le compte", "تقرير الطالب (طباعة)": "Rapport de l'élève (impression)", "رجوع": "Retour", "إلغاء بصمات هذا الطالب": "Révoquer les empreintes de cet élève", "قراءة": "Lecture", "حفظ": "Mémorisation", "مراجعة": "Révision", "إتمام مقرر": "Programme terminé", "تجاوز مستوى": "Niveau validé", "نجاح اختبار": "Examen réussi", "مساعدة": "Aide", "التقارير": "Rapports", "طباعة / حفظ PDF": "Imprimer / PDF", "تصدير Excel": "Export Excel", "تصدير CSV": "Export CSV", "ملخص الطلاب": "Synthèse des élèves", "الحضور وتسجيل الدخول": "Présence et connexions", "الحفظ والمراجعة": "Mémorisation et révision", "المتقدمون والمتأخرون": "En avance / en retard", "نشاط الطلاب": "Activité des élèves", "المقروء وغير المقروء": "Lu / non lu", "الحضور": "Présence", "نشاط الطاقم": "Activité de l'équipe", "اليوم": "Aujourd'hui", "آخر 7 أيام": "7 derniers jours", "آخر 30 يوماً": "30 derniers jours", "من": "Du", "إلى": "Au", "الرقم": "N°", "الاسم": "Nom", "المستوى": "Niveau", "القسم": "Section", "الحالة": "État", "محفوظ": "Mémorisé", "مقررات": "Programmes", "آخر دخول": "Dernière connexion", "الاسم الكامل": "Nom complet", "مدرّس": "Enseignant", "مدير": "Administrateur", "المدير الأعلى": "Super administrateur", "عدد العمليات": "Opérations", "مرات الدخول": "Connexions", "اعتمادات": "Validations", "إضافة عضو": "Ajouter un membre", "حفظ ": "Enregistrer", "تعديل عضو طاقم": "Modifier un membre", "حذف العضو": "Supprimer le membre", "الحساب نشط": "Compte actif", "موقوف": "Suspendu", "إنشاء نسخة الآن": "Créer une sauvegarde", "استعادة": "Restaurer", "تنزيل": "Télécharger", "استعادة من ملف": "Restaurer depuis un fichier", "تنزيل نسخة كاملة (مع السجلات)": "Télécharger une sauvegarde complète", "النسخ المحفوظة في السحابة": "Sauvegardes dans le cloud", "لا نسخ بعد.": "Aucune sauvegarde.", "الدخول بالبصمة / الوجه": "Connexion par empreinte / visage", "🔐 الدخول بالبصمة / الوجه": "🔐 Empreinte / visage", "تفعيل الدخول بالبصمة / الوجه": "Activer l'empreinte / le visage", "إيقاف الدخول بالبصمة": "Désactiver l'empreinte", "أوافق (أنا أو وليّ أمري) على استخدام البصمة/الوجه للدخول": "J'accepte (moi ou mon tuteur) l'usage de l'empreinte / du visage pour la connexion", "يلزم الموافقة أولاً": "Consentement requis", "عند التفعيل يستخدم التطبيق نظام التعرّف في هاتفك (بصمة الإصبع أو الوجه) للتحقق من هويتك فقط. لا يحصل التطبيق ولا الخادم على بصمتك أو صورة وجهك ولا يخزّنهما؛ يُحفظ على هاتفك رمز عشوائي مشفّر يمكنك أو مدير المعهد إلغاءه في أي وقت. كلمة المرور تبقى متاحة دائماً.": "À l'activation, l'application utilise la reconnaissance de votre téléphone (empreinte ou visage) uniquement pour vérifier votre identité. Ni l'application ni le serveur ne reçoivent ni ne conservent votre empreinte ou l'image de votre visage ; seul un jeton aléatoire chiffré est gardé sur votre téléphone, révocable à tout moment par vous ou la direction. Le mot de passe reste toujours disponible.", "للطلاب القاصرين: يُستحسن أن يكون ذلك بعلم وليّ الأمر وموافقته.": "Pour les mineurs : il est recommandé d'en informer le tuteur et d'obtenir son accord.", "أجهزة الدخول بالبصمة / الوجه": "Appareils de connexion biométrique", "ملغى": "Révoqué", "إلغاء": "Annuler", "حذف": "Supprimer", "متابعة": "Continuer", "الطاقم": "Équipe", "عرض الأقدم": "Voir les plus anciens", "سجل للإضافة فقط: لا يمكن تعديله أو حذفه من التطبيق.": "Journal en ajout seul : impossible à modifier ou supprimer depuis l'application.", "يتطلب الاتصال بالسحابة وتسجيل الدخول.": "Connexion au cloud requise.", "ليست لديك صلاحية لهذه الصفحة": "Vous n'avez pas accès à cette page", "رُفض الاعتماد (خارج نطاقك)": "Validation refusée (hors de votre périmètre)", "تم الاعتماد": "Validé", "نشط ": "Actif", "هذا الحساب متوقف — تواصل مع إدارة المعهد": "Ce compte est suspendu — contactez la direction", "لا توجد حسابات طلاب بعد.": "Aucun compte élève pour le moment.", "اختر اسمك للدخول": "Choisis ton nom pour entrer", "اضغط للدخول": "Touche pour entrer", "دخول": "Entrer", "أهلاً ": "Bienvenue ", "حساب المدير": "Compte de la direction", "تقارير": "Rapports", "صورة": "Photo", "إضافة صورة": "Ajouter une photo", "تغيير الصورة": "Changer la photo", "حذف الصورة": "Supprimer la photo"}; for (const k in N) if (!(k in FR)) FR[k] = N[k]; }
+{ const N = {"الصوتيات والأغلفة": "Audio et couvertures", "استمع بصوت القارئ": "Écouter le récitant", "استمع للمقطع المختار بصوت القارئ": "Écouter le passage choisi", "القرّاء": "Récitants", "إضافة قارئ": "Ajouter un récitant", "علّم التالي": "Marquer le suivant", "غلاف الكتاب": "Couverture du livre", "حفظ الغلاف": "Enregistrer la couverture", "لوحة المدير": "Tableau de bord", "لوحة المدرّس": "Tableau de l'enseignant", "دخول المدير / الطاقم": "Connexion direction / équipe", "دخول المدير": "Connexion direction", "اسم المستخدم": "Nom d'utilisateur", "رمز المرور": "Mot de passe", "إجمالي الطلاب": "Total des élèves", "النشطون": "Actifs", "غير النشطين": "Inactifs", "سجّلوا دخولهم اليوم": "Connectés aujourd'hui", "لم يسجلوا دخولهم": "Jamais connectés", "متقدمون في الحفظ": "En avance", "متأخرون في الحفظ": "En retard", "أتمّوا مقرراً": "Programme terminé", "لم يتموا مقرراً": "Programme non terminé", "الكل": "Tous", "نشط": "Actif", "متوقف": "Suspendu", "لم يسجل دخوله": "Jamais connecté", "متقدم": "En avance", "متأخر": "En retard", "أتم مقرراً": "Programme terminé", "لم يتم": "Non terminé", "ابحث بالاسم أو الرقم التعريفي أو اسم المستخدم": "Rechercher par nom, numéro ou identifiant", "إضافة طالب": "Ajouter un élève", "التقارير والتصدير": "Rapports et export", "سجل العمليات الإدارية": "Journal d'audit", "صفحتي الشخصية": "Ma page", "بيانات المدير ورمز المرور": "Identifiants de la direction", "خروج": "Déconnexion", "الطلاب": "Élèves", "تقارير الفترات": "Rapports par période", "أجهزة البصمة": "Appareils biométriques", "الطاقم والصلاحيات": "Équipe et rôles", "النسخ الاحتياطي والاستعادة": "Sauvegarde et restauration", "ملف الطالب": "Dossier de l'élève", "سجل النشاط": "Journal d'activité", "متابعة الحفظ والإنجاز": "Suivi de mémorisation", "اعتماد الإنجاز بالاسم": "Validation nominative", "اعتماد": "Valider", "سجل الاعتمادات": "Historique des validations", "معتمد": "Validé", "قراءة الدرس": "Lecture de la leçon", "حفظ الدرس": "Mémorisation de la leçon", "المراجعة": "Révision", "إتمام المقرر": "Programme terminé", "الاختبار": "Examen", "قرأ": "Lu", "لم يقرأ": "Non lu", "ناجح": "Réussi", "لم ينجح": "Échoué", "لم يختبر": "Non testé", "مقاطع محفوظة": "Segments mémorisés", "هذا الأسبوع": "Cette semaine", "مجموع المدة": "Durée totale", "مقررات مكتملة": "Programmes terminés", "اختبارات": "Examens", "آخر يوم نشاط": "Dernière activité", "تعديل الحساب": "Modifier le compte", "تقرير الطالب (طباعة)": "Rapport de l'élève (impression)", "رجوع": "Retour", "إلغاء بصمات هذا الطالب": "Révoquer les empreintes de cet élève", "قراءة": "Lecture", "حفظ": "Mémorisation", "مراجعة": "Révision", "إتمام مقرر": "Programme terminé", "تجاوز مستوى": "Niveau validé", "نجاح اختبار": "Examen réussi", "مساعدة": "Aide", "التقارير": "Rapports", "طباعة / حفظ PDF": "Imprimer / PDF", "تصدير Excel": "Export Excel", "تصدير CSV": "Export CSV", "ملخص الطلاب": "Synthèse des élèves", "الحضور وتسجيل الدخول": "Présence et connexions", "الحفظ والمراجعة": "Mémorisation et révision", "المتقدمون والمتأخرون": "En avance / en retard", "نشاط الطلاب": "Activité des élèves", "المقروء وغير المقروء": "Lu / non lu", "الحضور": "Présence", "نشاط الطاقم": "Activité de l'équipe", "اليوم": "Aujourd'hui", "آخر 7 أيام": "7 derniers jours", "آخر 30 يوماً": "30 derniers jours", "من": "Du", "إلى": "Au", "الرقم": "N°", "الاسم": "Nom", "المستوى": "Niveau", "القسم": "Section", "الحالة": "État", "محفوظ": "Mémorisé", "مقررات": "Programmes", "آخر دخول": "Dernière connexion", "الاسم الكامل": "Nom complet", "مدرّس": "Enseignant", "مدير": "Administrateur", "المدير الأعلى": "Super administrateur", "عدد العمليات": "Opérations", "مرات الدخول": "Connexions", "اعتمادات": "Validations", "إضافة عضو": "Ajouter un membre", "حفظ ": "Enregistrer", "تعديل عضو طاقم": "Modifier un membre", "حذف العضو": "Supprimer le membre", "الحساب نشط": "Compte actif", "موقوف": "Suspendu", "إنشاء نسخة الآن": "Créer une sauvegarde", "استعادة": "Restaurer", "تنزيل": "Télécharger", "استعادة من ملف": "Restaurer depuis un fichier", "تنزيل نسخة كاملة (مع السجلات)": "Télécharger une sauvegarde complète", "النسخ المحفوظة في السحابة": "Sauvegardes dans le cloud", "لا نسخ بعد.": "Aucune sauvegarde.", "الدخول بالبصمة / الوجه": "Connexion par empreinte / visage", "🔐 الدخول بالبصمة / الوجه": "🔐 Empreinte / visage", "تفعيل الدخول بالبصمة / الوجه": "Activer l'empreinte / le visage", "إيقاف الدخول بالبصمة": "Désactiver l'empreinte", "أوافق (أنا أو وليّ أمري) على استخدام البصمة/الوجه للدخول": "J'accepte (moi ou mon tuteur) l'usage de l'empreinte / du visage pour la connexion", "يلزم الموافقة أولاً": "Consentement requis", "عند التفعيل يستخدم التطبيق نظام التعرّف في هاتفك (بصمة الإصبع أو الوجه) للتحقق من هويتك فقط. لا يحصل التطبيق ولا الخادم على بصمتك أو صورة وجهك ولا يخزّنهما؛ يُحفظ على هاتفك رمز عشوائي مشفّر يمكنك أو مدير المعهد إلغاءه في أي وقت. كلمة المرور تبقى متاحة دائماً.": "À l'activation, l'application utilise la reconnaissance de votre téléphone (empreinte ou visage) uniquement pour vérifier votre identité. Ni l'application ni le serveur ne reçoivent ni ne conservent votre empreinte ou l'image de votre visage ; seul un jeton aléatoire chiffré est gardé sur votre téléphone, révocable à tout moment par vous ou la direction. Le mot de passe reste toujours disponible.", "للطلاب القاصرين: يُستحسن أن يكون ذلك بعلم وليّ الأمر وموافقته.": "Pour les mineurs : il est recommandé d'en informer le tuteur et d'obtenir son accord.", "أجهزة الدخول بالبصمة / الوجه": "Appareils de connexion biométrique", "ملغى": "Révoqué", "إلغاء": "Annuler", "حذف": "Supprimer", "متابعة": "Continuer", "الطاقم": "Équipe", "عرض الأقدم": "Voir les plus anciens", "سجل للإضافة فقط: لا يمكن تعديله أو حذفه من التطبيق.": "Journal en ajout seul : impossible à modifier ou supprimer depuis l'application.", "يتطلب الاتصال بالسحابة وتسجيل الدخول.": "Connexion au cloud requise.", "ليست لديك صلاحية لهذه الصفحة": "Vous n'avez pas accès à cette page", "رُفض الاعتماد (خارج نطاقك)": "Validation refusée (hors de votre périmètre)", "تم الاعتماد": "Validé", "نشط ": "Actif", "هذا الحساب متوقف — تواصل مع إدارة المعهد": "Ce compte est suspendu — contactez la direction", "لا توجد حسابات طلاب بعد.": "Aucun compte élève pour le moment.", "اختر اسمك للدخول": "Choisis ton nom pour entrer", "اضغط للدخول": "Touche pour entrer", "دخول": "Entrer", "أهلاً ": "Bienvenue ", "حساب المدير": "Compte de la direction", "تقارير": "Rapports", "صورة": "Photo", "إضافة صورة": "Ajouter une photo", "تغيير الصورة": "Changer la photo", "حذف الصورة": "Supprimer la photo"}; for (const k in N) if (!(k in FR)) FR[k] = N[k]; }
 /* نصوص مركّبة بفواصل: تُترجم كل قطعة تطابقت تماماً (لا استبدال داخل الجمل) */
 const _t0 = t;
 M.tSplit = s => { for (const sep of [' — ', ' · ', ': ']) { if (s.includes(sep)) { const parts = s.split(sep), out = parts.map(x => _t0(x)); if (out.some((x, i) => x !== parts[i])) return out.join(sep); } } return s; };
@@ -2204,7 +2217,7 @@ function sourcePicker(ta, onNote) {
 M.views.hadith = () => {
   M.setTitle('الحديث النبوي'); const books = M.allBooks().filter(b => (b.type === 'hadith' || (b.type === 'text' && b.builtin)) && b.cat !== 'متون عربية'), r = h('div', { class: 'screen' });
   r.append(h('div', { class: 'card hero' }, h('h2', { style: { margin: 0 } }, 'مكتبة الحديث'), h('div', null, 'اختر كتاباً ثم الأحاديث. وأضف كتبك من ملفات أو نصوص.')));
-  r.append(h('div', { class: 'list' }, books.map(b => { const n = Object.values(M.S.mem).filter(x => x.kind === 'h' && x.ref.startsWith(b.id)).length; return h('button', { class: 'item', onclick: () => M.go('hadithBook', { id: b.id }) }, h('span', { class: 'num' }, icon('hadith', 18)), h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, b.author || '') , h('div', { class: 's' }, b.items.length + (b.type === 'text' ? ' نصاً' : ' حديثاً') + (n ? ' · محفوظ ' + n + ' مقطع' : ''))), icon('prev', 18)); })));
+  r.append(h('div', { class: 'list' }, books.map(b => { const n = Object.values(M.S.mem).filter(x => x.kind === 'h' && x.ref.startsWith(b.id)).length; return h('button', { class: 'item', onclick: () => M.go('hadithBook', { id: b.id }) }, M.numIcon(b, 'hadith'), h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, b.author || '') , h('div', { class: 's' }, b.items.length + (b.type === 'text' ? ' نصاً' : ' حديثاً') + (n ? ' · محفوظ ' + n + ' مقطع' : ''))), icon('prev', 18)); })));
   r.append(h('div', { style: { height: '12px' } }), M.btn('إضافة كتاب أو حديث', () => M.go('addHadith'), { cls: 'gold block', icon: 'plus' }));
   r.append(h('div', { class: 'card flat', style: { marginTop: '14px' } }, h('h3', null, 'كتب مقترحة للإضافة'), h('div', { class: 'tags' }, ['صحيح البخاري', 'صحيح مسلم', 'سنن أبي داود', 'جامع الترمذي', 'سنن النسائي', 'سنن ابن ماجه', 'رياض الصالحين', 'عمدة الأحكام', 'بلوغ المرام'].map(x => h('span', { class: 'chip' }, x))),
     h('div', { class: 'hint' }, 'لم أُضمِّن هذه الكتب لأن التطبيق لا يقبل إلا نصاً موثّقاً المصدر. أضِف النسخة التي تثق بها من PDF أو Word أو TXT وستُنظَّم لك.')));
@@ -2330,11 +2343,11 @@ M.views.poetry = () => {
     r.append(h('div', { class: 'seg' }, [['po', 'الشعر والمنظومات'], ['ar', 'المتون العربية']].map(([k, l]) => h('button', { class: k === br ? 'on' : '', onclick: () => { M._poBr = k; M.rerender(); } }, l))));
     if (br === 'ar') {
       r.append(h('div', { class: 'card hero' }, h('h2', { style: { margin: 0 } }, 'المتون العربية'), h('div', null, 'متون النحو والصرف وعلوم العربية، درساً درساً.')),
-        h('div', { class: 'list' }, arabic.map(b => { const n = Object.values(M.S.mem).filter(x => x.kind === 't' && x.ref.startsWith(b.id)).length; return h('button', { class: 'item', onclick: () => M.go('hadithBook', { id: b.id }) }, h('span', { class: 'num' }, icon('book', 18)), h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, b.author || ''), h('div', { class: 's' }, b.items.length + ' درساً' + (n ? ' · محفوظ ' + n + ' مقطع' : ''))), icon('prev', 18)); })));
+        h('div', { class: 'list' }, arabic.map(b => { const n = Object.values(M.S.mem).filter(x => x.kind === 't' && x.ref.startsWith(b.id)).length; return h('button', { class: 'item', onclick: () => M.go('hadithBook', { id: b.id }) }, M.numIcon(b, 'book'), h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, b.author || ''), h('div', { class: 's' }, b.items.length + ' درساً' + (n ? ' · محفوظ ' + n + ' مقطع' : ''))), icon('prev', 18)); })));
       return r; } }
   r.append(h('div', { class: 'card hero' }, h('h2', { style: { margin: 0 } }, 'مكتبة الشعر والمنظومات'), h('div', null, 'قصائد ومتون ومنظومات علمية تضيفها بنفسك.')));
   if (!books.length) r.append(M.empty('poem', 'لا توجد قصائد بعد', 'أضف قصيدتك الأولى: اكتبها أو الصقها أو استوردها من ملف، ثم يُنظَّم لك الصدر والعجز.', M.btn('إضافة قصيدة', () => M.go('addPoem'), { icon: 'plus', cls: 'gold' })));
-  else r.append(h('div', { class: 'list' }, books.map(b => { const n = Object.values(M.S.mem).filter(x => x.kind === 'p' && x.ref.startsWith(b.id + '#')).length; return h('button', { class: 'item', onclick: () => M.go('poemBook', { id: b.id }) }, h('span', { class: 'num' }, icon('poem', 18)), h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, (b.author || 'شاعر غير محدد') + (b.meter ? ' · ' + b.meter : '')), h('div', { class: 's' }, b.items.length + ' بيتاً' + (n ? ' · محفوظ ' + n : ''))), icon('prev', 18)); })), h('div', { style: { height: '12px' } }), M.btn('إضافة قصيدة', () => M.go('addPoem'), { icon: 'plus', cls: 'gold block' }));
+  else r.append(h('div', { class: 'list' }, books.map(b => { const n = Object.values(M.S.mem).filter(x => x.kind === 'p' && x.ref.startsWith(b.id + '#')).length; return h('button', { class: 'item', onclick: () => M.go('poemBook', { id: b.id }) }, M.numIcon(b, 'poem'), h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, (b.author || 'شاعر غير محدد') + (b.meter ? ' · ' + b.meter : '')), h('div', { class: 's' }, b.items.length + ' بيتاً' + (n ? ' · محفوظ ' + n : ''))), icon('prev', 18)); })), h('div', { style: { height: '12px' } }), M.btn('إضافة قصيدة', () => M.go('addPoem'), { icon: 'plus', cls: 'gold block' }));
   return r;
 };
 M.views.poemBook = ({ id }) => {
@@ -2904,7 +2917,7 @@ const _go = M.go;
 M.go = (name, params, noHist) => {
   const st = M.student();
   if (name.startsWith('admin') && !(M.session && M.session.role === 'admin')) name = M.session ? 'home' : 'gateway';
-  else if (name.startsWith('admin')) { const need = { adminStudent: 2, adminAudit: 3, adminStaff: 3, adminBackup: 3, adminDevices: 2, adminStaffEdit: 3, adminPeriod: 1 }[name] || 1; if (M.rank() < need) { M.toast('ليست لديك صلاحية لهذه الصفحة', 'err'); name = 'adminHome'; params = undefined; } }
+  else if (name.startsWith('admin')) { const need = { adminStudent: 2, adminAudit: 3, adminStaff: 3, adminBackup: 3, adminDevices: 2, adminStaffEdit: 3, adminPeriod: 1, adminAudio: 2 }[name] || 1; if (M.rank() < need) { M.toast('ليست لديك صلاحية لهذه الصفحة', 'err'); name = 'adminHome'; params = undefined; } }
   if (!M.session && !['gateway', 'splash'].includes(name)) name = 'gateway';
   if (name !== 'editBook') M.editAuth = false;
   if (!['examSetup', 'exam', 'paperSetup', 'paper'].includes(name)) M.examAuth = false;
@@ -3768,6 +3781,138 @@ const addBtn = (r, a) => { const b = M.getBook(a.id); if (!b || !b.items || b.it
   r.insertBefore(row, r.children[1] || null); return r; };
 const _pb = M.views.poemBook, _hb = M.views.hadithBook;
 M.views.poemBook = a => addBtn(_pb(a), a); M.views.hadithBook = a => addBtn(_hb(a), a);
+})();
+
+'use strict';
+/* MINHAJ — صوت القرّاء لكل كتاب: تلقين بصوت القارئ، اختيار القارئ والسرعة والتكرار، تشغيل المقطع المختار فقط من التسجيل،
+   وأغلفة الكتب. الملفات الصوتية روابط https (تُرفع إلى حاوية minhaj-audio في Supabase أو أي استضافة)، وتوقيت كل بيت/درس يُضبط من لوحة المدير. */
+(() => {
+const C = M.cloud, KEY = 'minhaj.audio';
+const fmt = s => s == null ? '—' : Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { tracks: [], covers: {} }; } catch (e) { return { tracks: [], covers: {} }; } };
+M.AUD = load();
+let last = 0;
+M.audioSync = async () => { try { const d = await C.rpc('mj_audio_list', {}); if (d && Array.isArray(d.tracks)) { const ch = JSON.stringify(d) !== JSON.stringify(M.AUD); M.AUD = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { } last = Date.now(); return ch; } } catch (e) { } return false; };
+M.tracks = bid => (M.AUD.tracks || []).filter(t => t.book === bid);
+M.cover = bid => (M.AUD.covers || {})[bid] || null;
+M.numIcon = (b, ic) => M.cover(b.id) ? h('span', { class: 'num cov' }, h('img', { src: M.cover(b.id), alt: '', loading: 'lazy' })) : h('span', { class: 'num' }, icon(ic, 18));
+const _go = M.go; M.go = function () { if (Date.now() - last > 180000) { last = Date.now(); M.audioSync(); } return _go.apply(this, arguments); };
+M.audioSync();
+
+/* ---------- ربط المقطع بنطاق الأبيات/الدروس ---------- */
+const bookOf = ref => M.allBooks().find(b => ref.startsWith(b.id + '#') || ref.startsWith(b.id + ':'));
+M.segRange = seg => {
+  const ref = seg && seg.ref; if (!ref) return null; const b = bookOf(ref); if (!b) return null; const ix = id => b.items.findIndex(x => x.id === id); let a, z;
+  if (ref.startsWith(b.id + '#')) { const p = ref.slice(b.id.length + 1).split('+'); a = ix(p[0]); z = ix(p[p.length - 1]); } else { a = z = ix(ref.split('#')[0]); }
+  return a < 0 || z < 0 ? null : { book: b, a, z };
+};
+const pref = () => (M.S.settings.reciters = M.S.settings.reciters || {});
+const trackFor = bid => { const ts = M.tracks(bid); return ts.find(t => t.id === pref()[bid]) || ts[0] || null; };
+
+/* ---------- المشغّل ---------- */
+const A = new Audio(); A.preload = 'auto'; let run = null, tick = null, listener = null;
+const note = () => { try { listener && listener(!!run); } catch (e) { } };
+M.stopAudio = () => { run = null; clearInterval(tick); try { A.pause(); } catch (e) { } note(); };
+M.playAudio = (track, a, z, o = {}) => {
+  M.stopAudio(); const start = track.marks[a], end = track.marks[z + 1];
+  if (start == null) { M.toast('لم يُضبط توقيت هذا المقطع بعد', 'err'); return; }
+  const rate = o.rate || 1, rep = o.rep || 1, tok = run = {}; let n = 0;
+  const begin = () => { if (run !== tok) return; A.currentTime = start; A.playbackRate = rate; A.play().then(note).catch(() => { M.stopAudio(); M.toast('تعذّر تشغيل الصوت (تحقق من الرابط والاتصال)', 'err'); }); };
+  const lap = () => { n++; if (n < rep) { A.currentTime = start; if (A.paused) A.play().catch(() => { }); } else { const f = o.onend; M.stopAudio(); f && f(); } };
+  A.onended = () => { if (run === tok) lap(); };
+  clearInterval(tick); tick = setInterval(() => { if (run === tok && end != null && A.currentTime >= end - 0.03) lap(); }, 40);
+  if (A.getAttribute('src') !== track.url) { A.src = track.url; A.addEventListener('loadedmetadata', begin, { once: true }); A.load(); } else begin();
+  note();
+};
+
+/* ---------- شريط التلقين داخل الحفظ ---------- */
+function bar(getRange, opt = {}) {
+  const box = h('div', { class: 'card audbar' }); let playing = false;
+  const S = M.S.settings, draw = () => {
+    const r = getRange(); if (!r) { box.replaceChildren(); return; } const ts = M.tracks(r.book.id), tr = trackFor(r.book.id); if (!tr) { box.replaceChildren(); return; }
+    const ok = tr.marks && tr.marks[r.a] != null, rate = S.aRate || 1, rep = S.aRep || 1;
+    const chip = (on, l, f) => h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), onclick: f }, l);
+    box.replaceChildren(
+      h('div', { class: 'sec-title', style: { margin: '0 0 8px' } }, opt.title || 'استمع بصوت القارئ'),
+      h('div', { class: 'reciters' }, ts.map(t => h('button', { type: 'button', class: 'rc' + (t.id === tr.id ? ' on' : ''), onclick: () => { pref()[r.book.id] = t.id; M.save(); M.stopAudio(); draw(); } },
+        t.photo ? h('img', { src: t.photo, alt: '' }) : h('i', null, (t.reciter || '؟').trim().charAt(0)), h('span', null, t.reciter)))),
+      h('div', { class: 'row', style: { gap: '10px', marginTop: '10px', alignItems: 'center' } },
+        h('button', { type: 'button', class: 'playbtn' + (playing ? ' on' : ''), disabled: !ok, 'aria-label': 'تشغيل', onclick: () => { if (playing) M.stopAudio(); else { const g = getRange(); if (g) M.playAudio(tr, g.a, g.z, { rate: S.aRate || 1, rep: S.aRep || 1 }); } } }, icon(playing ? 'stop' : 'speaker', 22)),
+        h('div', { class: 'grow' }, h('div', { class: 'row wrap', style: { gap: '6px' } }, [[0.75, '٠٫٧٥×'], [1, '١×'], [1.25, '١٫٢٥×']].map(([k, l]) => chip(rate === k, l, () => { S.aRate = k; M.save(); if (playing) A.playbackRate = k; draw(); }))),
+          h('div', { class: 'row wrap', style: { gap: '6px', marginTop: '6px' } }, [[1, 'مرة'], [3, '٣ مرات'], [5, '٥ مرات']].map(([k, l]) => chip(rep === k, l, () => { S.aRep = k; M.save(); draw(); }))))),
+      ok ? h('div', { class: 'hint' }, 'استمع ثم قل: يتكرر المقطع المختار وحده من تسجيل القارئ.') : h('div', { class: 'hint' }, 'لم يُضبط توقيت هذا الجزء من الكتاب بعد في تسجيل «' + tr.reciter + '».'));
+  };
+  listener = p => { if (p !== playing) { playing = p; if (box.isConnected || p === false) draw(); } };
+  M.cleanups.push(() => { if (listener) { M.stopAudio(); listener = null; } });
+  draw(); return box;
+}
+M.audioBar = seg => { const r = M.segRange(seg); return r && M.tracks(r.book.id).length ? bar(() => M.segRange(seg)) : null; };
+const _sess = M.views.session;
+M.views.session = function () {
+  const r = _sess.apply(this, arguments);
+  try { const se = M.S.session; if (se && se.stage !== 'done' && se.segs && se.segs[se.i]) { const b = M.audioBar(se.segs[se.i]); if (b) r.insertBefore(b, r.children[1] || null); } } catch (e) { }
+  return r;
+};
+
+/* ---------- صفحات الكتب: استماع للنطاق المختار + غلاف ---------- */
+function bookCard(b, range) {
+  if (!M.tracks(b.id).length && !M.cover(b.id)) return null;
+  const parts = [];
+  if (M.cover(b.id)) parts.push(h('img', { class: 'bookcover', src: M.cover(b.id), alt: b.title }));
+  const ab = M.tracks(b.id).length ? bar(() => { const g = range(); return g ? { book: b, a: g[0], z: g[1] } : null; }, { title: 'استمع للمقطع المختار بصوت القارئ' }) : null;
+  return h('div', { class: 'bookhead' }, ...parts, ab);
+}
+const _pb = M.views.poemBook;
+M.views.poemBook = function (p) { const r = _pb.apply(this, arguments); try { const b = M.getBook(p.id), c = b && bookCard(b, () => { const o = M.poemPick && M.poemPick.id === b.id ? M.poemPick : null; return o ? [Math.max(0, o.from - 1), Math.min(b.items.length, o.to) - 1] : [0, b.items.length - 1]; }); if (c) r.insertBefore(c, r.children[1] || null); } catch (e) { } return r; };
+const _hb = M.views.hadithBook;
+M.views.hadithBook = function (p) { const r = _hb.apply(this, arguments); try { const b = M.getBook(p.id), c = b && bookCard(b, () => { const pk = M.picked && M.picked.id === b.id && M.picked.set && M.picked.set.size ? [...M.picked.set].map(id => b.items.findIndex(x => x.id === id || String(x.n) === String(id))).filter(i => i >= 0) : []; return pk.length ? [Math.min(...pk), Math.max(...pk)] : [0, b.items.length - 1]; }); if (c) r.insertBefore(c, r.children[1] || null); } catch (e) { } return r; };
+
+/* ---------- لوحة المدير: الصوتيات والأغلفة ---------- */
+const BASE = C.cfg.url + '/storage/v1/object/public/minhaj-audio/';
+const cerr = e => e && e.net ? 'يلزم اتصال بالإنترنت' : (e && e.message) || 'حدث خطأ';
+const cloudOn = () => !!(M.cloudAdmin && M._apw);
+const _home = M.views.adminHome;
+M.views.adminHome = function () { const r = _home.apply(this, arguments); try { const f = [...r.querySelectorAll('button')].find(b => b.textContent.includes('تقارير الفترات')); if (f && M.rank() >= 2) f.parentElement.insertBefore(M.btn('الصوتيات والأغلفة', () => M.go('adminAudio'), { cls: 'soft' }), f); } catch (e) { } return r; };
+const AU = { book: null, track: null };
+M.views.adminAudio = () => {
+  M.setTitle('الصوتيات والأغلفة'); let alive = true; M.cleanups.push(() => { alive = false; M.stopAudio(); });
+  const books = M.allBooks().filter(b => b.items && b.items.length); if (!AU.book || !books.find(b => b.id === AU.book)) AU.book = (books[0] || {}).id;
+  const b = books.find(x => x.id === AU.book), root = h('div', { class: 'screen' });
+  root.append(h('div', { class: 'row', style: { marginBottom: '10px' } }, M.btn('رجوع', () => M.go('adminHome'), { cls: 'ghost sm', icon: 'back' })));
+  if (!cloudOn()) { root.append(h('div', { class: 'card' }, h('div', { class: 'hint' }, 'يتطلب الاتصال بالسحابة وتسجيل الدخول كمدير.'))); return root; }
+  const sel = h('select', { onchange: e => { AU.book = e.target.value; AU.track = null; M.rerender(); } }, books.map(x => h('option', { value: x.id, selected: x.id === AU.book }, x.title)));
+  const cov = h('input', { value: M.cover(b.id) || '', placeholder: 'رابط صورة الغلاف (https)', dir: 'ltr' });
+  root.append(h('div', { class: 'card' }, h('h3', null, 'الصوتيات والأغلفة'), h('div', { class: 'hint' }, 'ارفع الملف الصوتي (mp3/m4a) إلى حاوية «minhaj-audio» من لوحة Supabase ← Storage، ثم الصق رابطه العام هنا. الرابط يبدأ بـ ' + BASE), sel,
+    h('label', { class: 'f' }, 'غلاف الكتاب'), cov, h('div', { class: 'row wrap', style: { gap: '8px', margin: '6px 0' } }, M.btn('حفظ الغلاف', async () => { try { const ok = await C.rpc('mj_cover_save', { p_pw: M._apw, p_book: b.id, p_url: cov.value }); if (!ok) return M.toast('رابط غير صالح (https)', 'err'); await M.audioSync(); M.toast('تم', 'ok'); M.rerender(); } catch (e) { M.toast(cerr(e), 'err'); } }, { cls: 'soft sm' }))));
+  const list = h('div', { class: 'card' }, h('h3', null, 'القرّاء'));
+  const mine = (M.AUD.tracks || []).filter(t => t.book === b.id);
+  mine.forEach(t => list.append(h('div', { class: 'gw-row' }, t.photo ? h('img', { src: t.photo, class: 'rcimg', alt: '' }) : h('i', { class: 'rcimg' }, (t.reciter || '؟').charAt(0)), h('div', { class: 'grow' }, h('b', null, t.reciter), h('div', { class: 'hint', style: { margin: 0 } }, 'مضبوط ' + (t.marks || []).filter(x => x != null).length + ' / ' + b.items.length)), M.btn('ضبط', () => { AU.track = JSON.parse(JSON.stringify(t)); M.rerender(); }, { cls: 'gold sm' }))));
+  if (!mine.length) list.append(h('div', { class: 'hint' }, 'لا قرّاء لهذا الكتاب بعد.'));
+  list.append(M.btn('إضافة قارئ', () => { AU.track = { id: null, book: b.id, reciter: '', photo: '', url: '', marks: [], active: true }; M.rerender(); }, { cls: 'gold', icon: 'plus' }));
+  root.append(list);
+  const T = AU.track; if (T && T.book === b.id) root.append(editor(b, T, () => alive));
+  return root;
+};
+function editor(b, T, alive) {
+  const au = new Audio(); au.preload = 'metadata'; au.controls = true; au.style.width = '100%'; if (T.url) au.src = T.url;
+  const nm = h('input', { value: T.reciter, placeholder: 'اسم القارئ', maxlength: 60 }), ph = h('input', { value: T.photo || '', placeholder: 'رابط صورة القارئ (اختياري)', dir: 'ltr' }), ur = h('input', { value: T.url, placeholder: 'رابط الملف الصوتي (https)', dir: 'ltr', onchange: e => { T.url = e.target.value.trim(); au.src = T.url; } });
+  const rows = h('div', { class: 'aurows' }), prog = h('div', { class: 'hint' });
+  const draw = () => { const n = b.items.length; T.marks.length = n; for (let i = 0; i < n; i++) if (T.marks[i] === undefined) T.marks[i] = null;
+    prog.textContent = 'تم ضبط ' + T.marks.filter(x => x != null).length + ' من ' + n + '. شغّل التسجيل ثم اضغط «علّم التالي» عند بدء كل بيت/درس.';
+    rows.replaceChildren(...b.items.map((it, i) => h('div', { class: 'aurow' + (T.marks[i] != null ? ' ok' : '') }, h('b', null, String(i + 1)), h('span', { class: 'grow' }, (it.text || '').split(/\s+/).slice(0, 8).join(' ')), h('small', null, fmt(T.marks[i])),
+      h('button', { type: 'button', class: 'chip', onclick: () => { if (T.marks[i] != null) { au.currentTime = Math.max(0, T.marks[i] - 0.3); au.play().catch(() => { }); } } }, '▶'),
+      h('button', { type: 'button', class: 'chip', onclick: () => { T.marks[i] = Math.round(au.currentTime * 10) / 10; draw(); } }, 'علّم هنا')))); };
+  const next = () => { const i = T.marks.findIndex(x => x == null); if (i < 0) return M.toast('ضُبط كل شيء', 'ok'); T.marks[i] = Math.round(au.currentTime * 10) / 10; draw(); const el = rows.children[Math.min(i + 1, rows.children.length - 1)]; el && el.scrollIntoView({ block: 'center' }); };
+  const undo = () => { for (let i = T.marks.length - 1; i >= 0; i--) if (T.marks[i] != null) { T.marks[i] = null; break; } draw(); };
+  const save = async () => { T.reciter = nm.value.trim(); T.photo = ph.value.trim(); T.url = ur.value.trim(); if (!T.reciter || !/^https:\/\//.test(T.url)) return M.toast('أدخل اسم القارئ ورابطاً يبدأ بـ https', 'err');
+    const bad = T.marks.findIndex((x, i) => x != null && i > 0 && T.marks[i - 1] != null && x < T.marks[i - 1]); if (bad >= 0) return M.toast('التوقيت يجب أن يتزايد (راجع البيت ' + (bad + 1) + ')', 'err');
+    try { const id = await C.rpc('mj_audio_save', { p_pw: M._apw, p_track: T }); if (!id || id === 'denied' || id === 'invalid') return M.toast('تعذّر الحفظ', 'err'); await M.audioSync(); AU.track = null; M.toast('حُفظ', 'ok'); M.rerender(); } catch (e) { M.toast(cerr(e), 'err'); } };
+  draw();
+  return h('div', { class: 'card' }, h('h3', null, T.id ? 'ضبط: ' + T.reciter : 'قارئ جديد'), nm, ph, ur, au,
+    h('div', { class: 'row wrap', style: { gap: '8px', margin: '8px 0' } }, M.btn('علّم التالي', next, { cls: 'gold', icon: 'check' }), M.btn('تراجع', undo, { cls: 'soft sm' }),
+      h('label', { class: 'gw-chk' }, h('input', { type: 'checkbox', checked: T.active !== false, onchange: e => { T.active = e.target.checked; } }), h('span', null, 'متاح للطلاب'))), prog, rows,
+    h('div', { class: 'row wrap', style: { gap: '8px', marginTop: '10px', position: 'sticky', bottom: '84px' } }, M.btn('حفظ', save, { cls: 'gold', icon: 'check' }), M.btn('إغلاق', () => { AU.track = null; M.rerender(); }, { cls: 'ghost' })));
+}
 })();
 
 'use strict';
