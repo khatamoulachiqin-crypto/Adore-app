@@ -7,7 +7,7 @@
 <meta name="claude:search" content="تطبيق عربي لإدارة خطباء الجمعة وجدولها نصف السنوي لمعهد ومسجد دار الوسطية: دليل الخطباء، الجدول والاقتراح الذكي، تسجيل الخطب والاعتذارات والبدلاء، بطاقات الشكر، تذكيرات واتساب، وتقارير دورية للمدير. يعمل من الهاتف والحاسوب مع مزامنة سحابية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* دار الوسطية — تصميم موحّد: أخضر زمردي، ذهبي، أبيض، رمادي فاتح */
 :root{
@@ -327,6 +327,268 @@ input:focus,select:focus,textarea:focus{border-color:var(--em2);box-shadow:0 0 0
   .top-end #who span:last-child{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===================================================================
+   Premium layer (v2): compact controls, sculpted edges, soft sheen,
+   refined tables and entrance motion. Same classes, same behaviour.
+   =================================================================== */
+:root{
+  --edge:inset 0 1px 0 rgba(255,255,255,.55);
+  --glow-em:0 6px 16px -8px rgba(14,74,56,.55);
+  --glow-gold:0 6px 16px -8px rgba(201,162,75,.65);
+}
+input,select,textarea{min-height:38px;font-size:14px}
+input[dir=ltr],textarea[dir=ltr]{font-family:'Inter','Poppins',system-ui,sans-serif;letter-spacing:.01em}
+.brand .sub,.login-brand .sub{font-family:'Poppins','Inter',sans-serif;font-weight:500}
+
+/* أزرار مضغوطة وأنيقة */
+.btn{
+  min-height:32px;padding:4px 12px;font-size:13px;border-radius:9px;letter-spacing:.005em;
+  position:relative;overflow:hidden;isolation:isolate;
+  box-shadow:var(--edge),0 1px 2px rgba(10,51,39,.14);
+}
+.btn::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);
+  transform:translateX(-130%);transition:transform .7s var(--ease);
+}
+.btn:hover::after{transform:translateX(130%)}
+.btn:hover{box-shadow:var(--edge),var(--glow-em)}
+.btn:active{transform:scale(.96)}
+.btn.gold{box-shadow:var(--edge),0 1px 2px rgba(10,51,39,.12)}
+.btn.gold:hover{box-shadow:var(--edge),var(--glow-gold)}
+.btn.ghost{box-shadow:var(--edge),0 1px 2px rgba(10,51,39,.05)}
+.btn.ghost:hover{box-shadow:var(--edge),0 4px 12px -8px rgba(14,74,56,.35)}
+.btn.sm{min-height:28px;padding:3px 9px;font-size:12px;border-radius:8px}
+.btn.link{box-shadow:none}
+.btn.link::after{display:none}
+
+/* تبويبات مع إضاءة للقسم النشط */
+.tab{position:relative;min-height:34px;padding:5px 13px;font-size:13.5px}
+.tab[aria-selected="true"]{box-shadow:var(--edge),var(--glow-em)}
+.tab[aria-selected="true"]::after{
+  content:"";position:absolute;bottom:1px;left:50%;transform:translateX(-50%);
+  width:14px;height:2px;border-radius:2px;background:var(--gold);
+}
+.tabs{padding:7px 12px}
+
+/* حواف منحوتة وعمق ناعم */
+.card,.tile,.pc,.row,.hero{box-shadow:var(--edge),var(--sh2)}
+.card{border-color:rgba(214,211,198,.7)}
+.tile,.pc{border-color:rgba(214,211,198,.65)}
+.tile:hover,.pc:hover{box-shadow:var(--edge),0 14px 30px -18px rgba(10,51,39,.35)}
+.sheet{box-shadow:var(--edge),0 -16px 48px rgba(0,0,0,.22)}
+.sheet .x{box-shadow:var(--edge),0 1px 2px rgba(10,51,39,.08)}
+
+/* الأيقونة الشخصية بإطار ذهبي */
+.av{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 0 4px rgba(201,162,75,.35),0 2px 6px rgba(0,0,0,.25)}
+#who{box-shadow:var(--edge)}
+
+/* ظهور تدريجي للبطاقات */
+.wrap>*{animation:rise .45s var(--ease) both}
+.wrap>*:nth-child(2){animation-delay:.05s}
+.wrap>*:nth-child(3){animation-delay:.10s}
+.wrap>*:nth-child(4){animation-delay:.15s}
+.wrap>*:nth-child(5){animation-delay:.20s}
+.wrap>*:nth-child(n+6){animation-delay:.25s}
+.pcards>.pc:nth-child(n){animation:rise .4s var(--ease) both}
+.pcards>.pc:nth-child(2){animation-delay:.04s}
+.pcards>.pc:nth-child(3){animation-delay:.08s}
+.pcards>.pc:nth-child(4){animation-delay:.12s}
+.pcards>.pc:nth-child(5){animation-delay:.16s}
+.pcards>.pc:nth-child(6){animation-delay:.20s}
+.pcards>.pc:nth-child(n+7){animation-delay:.24s}
+
+/* جداول راقية */
+.tbl{font-size:13px}
+.tbl th,.tbl td{height:40px;padding:7px 10px}
+.tbl th{background:linear-gradient(180deg,var(--em),var(--em2));font-size:12.5px;letter-spacing:.01em}
+.tbl tbody tr:nth-child(even){background:#fcfbf7}
+.tbl tbody tr:hover{background:var(--em4)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-weight:700;color:var(--em3)}
+
+/* بطاقات الدخول والملف الشخصي */
+.login{box-shadow:var(--edge),var(--sh3)}
+.login .btn{min-height:38px;font-size:14px}
+.login-brand .emblem{filter:drop-shadow(0 4px 10px rgba(14,74,56,.18))}
+.pill{font-size:12px;padding:2px 9px}
+
+/* تجاوب إضافي للهواتف */
+@media (max-width:640px){
+  .tab{min-height:32px;font-size:13px;padding:4px 11px}
+  .btn{min-height:30px;font-size:12.5px}
+  .tbl{font-size:12px}
+}
+
+/* ===================================================================
+   Dark glass layer (v3): dark luxury environment, frosted glass surfaces,
+   soft volumetric light, crisp hierarchy. Same classes and behaviour.
+   =================================================================== */
+:root{
+  --ivory:#071a15; --card:rgba(255,255,255,.055); --soft:rgba(255,255,255,.035);
+  --ink:#eef6f2; --mut:#a8bfb6; --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.18);
+  --em:#1d7a5e; --em2:#249a77; --em3:#0b3a2d; --em4:rgba(36,154,119,.14); --em5:rgba(36,154,119,.35);
+  --gold:#d9b25f; --gold2:rgba(217,178,95,.16); --gold3:rgba(217,178,95,.10);
+  --ok:#5fd19a; --okbg:rgba(95,209,154,.14); --warn:#f0c46a; --warnbg:rgba(240,196,106,.14);
+  --bad:#f08a78; --badbg:rgba(240,138,120,.14);
+  --sh2:0 1px 0 rgba(255,255,255,.06) inset,0 24px 48px -28px rgba(0,0,0,.7);
+  --sh3:0 1px 0 rgba(255,255,255,.08) inset,0 30px 70px -30px rgba(0,0,0,.8);
+  --edge:inset 0 1px 0 rgba(255,255,255,.10);
+  color-scheme: dark;
+}
+body{
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(217,178,95,.10), transparent 60%),
+    radial-gradient(800px 600px at -10% 10%, rgba(36,154,119,.16), transparent 60%),
+    linear-gradient(180deg,#06170f,#0a1f18 55%,#071a15);
+  background-attachment:fixed;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.035) 1px, transparent 0),
+    radial-gradient(900px 520px at 85% -10%, rgba(217,178,95,.10), transparent 60%),
+    radial-gradient(800px 600px at -10% 10%, rgba(36,154,119,.16), transparent 60%),
+    linear-gradient(180deg,#06170f,#0a1f18 55%,#071a15);
+  background-size:22px 22px,auto,auto,auto;
+}
+/* glass surfaces */
+.top{background:rgba(6,26,20,.72);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid rgba(217,178,95,.35);box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
+.tabs{background:rgba(10,31,24,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.card,.tile,.pc,.row,.item,.sheet,.login,.hero{
+  background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
+  backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);
+  border:1px solid rgba(255,255,255,.12);
+}
+.card,.tile,.pc,.row,.item,.login{box-shadow:var(--edge),0 24px 48px -30px rgba(0,0,0,.75)}
+.sheet{background:rgba(9,30,23,.92);box-shadow:var(--edge),0 -20px 60px rgba(0,0,0,.55)}
+.hero{background:radial-gradient(120% 140% at 100% 0%,rgba(217,178,95,.20),transparent 55%),linear-gradient(155deg,rgba(29,122,94,.55),rgba(11,58,45,.85));border-color:rgba(217,178,95,.3)}
+.tile .n,.pc .nm,.row .dt,.card h2,.sheet h3,label,.tbl td:first-child,.tbl th{color:var(--ink)}
+.card h2{color:#f3f8f5}
+.tile .n{color:#fff}
+.tile{border-top-color:var(--em2)}
+.pc .nm{color:#fff}
+.pc:hover,.tile:hover{border-color:rgba(217,178,95,.35);box-shadow:var(--edge),0 26px 50px -24px rgba(0,0,0,.85),0 0 0 1px rgba(217,178,95,.12)}
+.pc.paused{background:rgba(255,255,255,.02);opacity:.6}
+.card h2 small,.tile .l,.mut{color:var(--mut)}
+.card h2 small{background:rgba(255,255,255,.07)}
+.row{border-color:rgba(255,255,255,.1)}
+.row:hover{box-shadow:var(--edge),0 26px 50px -24px rgba(0,0,0,.85)}
+.row .occ{background:rgba(217,178,95,.18);color:#f7e6b4}
+.row .title{color:#e6f2ec}
+.hero h2{color:#fff}
+.hero p{color:#f2dd9b}
+.hero .next{background:rgba(0,0,0,.18);border-color:rgba(217,178,95,.35)}
+/* inputs */
+input,select,textarea{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#7f988f}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,178,95,.16)}
+select option{background:#0b2820;color:var(--ink)}
+/* buttons */
+.btn{border-color:rgba(255,255,255,.12)}
+.btn:hover{box-shadow:var(--edge),0 0 22px -6px rgba(36,154,119,.75)}
+.btn.gold{background:linear-gradient(180deg,#e6c372,#c9a24b);color:#0b2820;border-color:#e3c06c}
+.btn.gold:hover{box-shadow:var(--edge),0 0 26px -6px rgba(217,178,95,.85)}
+.btn.ghost{background:rgba(255,255,255,.04);color:#dbeee6;border-color:rgba(255,255,255,.18)}
+.btn.ghost:hover{background:rgba(36,154,119,.16);color:#fff;border-color:rgba(36,154,119,.5)}
+.btn.link{color:#bfe6d6}
+.tab{color:#b7cdc4}
+.tab:hover{background:rgba(255,255,255,.07);color:#fff}
+.tab[aria-selected="true"]{background:linear-gradient(180deg,#249a77,#1a7a5d);color:#fff;border-color:rgba(255,255,255,.12)}
+.stats span{background:rgba(217,178,95,.12);border-color:rgba(217,178,95,.22);color:#f2dd9b}
+.pill.ok,.pill.warn,.pill.bad,.pill.mut{border:1px solid rgba(255,255,255,.06)}
+.pill.mut{background:rgba(255,255,255,.07);color:#c9d9d2}
+.top .pill{background:rgba(255,255,255,.08);color:#eaf6f0}
+#who{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+/* tables */
+.tbl th{background:linear-gradient(180deg,#1f7f62,#166650);color:#f4fbf7}
+.tbl th,.tbl td{border-bottom:1px solid rgba(255,255,255,.08)}
+.tbl tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+.tbl tbody tr:hover{background:rgba(36,154,119,.14)}
+.tbl td{color:#e3efe9}
+.tbl td:first-child{color:#fff}
+.scroll{border:1px solid rgba(255,255,255,.08)}
+.report{background:rgba(0,0,0,.25);border-color:rgba(217,178,95,.4);color:#eaf4ef}
+.empty{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.16);color:var(--mut)}
+/* modal & toast */
+.modal{background:rgba(2,12,9,.62)}
+.sheet .x{background:rgba(255,255,255,.06);color:#dbeee6;border-color:rgba(255,255,255,.14)}
+.sheet .x:hover{background:rgba(36,154,119,.22);color:#fff}
+#toast{background:rgba(6,26,20,.92);backdrop-filter:blur(12px);border:1px solid rgba(217,178,95,.35)}
+/* profile & login */
+.av{background:linear-gradient(135deg,#f3dc9a,#c9a24b)}
+.login{border-top:1px solid rgba(217,178,95,.55)}
+.login-brand h2{color:#fff}
+.login-brand .sub{color:#e0c27a}
+.login::before{background:radial-gradient(circle,rgba(217,178,95,.22),transparent 70%)}
+.perms label{color:#e3efe9}
+.perms .hd{color:#f2dd9b}
+.gcard{background:radial-gradient(circle at 50% 0%,rgba(217,178,95,.22),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));color:#fff}
+.gcard .nm,.gcard .tt,.gcard .foot{color:#fff}
+.gcard .dt,.gcard .body{color:#d2e4dc}
+.gcard .pray{color:#f2dd9b}
+/* scrollbars */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(217,178,95,.35);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===================================================================
+   Layout & type refinement (v4): smaller, lighter type and a wider
+   working area so every element fits. Presentation only.
+   =================================================================== */
+body{font-size:13.5px;line-height:1.55}
+.wrap{max-width:none;width:100%;padding:14px clamp(10px,2vw,28px) 96px;gap:12px}
+@media (min-width:1400px){.wrap{padding-inline:clamp(20px,3vw,48px)}}
+.card{padding:12px 14px}
+.card h2{font-size:15px;margin-bottom:9px}
+.card h2 small{font-size:11.5px}
+.mut{font-size:12.5px}
+.tile{padding:10px 12px}
+.tile .n{font-size:22px}
+.tile .l{font-size:12px}
+.hero{padding:16px 18px}
+.hero h2{font-size:21px}
+.hero p{font-size:12.5px}
+.hero .next b{font-size:17px}
+.pc{padding:11px;gap:8px}
+.pc-head .nm{font-size:16px}
+.pc .meta{font-size:12px;line-height:1.7}
+.stats span{font-size:11px;padding:1px 7px}
+.pcards{grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:10px}
+.row{padding:9px 11px;gap:7px}
+.row .dt{font-size:13px}
+.row .sub,.row .reason,.row .title{font-size:12px}
+.row .occ{font-size:11.5px}
+.tbl{font-size:12px}
+.tbl th,.tbl td{height:36px;padding:6px 8px}
+.tbl th{font-size:11.5px}
+label{font-size:12px}
+input,select,textarea{font-size:13px;min-height:34px;padding:6px 10px}
+.btn{font-size:12px;min-height:28px;padding:3px 10px}
+.btn.sm{font-size:11px;min-height:24px;padding:2px 8px}
+.tab{font-size:12.5px;min-height:30px;padding:4px 11px}
+.tabs{padding:5px 10px}
+.brand h1{font-size:17px}
+.brand .sub{font-size:9px}
+.top{padding:9px 18px}
+.pill{font-size:11px;padding:1px 8px}
+.sheet{max-width:640px}
+.item{padding:8px 10px}
+.report{font-size:13px;padding:12px}
+.empty{padding:16px;font-size:12.5px}
+.gcard .nm{font-size:26px}
+.login{max-width:360px;padding:20px 20px 18px}
+.login-brand h2{font-size:18px}
+@media (max-width:640px){
+  .wrap{padding:10px 8px 96px}
+  body{font-size:13px}
+  .pcards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .tbl{font-size:11px}
+}
+/* contrast fixes on dark glass */
+.search input,.search input:focus{background:rgba(0,0,0,.28)}
+.brand .sub,.login-brand .sub{color:#e6c98a}
+.pc .meta a{color:#8fe0bd}
+.pc .meta{color:#b5c9c0}
 
 </style>
 </head>
@@ -1185,7 +1447,7 @@ function viewLogin() {
       <span class="sub">INSTITUT DAROUL WASSATIYA</span>
     </div>
     <h2>تسجيل الدخول</h2>
-    <p class="mut intro">أدخل اسم المستخدم وكلمة المرور اللذين أعطاك إياهما المدير.</p>
+    <p class="mut intro">مرحباً بك. أدخل اسم المستخدم وكلمة المرور للوصول إلى لوحة التحكم.</p>
     <form data-form="login">
       <label>اسم المستخدم<input name="username" dir="ltr" autocomplete="username" autocapitalize="none" required></label>
       <label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password" required></label>
