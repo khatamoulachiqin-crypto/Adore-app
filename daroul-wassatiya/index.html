@@ -590,6 +590,61 @@ input,select,textarea{font-size:13px;min-height:34px;padding:6px 10px}
 .pc .meta a{color:#8fe0bd}
 .pc .meta{color:#b5c9c0}
 
+/* ---------- أئمة التراويح والمصحف ---------- */
+.tbl-wrap{overflow-x:auto}
+.imam-tbl{font-size:12px;min-width:980px}
+.imam-tbl td{vertical-align:top}
+.imam-acts{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.imam-acts .btn.sm{padding:3px 7px;font-size:11px}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0}
+.row-actions label{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.imam-list{display:grid;gap:6px;margin-top:10px}
+.imam-list .item{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mushaf{margin-top:12px;padding:18px 22px;border-radius:14px;background:rgba(255,255,255,.03);line-height:2.3;max-height:none}
+.mushaf .sura{margin:18px 0 6px;color:#e6c98a;font-size:14px}
+.quran{font-family:'Amiri','Traditional Arabic',serif;font-size:22px;line-height:2.3;text-align:justify;margin:0}
+.quran .ayn,.ayn{color:#8fe0bd;font-size:16px}
+.imam-text h3{margin-top:16px;color:#e6c98a}
+.small{font-size:11px}
+@media print{ .imam-tbl{min-width:0} }
+/* إصلاح تنسيق نماذج الأئمة */
+.imam-form-btn{align-self:end;width:auto;min-width:0;padding:8px 16px}
+form[data-form="imamadd"] > button,form[data-form="imamgen"] > button{align-self:end;width:auto;padding:8px 16px}
+.mushaf h3{margin:0 0 6px;font-size:16px;color:#e6c98a}
+.mushaf .quran{margin-top:0}
+
+/* ---------- نسق فضي للجداول + خط بارز في الخطباء ---------- */
+.tbl th{background:linear-gradient(180deg,#e9edf2,#c3cad4);color:#1c2430;text-shadow:none;border-bottom:1px solid #9aa4b1}
+.tbl th:first-child{border-start-start-radius:10px}
+.tbl th:last-child{border-start-end-radius:10px}
+.tbl th,.tbl td{border-bottom:1px solid rgba(190,198,208,.28)}
+.tbl tbody tr:nth-child(even){background:rgba(214,220,228,.07)}
+.tbl tbody tr:hover{background:rgba(210,216,224,.14)}
+.tbl td{color:#eef1f5}
+.tbl td:first-child{color:#ffffff;font-weight:800}
+.tbl td a{color:#cfd6df}
+.pc .nm{font-size:23px;font-weight:800;color:#ffffff;letter-spacing:.005em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.pc .meta{font-size:15px;font-weight:600;color:#e4e8ee}
+.pc .meta a{font-size:15px;font-weight:800;color:#dfe5ec}
+.pc .stats span{font-size:14px;font-weight:700;color:#eef1f5}
+.imam-tbl th{font-size:13px}
+
+/* ---------- وضوح الجداول: صفوف الجدول بسطح فضي ونص داكن ---------- */
+.row.fri,.row{background:linear-gradient(180deg,#f3f5f8,#dfe4ea);border:1px solid #aab3bf;color:#17202b;box-shadow:0 1px 0 #fff inset,0 6px 16px -10px rgba(0,0,0,.45)}
+.row .dt{color:#0d3b2e;font-size:16px;font-weight:900}
+.row .occ{color:#0d3b2e;background:#f2d78a;font-size:13px}
+.row .sub,.row .reason{color:#3c4654;font-size:14px;font-weight:600}
+.row .title{color:#0d3b2e;font-size:14px}
+.row label,.row .mut{color:#2b3441;font-weight:700}
+.row select{background:#ffffff;color:#17202b;border:1px solid #7f8a98;font-size:15px;font-weight:700;min-height:40px}
+.row select option{color:#17202b;background:#ffffff}
+.row select:disabled{background:#e6e9ee;color:#6b7482}
+.row .pill{font-weight:800;font-size:13px}
+.row .btn.ghost{color:#17202b;border-color:#7f8a98;background:#fff;font-weight:800}
+.row .btn.link{color:#0d3b2e;font-weight:800}
+.row .btn.ok-btn{font-weight:800}
+.row:hover{background:linear-gradient(180deg,#f7f9fb,#e4e9ef)}
+
 </style>
 </head>
 <body>
@@ -619,6 +674,7 @@ input,select,textarea{font-size:13px;min-height:34px;padding:6px 10px}
   <button role="tab" class="tab" data-act="tab" data-tab="log">السجل</button>
   <button role="tab" class="tab" data-act="tab" data-tab="rep">التقارير</button>
   <button role="tab" class="tab" data-act="tab" data-tab="set">الإعدادات</button>
+  <button role="tab" class="tab" data-act="tab" data-tab="imam" hidden>الأئمة</button>
   <button role="tab" class="tab" data-act="tab" data-tab="users" hidden>المستخدمون</button>
   <button class="tab" data-act="logout" id="logout" hidden>تسجيل الخروج</button>
 </nav>
@@ -791,7 +847,7 @@ const hasJaji = () => Object.values(S.raw.preachers).some((p) => p.name === 'ج�
    ملاحظة: هذه الصلاحيات تعمل داخل التطبيق. من يملك رابط التحرير كمساهم يستطيع
    الكتابة مباشرة إلى البيانات، لذا شارك الرابط بصلاحية «مساهم» مع الموثوقين فقط. */
 const SESS = 'dwv-session';
-const SEC_LABELS = { sched: 'الجدول', pre: 'الخطباء', log: 'السجل', rep: 'التقارير', set: 'الإعدادات' };
+const SEC_LABELS = { sched: 'الجدول', pre: 'الخطباء', log: 'السجل', rep: 'التقارير', imam: 'الأئمة', set: 'الإعدادات' };
 const SECMAP = { preachers: 'pre', weeks: 'sched', occasions: 'sched', settings: 'set' };
 const DIR = { username: 'lion', name: 'المدير' };
 let ME = null; // { username, name, role: 'director' | 'user', perms }
@@ -1136,7 +1192,7 @@ function render() {
   });
   $('#logout').hidden = false;
   $('#who').innerHTML = '<span class="av">' + esc(initials(ME.name)) + '</span><span>' + esc(ME.name) + '</span>';
-  const views = { dash: viewDash, sched: viewSched, pre: viewPre, log: viewLog, rep: viewRep, set: viewSet, users: viewUsers };
+  const views = { dash: viewDash, sched: viewSched, pre: viewPre, log: viewLog, rep: viewRep, set: viewSet, users: viewUsers, imam: viewImam };
   $('#app').innerHTML = (views[S.tab] || viewDash)();
 }
 
@@ -1816,6 +1872,229 @@ const F = {
     toast('تم حفظ الإعدادات');
   },
 };
+
+/* ---------- أئمة التراويح والتهجد (رمضان) ----------
+   البيانات في سجل الإعدادات «imams» (لا تغيير في قاعدة البيانات).
+   الوصول: المدير فقط حالياً. */
+const JUZ_START = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+let QURAN = null, QOFF = null, QFLAT = null, QLOAD = null, scrollTimer = null;
+function loadQuran() {
+  if (QURAN) return Promise.resolve(QURAN);
+  if (!QLOAD) {
+    QLOAD = fetch('quran.json', { cache: 'force-cache' })
+      .then((r) => { if (!r.ok) throw new Error('quran'); return r.json(); })
+      .then((d) => {
+        QOFF = []; QFLAT = []; let t = 0;
+        d.forEach((s, si) => { QOFF.push(t); s[1].forEach((_, vi) => QFLAT.push([si, vi])); t += s[1].length; });
+        QURAN = d;
+        return d;
+      })
+      .catch((e) => { QLOAD = null; throw e; });
+  }
+  return QLOAD;
+}
+const posOf = (idx) => ({ s: QFLAT[idx][0] + 1, a: QFLAT[idx][1] + 1, name: QURAN[QFLAT[idx][0]][0] });
+const idxOf = (p) => QOFF[p.s - 1] + p.a - 1;
+function juzSpan(n) {
+  const [s0, a0] = JUZ_START[n - 1];
+  const st = QOFF[s0 - 1] + a0 - 1;
+  const en = n < 30 ? QOFF[JUZ_START[n][0] - 1] + JUZ_START[n][1] - 2 : QFLAT.length - 1;
+  return [st, en];
+}
+function portionFor(n) {
+  const [st, en] = juzSpan(n);
+  const half = Math.ceil((en - st + 1) / 2);
+  return { first: { from: posOf(st), to: posOf(st + half - 1) }, second: { from: posOf(st + half), to: posOf(en) } };
+}
+const ramRec = () => S.raw.settings.imams || { imams: [], nights: [], start: '', days: 0 };
+const imamById = (id) => (ramRec().imams || []).find((x) => x.id === id);
+const imamName = (id) => (imamById(id) ? imamById(id).name : '—');
+function ramDate(iso) { return fromISO(iso).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function textHTML(st, en) {
+  let out = '', cur = -1;
+  for (let i = st; i <= en; i++) {
+    const [si, vi] = QFLAT[i];
+    if (si !== cur) { if (cur >= 0) out += '</p>'; cur = si; out += '<h4 class="sura">سورة ' + esc(QURAN[si][0]) + '</h4><p class="quran">'; }
+    out += esc(QURAN[si][1][vi]) + ' <span class="ayn">﴿' + (vi + 1) + '﴾</span> ';
+  }
+  return out + (cur >= 0 ? '</p>' : '');
+}
+const rangeLabel = (p) => esc(p.from.name) + ' ' + p.from.a + ' ← ' + esc(p.to.name) + ' ' + p.to.a;
+const RAK = { A: 'الركعات 1–4', B: 'الركعات 5–8', W: 'الشفع (9–10) والوتر (11)' };
+function effective(s) { return s.apology && s.sub ? s.sub : { name: imamName(s.imam), phone: (imamById(s.imam) || {}).phone || '' }; }
+function imamMsg(n, key) {
+  const night = (ramRec().nights || [])[n - 1];
+  const part = night && key !== 'W' ? ' — من الجزء ' + night.juz : '';
+  return 'السلام عليكم، تذكير: أنت مكلّف بإمامة صلاة التراويح ليلة ' + n + ' (' + (night ? night.date : '') + ')' + part + ' — ' + RAK[key] + '. جزاك الله خيراً.';
+}
+function slotCell(n, key, s) {
+  const eff = effective(s);
+  const sub = s.apology && s.sub ? '<div class="mut">مستبدل: ' + esc(s.sub.name) + '</div>' : '';
+  const badge = s.apology ? ' <span class="pill">اعتذر</span>' : '';
+  const range = key === 'W' ? '' : '<div class="mut small">' + rangeLabel(s) + '</div>';
+  return '<td><strong>' + esc(eff.name) + '</strong>' + badge + '<div class="mut">' + RAK[key] + '</div>' + range + sub +
+    '<div class="imam-acts">' +
+    '<button class="btn sm" data-act="imamsub" data-n="' + n + '" data-slot="' + key + '">اعتذار</button>' +
+    (s.apology ? ' <button class="btn sm" data-act="imamunsub" data-n="' + n + '" data-slot="' + key + '">إلغاء</button>' : '') +
+    (eff.phone ? ' <a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(waLink(eff.phone, imamMsg(n, key))) + '">تذكير</a>' : '') +
+    '</div></td>';
+}
+function imamsTableHTML() {
+  const nights = ramRec().nights || [];
+  if (!nights.length) return '<p class="empty">لم يُنشأ جدول رمضان بعد.</p>';
+  return '<div class="tbl-wrap"><table class="tbl imam-tbl"><thead><tr><th>الليلة</th><th>التاريخ</th><th>الجزء</th><th>الإمام الأول</th><th>الإمام الثاني</th><th>الوتر</th><th>نهاية القراءة</th></tr></thead><tbody>' +
+    nights.map((x) => '<tr><td>' + x.n + '</td><td>' + esc(ramDate(x.date)) + '</td><td>' + x.juz + '</td>' +
+      slotCell(x.n, 'A', x.A) + slotCell(x.n, 'B', x.B) + slotCell(x.n, 'W', x.W) +
+      '<td>' + esc(x.B.to.name) + ' ' + x.B.to.a + '</td></tr>').join('') +
+    '</tbody></table></div>';
+}
+function juzHTML(n) {
+  const [st, en] = juzSpan(n);
+  return '<h3>الجزء ' + n + '</h3>' + textHTML(st, en);
+}
+function tableText() {
+  const rec = ramRec();
+  return 'جدول أئمة التراويح والتهجد — رمضان\n' + (rec.nights || []).map((x) => {
+    const f = (k) => { const e = effective(x[k]); return e.name + (x[k].apology ? ' (بديل)' : ''); };
+    return 'ليلة ' + x.n + ' (' + ramDate(x.date) + ') — الجزء ' + x.juz + ': الأول ' + f('A') + ' | الثاني ' + f('B') + ' | الوتر ' + f('W');
+  }).join('\n');
+}
+function saveRam(patch) {
+  return put('settings', 'imams', { ...ramRec(), ...patch, updatedAt: nowISO() }, 'imam');
+}
+function startScroll() {
+  stopScroll();
+  scrollTimer = setInterval(() => {
+    window.scrollBy(0, S.mspd || 1);
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) stopScroll();
+  }, 40);
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, stopScroll, { passive: true, once: true }));
+}
+function stopScroll() {
+  if (scrollTimer) { clearInterval(scrollTimer); scrollTimer = null; render(); }
+}
+function viewImam() {
+  const rec = ramRec();
+  const list = rec.imams || [];
+  const mj = S.mj || 1;
+  const mushaf = QURAN ? juzHTML(mj) : '<p class="mut">جارٍ تحميل نص القرآن…</p>';
+  if (!QURAN) loadQuran().then(() => { if (S.tab === 'imam') render(); }).catch(() => {});
+  const jOpts = Array.from({ length: 30 }, (_, i) => '<option value="' + (i + 1) + '"' + (i + 1 === mj ? ' selected' : '') + '>الجزء ' + (i + 1) + '</option>').join('');
+  return '<section class="card no-print"><h2>أئمة التراويح والتهجد <small>رمضان</small></h2>' +
+    '<form data-form="imamadd" class="fields"><label>اسم الإمام<input name="name" required></label>' +
+    '<label>واتساب (مع رمز الدولة)<input name="phone" inputmode="tel" placeholder="221770000000"></label>' +
+    '<button class="btn">إضافة إمام</button><p class="err" data-err></p></form>' +
+    '<div class="imam-list">' + (list.length ? list.map((x) => '<div class="item"><strong>' + esc(x.name) + '</strong> <span class="mut">' + esc(x.phone || '') + '</span> <span class="pill">' + (x.status === 'paused' ? 'موقوف' : 'فعّال') + '</span> ' +
+      '<button class="btn sm" data-act="imamtoggle" data-id="' + esc(x.id) + '">' + (x.status === 'paused' ? 'تفعيل' : 'إيقاف') + '</button></div>').join('') : '<p class="empty">لا يوجد أئمة بعد.</p>') + '</div></section>' +
+    '<section class="card no-print"><h2>جدول رمضان</h2>' +
+    '<form data-form="imamgen" class="fields"><label>أول ليلة تراويح<input type="date" name="start" value="' + esc(rec.start || '') + '" required></label>' +
+    '<label>عدد الليالي<input type="number" name="days" min="1" max="30" value="' + (rec.days || 30) + '"></label>' +
+    '<button class="btn">إنشاء الجدول والختمة</button><p class="err" data-err></p></form>' +
+    '<p class="mut small">كل ليلة: جزء واحد يُقسم نصفين؛ يؤم الإمامان ركعتين… (1–4 للأول، 5–8 للثاني)، والشفع (9–10) والوتر (11) يقرؤه الإمام المختار (الافتراضي: الثاني).</p>' +
+    '<div class="row-actions"><button class="btn" data-act="imamtext" data-n="1">عرض نص الليلة الأولى</button>' +
+    (settings().directorPhone ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(settings().directorPhone, tableText())) + '">إرسال الجدول للمدير</a>' : '') +
+    '<button class="btn" data-act="printtbl">طباعة الجدول</button></div>' +
+    imamsTableHTML() + '</section>' +
+    '<section class="card no-print"><h2>المصحف <small>نص عثماني</small></h2>' +
+    '<div class="row-actions"><label>الجزء<select data-change="mushaf">' + jOpts + '</select></label>' +
+    '<label>سرعة التمرير<select data-change="mspeed">' + [1, 2, 3].map((v) => '<option value="' + v + '"' + ((S.mspd || 1) === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+    '<button class="btn" data-act="scroll">' + (scrollTimer ? 'إيقاف التمرير' : 'تمرير تلقائي') + '</button></div>' +
+    '<p class="mut small">التمرير التلقائي يتوقف عند أي لمس أو تمرير يدوي. إيقافه عند توقف الإمام (مثل التكبير) يحتاج التعرف على الصوت، وهذا غير مُفعّل.</p>' +
+    '<div id="mushafBox" class="mushaf">' + mushaf + '</div></section>';
+}
+Object.assign(A, {
+  imamtoggle(d) {
+    const list = (ramRec().imams || []).map((x) => (x.id === d.id ? { ...x, status: x.status === 'paused' ? 'active' : 'paused' } : x));
+    saveRam({ imams: list });
+  },
+  imamsub(d) {
+    const rec = ramRec();
+    const night = (rec.nights || [])[+d.n - 1];
+    if (!night) return;
+    const cur = effective(night[d.slot]);
+    const opts = (rec.imams || []).filter((x) => x.status !== 'paused' && x.name !== cur.name)
+      .map((x) => '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>').join('');
+    openModal('<h3>اعتذار — ليلة ' + d.n + ' · ' + RAK[d.slot] + '</h3>' +
+      '<form data-form="imamsub" data-n="' + d.n + '" data-slot="' + d.slot + '" class="fields">' +
+      '<label>البديل من القائمة<select name="pick"><option value="">— اختر —</option>' + opts + '</select></label>' +
+      '<label>أو اكتب اسم البديل<input name="free" placeholder="اسم البديل"></label>' +
+      '<div class="row-actions"><button class="btn">تعيين البديل</button><button type="button" class="btn" data-act="close">إغلاق</button></div>' +
+      '<p class="err" data-err></p></form>', 'select');
+  },
+  imamunsub(d) {
+    const rec = ramRec();
+    const nights = (rec.nights || []).map((x) => (x.n === +d.n ? { ...x, [d.slot]: { ...x[d.slot], apology: false, sub: null } } : x));
+    saveRam({ nights });
+  },
+  imamtext(d) {
+    loadQuran().then(() => {
+      const night = (ramRec().nights || [])[+d.n - 1];
+      if (!night) return;
+      const part = (k) => '<h3>' + RAK[k] + ' — ' + esc(effective(night[k]).name) + '</h3>' + textHTML(idxOf(night[k].from), idxOf(night[k].to));
+      openModal('<div class="imam-text"><h2>الليلة ' + night.n + ' — الجزء ' + night.juz + '</h2>' + part('A') + part('B') +
+        '<div class="row-actions"><button class="btn" data-act="close">إغلاق</button></div></div>');
+    }).catch(() => toast('تعذّر تحميل نص القرآن'));
+  },
+  printtbl() { window.print(); },
+  scroll() { if (scrollTimer) stopScroll(); else startScroll(); render(); },
+});
+Object.assign(F, {
+  async imamadd(f) {
+    const err = f.querySelector('[data-err]');
+    const fd = new FormData(f);
+    const name = String(fd.get('name') || '').trim();
+    if (!name) { err.textContent = 'اسم الإمام مطلوب'; return; }
+    const phone = String(fd.get('phone') || '').replace(/\D/g, '');
+    const list = [...(ramRec().imams || []), { id: uid(), name, phone, status: 'active' }];
+    await saveRam({ imams: list });
+    f.reset();
+    toast('أُضيف الإمام: ' + name);
+  },
+  async imamgen(f) {
+    const err = f.querySelector('[data-err]');
+    const fd = new FormData(f);
+    const start = String(fd.get('start') || '');
+    const days = Math.min(30, Math.max(1, parseInt(fd.get('days'), 10) || 30));
+    const list = (ramRec().imams || []).filter((x) => x.status !== 'paused');
+    if (!start) { err.textContent = 'حدّد تاريخ أول ليلة'; return; }
+    if (list.length < 2) { err.textContent = 'أضف إمامين على الأقل (غير موقوفين)'; return; }
+    err.textContent = 'جارٍ تجهيز نص القرآن…';
+    try { await loadQuran(); } catch (e) { err.textContent = 'تعذّر تحميل نص القرآن'; return; }
+    const N = list.length, nights = [];
+    for (let i = 0; i < days; i++) {
+      const juz = (i % 30) + 1;
+      const p = portionFor(juz);
+      const x = list[(2 * i) % N].id, y = list[(2 * i + 1) % N].id;
+      const swap = i % 2 === 1; // يتبادل الإمامان النصفين ليلة بعد ليلة
+      const first = swap ? y : x, second = swap ? x : y;
+      nights.push({
+        n: i + 1, date: iso(addDays(fromISO(start), i)), juz,
+        A: { ...p.first, imam: first, sub: null, apology: false },
+        B: { ...p.second, imam: second, sub: null, apology: false },
+        W: { imam: second, sub: null, apology: false },
+      });
+    }
+    await saveRam({ start, days, nights });
+    toast('أُنشئ جدول ' + days + ' ليلة');
+  },
+  async imamsub(f) {
+    const err = f.querySelector('[data-err]');
+    const fd = new FormData(f);
+    const free = String(fd.get('free') || '').trim();
+    const pick = imamById(String(fd.get('pick') || ''));
+    const sub = free ? { name: free, phone: '' } : pick ? { name: pick.name, phone: pick.phone || '' } : null;
+    if (!sub) { err.textContent = 'اختر بديلاً أو اكتب اسمه'; return; }
+    const n = +f.dataset.n, slot = f.dataset.slot;
+    const nights = (ramRec().nights || []).map((x) => (x.n === n ? { ...x, [slot]: { ...x[slot], apology: true, sub } } : x));
+    closeModal();
+    await saveRam({ nights });
+    toast('عُيّن البديل: ' + sub.name);
+  },
+});
+Object.assign(C, {
+  mushaf(val) { S.mj = +val; render(); },
+  mspeed(val) { S.mspd = +val; render(); },
+});
 
 /* ---------- ربط الأحداث ---------- */
 document.addEventListener('click', (e) => {
