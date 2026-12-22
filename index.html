@@ -4292,6 +4292,16 @@ const _h = M.views.home;
 M.views.home = function () { const r = _h.apply(this, arguments); try { if (M.student() && !M.hiddenSec('evening')) { r.insertBefore(h('button', { class: 'item', style: { width: '100%', margin: '10px 0' }, onclick: () => M.go('evening') }, h('span', { class: 't' }, 'الدروس المسائية'), h('span', { class: 's' }, 'دروس المدرّس ونصوصها')), r.children[2] || null); M.lessonsSync(); } } catch (e) { } return r; };
 })();
 
+/* حذف الكتاب من فرع الشعر/المتون المنظومة (للمدير والمدرّس)؛ فرع الحديث والمتون العربية فيه الزر أصلاً */
+(() => {
+const _pb = M.views.poemBook;
+M.views.poemBook = function (p) {
+  const r = _pb.apply(this, arguments);
+  try { const b = M.getBook(p.id); if (b && M.session && M.session.role === 'admin' && !r.querySelector('[data-delbook]')) { const bt = M.btn('حذف الكتاب', () => M.removeBook(b, 'poetry'), { cls: 'soft sm', icon: 'trash' }); bt.dataset.delbook = '1'; r.insertBefore(h('div', { class: 'row wrap', style: { marginBottom: '8px' } }, bt), r.children[1] || null); } } catch (e) { }
+  return r;
+};
+})();
+
 'use strict';
 /* MINHAJ — عناصر عائمة بأسلوب المجسّمات الطينية (نجوم، خطوط متعرجة، كرات، مكعبات) فوق الترويسات */
 (() => {
