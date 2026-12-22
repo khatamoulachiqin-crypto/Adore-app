@@ -4191,6 +4191,11 @@ const C = M.cloud, KEY = 'minhaj.lessons';
 const loadL = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
 const saveL = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { M.toast('تعذّر حفظ الدروس (مساحة التخزين)', 'err'); } };
 M.LES = loadL();
+const DEF = ['الأدب', 'النحو', 'الفقه', 'التاريخ', 'السيرة', 'الحديث'], SK = 'minhaj.lessonSubjects';
+const loadS = () => { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch (e) { return []; } };
+const subjects = () => { const a = [...DEF]; [...loadS(), ...(M.LES || []).map(x => x.subject)].forEach(x => { x = (x || '').trim(); if (x && !a.includes(x)) a.push(x); }); return a; };
+const addSubject = n => { n = (n || '').trim(); if (!n) return false; const c = loadS(); if (!subjects().includes(n)) { c.push(n); try { localStorage.setItem(SK, JSON.stringify(c)); } catch (e) { } } return true; };
+const selectEl = (opts, val, fn) => h('select', { onchange: e => fn(e.target.value), style: { width: '100%', padding: '12px', fontSize: '16px', borderRadius: '12px' } }, opts.map(o => h('option', { value: o.v, selected: o.v === val }, o.t)));
 const cerr = e => e && e.net ? 'يلزم اتصال بالإنترنت' : e && e.setup ? 'لم يُفعَّل جدول الدروس في السحابة بعد: نفّذ ملف cloud/setup5.sql في Supabase' : (e && e.message) || 'حدث خطأ';
 const dt = s => { try { return new Date(s).toLocaleDateString('ar-u-nu-latn'); } catch (e) { return ''; } };
 /* جلب الدروس من السحابة (للمدير/المدرّس أو للطالب بحسابه)؛ عند الفشل تبقى النسخة المحلية */
@@ -4206,17 +4211,21 @@ M.lessonsSync = async () => {
 const bodyEl = text => h('div', { class: 'lesson-body', style: { whiteSpace: 'pre-wrap', lineHeight: '2.1', fontSize: '18px', fontFamily: 'Amiri,serif' } }, text);
 
 /* ---------- لوحة الطالب ---------- */
+const ST = { sub: '' };
 M.views.evening = () => {
   M.setTitle('الدروس المسائية'); let alive = true; M.cleanups.push(() => { alive = false; });
-  const r = h('div', { class: 'screen' }), box = h('div', { class: 'list' });
+  const r = h('div', { class: 'screen' }), pick = h('div', { class: 'card' }), box = h('div', { class: 'list' });
   const draw = () => {
-    const L = M.LES || [];
-    if (!L.length) { box.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'hint' }, 'لا توجد دروس بعد. تظهر هنا الدروس التي يضيفها المدرّس.'))); return; }
-    const by = {}; L.forEach(x => { (by[x.subject || 'دروس عامة'] = by[x.subject || 'دروس عامة'] || []).push(x); });
-    box.replaceChildren(...Object.keys(by).map(sub => h('div', { class: 'card' }, h('h3', { style: { marginTop: 0 } }, sub),
-      h('div', { class: 'list' }, by[sub].map(x => h('button', { class: 'item', onclick: () => M.go('lesson', { id: x.id }) }, h('span', { class: 't' }, x.title), h('span', { class: 's' }, dt(x.created) + (x.by ? ' · ' + x.by : ''))))))));
+    const L = M.LES || [], subs = subjects().filter(x => L.some(l => (l.subject || 'دروس عامة') === x)), hasGen = L.some(l => !l.subject);
+    const all = hasGen ? [...subs, 'دروس عامة'] : subs;
+    if (!L.length) { pick.replaceChildren(); box.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'hint' }, 'لا توجد دروس بعد. تظهر هنا الدروس التي يضيفها المدرّس.'))); return; }
+    if (!all.includes(ST.sub)) ST.sub = all[0];
+    pick.replaceChildren(h('label', { class: 'f' }, 'اختر المادة'), selectEl(all.map(x => ({ v: x, t: x + ' (' + L.filter(l => (l.subject || 'دروس عامة') === x).length + ')' })), ST.sub, v => { ST.sub = v; draw(); }));
+    const rows = L.filter(l => (l.subject || 'دروس عامة') === ST.sub);
+    box.replaceChildren(h('div', { class: 'card' }, h('h3', { style: { marginTop: 0 } }, 'مادة ' + ST.sub + ' — المواضيع'),
+      h('div', { class: 'list' }, rows.map(x => h('button', { class: 'item', onclick: () => M.go('lesson', { id: x.id }) }, h('span', { class: 't' }, x.title), h('span', { class: 's' }, dt(x.created) + (x.by ? ' · ' + x.by : '')))))));
   };
-  r.append(h('h2', null, 'الدروس المسائية'), box); draw();
+  r.append(h('h2', null, 'الدروس المسائية'), pick, box); draw();
   M.lessonsSync().then(ok => { if (alive && ok) draw(); });
   return r;
 };
@@ -4233,11 +4242,14 @@ const E = { id: null };
 M.views.adminEvening = () => {
   M.setTitle('الدروس المسائية'); let alive = true; M.cleanups.push(() => { alive = false; });
   const online = !!(M.cloudAdmin && M._apw);
-  const title = h('input', { placeholder: 'عنوان الدرس، مثلاً: الحياة الأدبية', autocomplete: 'off' });
-  const subj = h('input', { placeholder: 'المادة، مثلاً: الأدب', autocomplete: 'off' });
+  const title = h('input', { placeholder: 'موضوع الدرس، مثلاً: الحياة الأدبية في العصر الجاهلي', autocomplete: 'off' });
+  let subV = subjects()[0];
+  const subBox = h('div'), newSub = h('input', { placeholder: 'اسم مادة جديدة', autocomplete: 'off' });
+  const drawSub = () => subBox.replaceChildren(selectEl(subjects().map(x => ({ v: x, t: x })), subV, v => { subV = v; }));
+  const subj = { get value() { return subV; }, set value(v) { subV = v || subjects()[0]; drawSub(); } };
   const body = h('textarea', { rows: 12, placeholder: 'الصق نص الدرس هنا مباشرة', style: { width: '100%', fontFamily: 'Amiri,serif', fontSize: '17px', lineHeight: '2' } });
   const list = h('div', { class: 'list' });
-  const reset = () => { E.id = null; title.value = subj.value = body.value = ''; };
+  const reset = () => { E.id = null; title.value = body.value = ''; };
   const draw = () => {
     const L = M.LES || [];
     list.replaceChildren(...(L.length ? L.map(x => h('div', { class: 'item' }, h('span', { class: 't' }, x.title), h('span', { class: 's' }, (x.subject || 'دروس عامة') + ' · ' + dt(x.created)),
@@ -4264,11 +4276,11 @@ M.views.adminEvening = () => {
   const r = h('div', { class: 'screen' },
     h('div', { class: 'row', style: { gap: '8px', marginBottom: '10px' } }, M.btn('رجوع', () => M.go('adminHome'), { cls: 'ghost sm', icon: 'back' })),
     h('div', { class: 'card' }, h('h2', null, 'إضافة درس مسائي'),
-      h('div', { class: 'note' }, 'اكتب العنوان والمادة والصق النص. يظهر الدرس تلقائياً للطلاب الذين فعّلتَ لهم قسم «الدروس المسائية» في صفحة حسابهم.' + (online ? '' : ' (لا اتصال بالسحابة: يُحفظ على هذا الجهاز فقط)')),
-      h('label', { class: 'f' }, 'العنوان'), title, h('label', { class: 'f' }, 'المادة'), subj, h('label', { class: 'f' }, 'النص'), body,
+      h('div', { class: 'note' }, 'اختر المادة من القائمة (أو أضف مادة جديدة)، ثم اكتب موضوع الدرس والصق النصّ؛ يُسجَّل الدرس بتاريخه تحت تلك المادة. يظهر الدرس تلقائياً للطلاب الذين فعّلتَ لهم قسم «الدروس المسائية» في صفحة حسابهم.' + (online ? '' : ' (لا اتصال بالسحابة: يُحفظ على هذا الجهاز فقط)')),
+      h('label', { class: 'f' }, 'الموضوع (عنوان الدرس)'), title, h('label', { class: 'f' }, 'المادة'), subBox, h('div', { class: 'row', style: { gap: '6px', marginTop: '6px' } }, newSub, M.btn('إضافة مادة', () => { const n = newSub.value.trim(); if (!addSubject(n)) return M.toast('اكتب اسم المادة', 'err'); subV = n; newSub.value = ''; drawSub(); M.toast('أُضيفت المادة', 'ok'); }, { cls: 'soft sm' })), h('label', { class: 'f' }, 'النص'), body,
       h('div', { class: 'row wrap', style: { gap: '6px', marginTop: '10px' } }, M.btn('حفظ الدرس', save, { cls: 'gold' }), M.btn('درس جديد', reset, { cls: 'soft sm' }))),
     h('div', { class: 'card' }, h('h3', null, 'الدروس المضافة'), list));
-  draw(); M.lessonsSync().then(ok => { if (alive && ok) draw(); });
+  drawSub(); draw(); M.lessonsSync().then(ok => { if (alive && ok) { drawSub(); draw(); } });
   return r;
 };
 
