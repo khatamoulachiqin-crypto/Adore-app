@@ -4241,8 +4241,10 @@ function editor(b, T, alive) {
 const C = M.cloud, KEY = 'minhaj.lessons';
 const loadL = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
 const saveL = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { M.toast('تعذّر حفظ الدروس (مساحة التخزين)', 'err'); } };
-M.LES = loadL();
-const DEF = ['الأدب', 'النحو', 'الفقه', 'التاريخ', 'السيرة', 'الحديث'], SK = 'minhaj.lessonSubjects';
+const SEED = [{"id": "seed-tawhid-qudra", "subject": "التوحيد", "title": "صِفَةُ الْقُدْرَةِ", "body": "الْقُدْرَةُ صِفَةٌ وُجُودِيَّةٌ مِنْ شَأْنِهَا أَنْ يَكُونَ بِهَا أَثَرٌ فِي إِيجَادِ الْأَشْيَاءِ الْمُمْكِنَةِ أَوْ إِعْدَامِهَا أَوِ التَّصَرُّفِ فِي الْمَوْجُودَاتِ بِجَمْعِهَا أَوْ تَفْرِيقِهَا أَوْ نَحْوِ ذَلِكَ، وَوَصَفَ اللَّهُ نَفْسَهُ بِهَذِهِ الصِّفَةِ فِي الْقُرْآنِ الْكَرِيمِ؛ مِنْهَا قَوْلُهُ تَعَالَى: ﴿وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ﴾، وَ﴿إِنَّ اللَّهَ عَلَىٰ كُلِّ شَيْءٍ مُقْتَدِرٌ﴾، ﴿إِنَّ اللَّهَ هُوَ الرَّزَّاقُ ذُو الْقُوَّةِ الْمَتِينُ﴾.\n\nوَأَنَّ قُدْرَةَ اللَّهِ وَقُوَّتَهُ لَا تُشْبِهُهُ مِنْ قَرِيبٍ وَلَا بَعِيدٍ قُدْرَتَنَا؛ فَقُدْرَتُهُ وَقُوَّتُهُ سُبْحَانَهُ غَيْرُ مُسْتَمَدَّةٍ مِنْ شَيْءٍ، وَهِيَ مِنْ صِفَاتِ الْأُلُوهِيَّةِ.", "by": "المدير", "created": "2026-12-23T08:00:00.000Z", "updated": "2026-12-23T08:00:00.000Z"}];
+const withSeed = a => [...a, ...SEED.filter(z => !a.some(x => x.id === z.id))];
+M.LES = withSeed(loadL());
+const DEF = ['التوحيد', 'الأدب', 'النحو', 'الفقه', 'التاريخ', 'السيرة', 'الحديث'], SK = 'minhaj.lessonSubjects';
 const loadS = () => { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch (e) { return []; } };
 const subjects = () => { const a = [...DEF]; [...loadS(), ...(M.LES || []).map(x => x.subject)].forEach(x => { x = (x || '').trim(); if (x && !a.includes(x)) a.push(x); }); return a; };
 const addSubject = n => { n = (n || '').trim(); if (!n) return false; const c = loadS(); if (!subjects().includes(n)) { c.push(n); try { localStorage.setItem(SK, JSON.stringify(c)); } catch (e) { } } return true; };
@@ -4255,7 +4257,7 @@ M.lessonsSync = async () => {
     let d = null;
     if (M.cloudAdmin && M._apw) d = await C.rpc('mj_lessons_list', { p_who: 'staff', p_pw: M._apw });
     else if (C.cred && C.cred.who && C.cred.who !== 'admin') d = await C.rpc('mj_lessons_list', { p_who: C.cred.who, p_pw: C.cred.pw });
-    if (Array.isArray(d)) { M.LES = d; saveL(d); return true; }
+    if (Array.isArray(d)) { M.LES = withSeed(d); saveL(d); return true; }
   } catch (e) { }
   return false;
 };
