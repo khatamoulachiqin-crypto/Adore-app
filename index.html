@@ -4282,12 +4282,37 @@ M.views.evening = () => {
   M.lessonsSync().then(ok => { if (alive && ok) draw(); });
   return r;
 };
+/* تكبير/تصغير الخط عند القراءة (يُحفظ على الجهاز) */
+const FSK = 'minhaj.lessonFs';
+const getFs = () => { const v = +localStorage.getItem(FSK); return v >= 14 && v <= 48 ? v : 20; };
+const fsBar = (apply) => {
+  const lab = h('b', { style: { minWidth: '44px', textAlign: 'center' } }, getFs());
+  const chg = d => { const v = Math.max(14, Math.min(48, getFs() + d)); try { localStorage.setItem(FSK, v); } catch (e) { } lab.textContent = v; apply(v); };
+  return h('div', { class: 'row', style: { gap: '8px', justifyContent: 'center', alignItems: 'center' } },
+    h('button', { class: 'btn sm', type: 'button', 'aria-label': 'تصغير الخط', onclick: () => chg(-2) }, 'أ−'), lab,
+    h('button', { class: 'btn sm', type: 'button', 'aria-label': 'تكبير الخط', onclick: () => chg(2) }, 'أ+'));
+};
+/* حفظ الدرس بمحرّك الحفظ نفسه: تلقين ← تكرار ← حجب ← استظهار (كتابة أو صوت أو عدّاد) ← ربط */
+M.startLessonMem = (x) => {
+  const b = { id: 'lesson-' + x.id, type: 'text', title: (x.subject ? x.subject + ' — ' : '') + x.title };
+  const it = { id: 'les-' + x.id, n: 1, title: x.title, text: (x.body || '').replace(/\n{2,}/g, '\n').trim() };
+  if (!it.text) { M.toast('لا نص للحفظ في هذا الدرس', 'err'); return; }
+  const st = M.S.settings, o = M.unitOpts(b), kind = 't';
+  const segs = M.buildText(it, b.title, o.mode, o.parts, [], kind);
+  st.perType = st.perType || {}; st.perType[kind] = { look: st.look, rec: st.rec, link: st.link };
+  M.startSession(kind, segs, { title: b.title, plan: null });
+};
 M.views.lesson = (p) => {
   const x = (M.LES || []).find(l => l.id === (p && p.id));
   if (!x) { return h('div', { class: 'screen' }, M.btn('رجوع', () => M.go('evening'), { cls: 'ghost sm', icon: 'back' }), h('div', { class: 'card' }, 'الدرس غير موجود.')); }
   M.setTitle(x.title);
+  const body = bodyEl(x.body); body.style.fontSize = getFs() + 'px';
   return h('div', { class: 'screen' }, M.btn('رجوع', () => M.go('evening'), { cls: 'ghost sm', icon: 'back' }),
-    h('div', { class: 'card' }, x.subject ? h('div', { class: 'chip' }, x.subject) : null, h('h2', null, x.title), h('div', { class: 'hint' }, dt(x.created) + (x.by ? ' · ' + x.by : '')), bodyEl(x.body)));
+    h('div', { class: 'card' }, x.subject ? h('div', { class: 'chip' }, x.subject) : null, h('h2', null, x.title), h('div', { class: 'hint' }, dt(x.created) + (x.by ? ' · ' + x.by : '')),
+      h('div', { style: { margin: '10px 0' } }, fsBar(v => { body.style.fontSize = v + 'px'; })), body),
+    h('div', { class: 'card hero', style: { textAlign: 'center' } }, h('h3', { style: { marginTop: 0 } }, 'احفظ هذا الدرس'),
+      h('div', { class: 'tags', style: { justifyContent: 'center', margin: '8px 0' } }, ['✍️ تسميع بالكتابة', '🎤 تسميع بالصوت', '⏱ تسميع بالعدّاد'].map(t => h('span', { class: 'chip gold' }, t))),
+      M.btn('ابدأ حفظ هذا الدرس', () => M.startLessonMem(x), { cls: 'gold block', icon: 'play' })));
 };
 
 /* ---------- لوحة المدير/المدرّس ---------- */
