@@ -3205,8 +3205,8 @@ addEventListener('online', () => { if (C.cred) C.push(); });
    ملاحظة أمنية: التخزين محلي على الجهاز (لا خادم)؛ تُخزَّن كلمات المرور مُشفَّرة بـ PBKDF2 لا نصاً صريحاً. */
 (() => {
 const KEY = 'minhaj.accounts', enc = new TextEncoder();
-const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية']];
-const SECOF = { evening: 'evening', lesson: 'evening', evbook: 'evening', evlesson: 'evening', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
+const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب']];
+const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 async function pbk(pw, salt) {
@@ -3227,7 +3227,7 @@ M.rank = () => ({ super: 3, admin: 2, teacher: 1 }[M.sr()] || 0);
 M.student = () => M.session && M.session.role === 'student' ? M.A.students.find(s => s.id === M.session.id) : null;
 
 /* ---------- الصلاحيات ---------- */
-M.hiddenSec = k => { const st = M.student(); if (!st || k === 'home') return false; if (k === 'evening') return !(st.secs && st.secs.evening === true); return st.secs && st.secs[k] === false; };
+M.hiddenSec = k => { const st = M.student(); if (!st || k === 'home') return false; if (k === 'evening' || k === 'math') return !(st.secs && st.secs[k] === true); return st.secs && st.secs[k] === false; };
 const _go = M.go;
 M.go = (name, params, noHist) => {
   const st = M.student();
@@ -3451,7 +3451,7 @@ M.views.adminStudent = ({ id }) => {
   const drawPh = () => phWrap.replaceChildren(avatar(name.value || st.name || '؟', true, photo), h('div', { class: 'row wrap', style: { gap: '6px' } }, M.btn(photo ? 'تغيير الصورة' : 'إضافة صورة', () => phFile.click(), { cls: 'soft sm' }), photo ? M.btn('حذف الصورة', () => { photo = null; photoCh = true; drawPh(); }, { cls: 'ghost sm' }) : null));
   phFile.addEventListener('change', async () => { const f = phFile.files[0]; if (!f) return; try { const img = await createImageBitmap(f), c = document.createElement('canvas'); c.width = c.height = 160; const sz = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 160, 160); photo = c.toDataURL('image/jpeg', .78); photoCh = true; drawPh(); } catch (e) { M.toast('تعذّر قراءة الصورة', 'err'); } });
   drawPh();
-  const secs = {}; SECS.forEach(([k]) => secs[k] = k === 'evening' ? !!(st.secs && st.secs.evening === true) : (st.secs ? st.secs[k] !== false : true));
+  const secs = {}; SECS.forEach(([k]) => secs[k] = (k === 'evening' || k === 'math') ? !!(st.secs && st.secs[k] === true) : (st.secs ? st.secs[k] !== false : true));
   const all = M.builtinBooks();
   const GRP = { hadith: all.filter(b => (b.type === 'hadith' || b.type === 'text') && b.cat !== 'متون عربية'), poetry: all.filter(b => b.type === 'poem' || b.cat === 'متون عربية') };
   const prevB = Array.isArray(st.books) ? new Set(st.books) : null;
@@ -3502,6 +3502,7 @@ M.views.adminStudent = ({ id }) => {
     secCard('poetry', 'الشعر والمتون المنظومة', picker('poetry', GRP.poetry, sel.poetry, b => b.title)),
     secCard('library', 'مكتبتي (كتب الطالب الخاصة)', null),
     secCard('evening', 'الدروس المسائية (دروس المدرّس النصية)', null),
+    secCard('math', 'الحساب (تمارين الجمع والطرح والضرب والقسمة)', null),
     h('div', { class: 'row wrap', style: { gap: '8px' } }, M.btn('حفظ', save, { cls: 'gold', icon: 'check' }),
       isNew ? null : M.btn('تصفير تقدّم الطالب', async () => { if (await M.confirm('سيُحذف كل محفوظ هذا الطالب وتقدّمه. متابعة؟', 'تصفير', true)) { if (M.cloudAdmin && st.cloud) { try { await M.cloud.rpc('mj_admin_reset_state', { p_pw: M._apw, p_id: st.id }); delete M.cstats[st.id]; } catch (e) { return M.toast(cloudErr(e), 'err'); } } try { localStorage.removeItem(sKey(st.id)); } catch (e) { } M.toast('تم التصفير', 'ok'); } }, { cls: 'soft' }),
       isNew ? null : M.btn('حذف الحساب', async () => { if (await M.confirm('حذف حساب «' + st.name + '» وكل بياناته نهائياً؟', 'حذف', true)) { if (M.cloudAdmin && st.cloud) { try { await M.cloud.rpc('mj_admin_delete_student', { p_pw: M._apw, p_id: st.id }); delete M.cstats[st.id]; } catch (e) { return M.toast(cloudErr(e), 'err'); } } M.A.students = M.A.students.filter(s => s.id !== st.id); try { localStorage.removeItem(sKey(st.id)); } catch (e) { } saveA(); M.go('adminHome'); } }, { cls: 'danger', icon: 'trash' })));
@@ -4431,6 +4432,304 @@ M.views.poemBook = function (p) {
   try { const b = M.getBook(p.id); if (b && M.session && M.session.role === 'admin' && !r.querySelector('[data-delbook]')) { const bt = M.btn('حذف الكتاب', () => M.removeBook(b, 'poetry'), { cls: 'soft sm', icon: 'trash' }); bt.dataset.delbook = '1'; r.insertBefore(h('div', { class: 'row wrap', style: { marginBottom: '8px' } }, bt), r.children[1] || null); } } catch (e) { }
   return r;
 };
+})();
+
+/* MINHAJ — المصحف المسموع: بثّ تلاوة القرّاء عبر الإنترنت وحفظها على الجهاز (everyayah.com) */
+(() => {
+const BASE = 'https://everyayah.com/data/', CN = 'minhaj-quran-audio-v1', KR = 'minhaj.reciter', KP = 'minhaj.reciterRep';
+const REC = [
+  ['معلّم (تلقين للحفظ)', [['الحصري — معلّم', 'Husary_Muallim_128kbps'], ['المنشاوي — معلّم', 'Minshawy_Teacher_128kbps']]],
+  ['ترتيل', [['محمد أيوب', 'Muhammad_Ayyoub_64kbps'], ['الحصري', 'Husary_64kbps'], ['المنشاوي', 'Minshawy_Murattal_128kbps'], ['عبد الباسط عبد الصمد', 'Abdul_Basit_Murattal_64kbps'], ['مشاري العفاسي', 'Alafasy_64kbps'], ['عبد الرحمن السديس', 'Abdurrahmaan_As-Sudais_64kbps'], ['سعود الشريم', 'Saood_ash-Shuraym_64kbps'], ['ماهر المعيقلي', 'Maher_AlMuaiqly_64kbps'], ['سعد الغامدي', 'Ghamadi_40kbps'], ['أبو بكر الشاطري', 'Abu_Bakr_Ash-Shaatree_64kbps'], ['هاني الرفاعي', 'Hani_Rifai_64kbps'], ['محمد جبريل', 'Muhammad_Jibreel_64kbps'], ['علي الحذيفي', 'Hudhaify_64kbps'], ['ياسر الدوسري', 'Yasser_Ad-Dussary_128kbps'], ['ناصر القطامي', 'Nasser_Alqatami_128kbps'], ['أحمد العجمي', 'ahmed_ibn_ali_al_ajamy_128kbps'], ['عبد الله بصفر', 'Abdullah_Basfar_64kbps'], ['خالد القحطاني', 'Khaalid_Abdullaah_al-Qahtaanee_192kbps'], ['محمود علي البنا', 'mahmoud_ali_al_banna_32kbps'], ['مصطفى إسماعيل', 'Mustafa_Ismail_48kbps']]],
+  ['رواية ورش', [['عبد الباسط — ورش', 'warsh/warsh_Abdul_Basit_128kbps'], ['إبراهيم الدوسري — ورش', 'warsh/warsh_ibrahim_aldosary_128kbps']]],
+];
+const ALL = REC.flatMap(g => g[1]);
+const pad = (n, l) => String(n).padStart(l, '0');
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const A = M.recAudio = {
+  REC, ALL,
+  get cur() { const v = ls.get(KR); return ALL.some(x => x[1] === v) ? v : ALL.find(x => x[1] === 'Muhammad_Ayyoub_64kbps')[1]; },
+  set cur(v) { ls.set(KR, v); },
+  get rep() { return Math.max(1, Math.min(10, +ls.get(KP) || 1)); },
+  set rep(v) { ls.set(KP, String(v)); },
+  name: f => (ALL.find(x => x[1] === f) || [f])[0],
+  url: (f, s, a) => BASE + f + '/' + pad(s, 3) + pad(a, 3) + '.mp3',
+  online: () => navigator.onLine !== false,
+};
+const open = async () => { try { return typeof caches !== 'undefined' ? await caches.open(CN) : null; } catch (e) { return null; } };
+A.isCached = async (f, s, a) => { const c = await open(); if (!c) return false; try { return !!(await c.match(A.url(f, s, a))); } catch (e) { return false; } };
+A.cachedCount = async (f, s, a1, a2) => { let n = 0; for (let a = a1; a <= a2; a++) if (await A.isCached(f, s, a)) n++; return n; };
+A.load = async (f, s, a) => {
+  const u = A.url(f, s, a), c = await open();
+  if (c) { try { const m = await c.match(u); if (m) return { blob: await m.blob(), cached: true }; } catch (e) { } }
+  if (!A.online()) throw new Error('offline');
+  const r = await fetch(u); if (!r.ok) throw new Error('http ' + r.status);
+  if (c) { try { await c.put(u, r.clone()); } catch (e) { } }
+  return { blob: await r.blob(), cached: false };
+};
+let token = 0, au = null, wake = null;
+const audio = () => au || (au = new Audio());
+A.stop = () => { token++; try { audio().pause(); } catch (e) { } if (wake) { const w = wake; wake = null; w(); } };
+A.playing = () => !!wake;
+A.play = async (s, a1, a2, o = {}) => {
+  A.stop(); const my = token, f = o.f || A.cur, rep = o.rep || A.rep, N = M.surah(s).v.length; a2 = Math.min(a2, N);
+  for (let a = a1; a <= a2; a++) {
+    for (let k = 0; k < rep; k++) {
+      if (my !== token) return;
+      o.onAyah && o.onAyah(a, k + 1, rep);
+      let blob; try { blob = (await A.load(f, s, a)).blob; } catch (e) { if (my === token) o.onErr && o.onErr(e); return; }
+      if (my !== token) return;
+      if (a < a2 && k === rep - 1) A.load(f, s, a + 1).catch(() => { });
+      await new Promise(res => { const u = URL.createObjectURL(blob), x = audio(); const done = () => { URL.revokeObjectURL(u); if (wake === done2) wake = null; res(); }; const done2 = done; wake = done2; x.onended = done; x.onerror = done; x.src = u; x.play().catch(done); });
+    }
+  }
+  if (my === token) { wake = null; o.onEnd && o.onEnd(); }
+};
+let dtoken = 0;
+A.download = async (f, s, a1, a2, onProg) => {
+  const my = ++dtoken; let ok = 0, fail = 0;
+  for (let a = a1; a <= a2; a++) { if (my !== dtoken) break; try { await A.load(f, s, a); ok++; } catch (e) { fail++; if (!A.online()) break; } onProg && onProg(a - a1 + 1, a2 - a1 + 1, ok); }
+  return { ok, fail };
+};
+A.cancelDownload = () => { dtoken++; };
+A.clearAll = async () => { try { A.stop(); if (typeof caches !== 'undefined') await caches.delete(CN); } catch (e) { } };
+A.usage = async () => { try { const e = await navigator.storage.estimate(); return e && e.usage ? e.usage : 0; } catch (e) { return 0; } };
+
+/* ---------- عناصر الواجهة ---------- */
+const recSelect = (onch) => {
+  const cur = A.cur;
+  return h('select', { 'aria-label': 'القارئ', onchange: e => { A.cur = e.target.value; onch && onch(e.target.value); } },
+    REC.map(([g, items]) => h('optgroup', { label: g }, items.map(([n, f]) => h('option', { value: f, selected: f === cur }, n)))));
+};
+const repSelect = () => h('select', { 'aria-label': 'تكرار الآية', onchange: e => { A.rep = +e.target.value; } }, [1, 2, 3, 5, 7, 10].map(n => h('option', { value: n, selected: n === A.rep }, n === 1 ? 'بلا تكرار' : 'تكرار الآية ' + n + ' مرات')));
+M.recControls = (getRange, opt = {}) => {
+  const st = h('div', { class: 'hint', style: { textAlign: 'center', minHeight: '20px' } }, A.online() ? 'متصل بالإنترنت — يمكن البثّ والتحميل' : 'لا يوجد اتصال — تُشغَّل الآيات المحمّلة فقط');
+  const prog = h('div', { class: 'hint', style: { textAlign: 'center' } });
+  let playBtn, dlBtn;
+  const range = () => { const r = getRange(); return r; };
+  const refresh = async () => { const { s, from, to } = range(); const n = await A.cachedCount(A.cur, s, from, to); prog.textContent = 'المحمّل على جهازك لهذا القارئ: ' + n + ' / ' + (to - from + 1) + ' آية'; };
+  const play = () => {
+    const { s, from, to } = range();
+    if (A.playing()) { A.stop(); st.textContent = 'أُوقف'; return; }
+    st.textContent = 'جارٍ التحضير…';
+    A.play(s, from, to, { onAyah: (a, k, r) => { st.textContent = 'تُتلى الآية ' + a + (r > 1 ? ' (' + k + '/' + r + ')' : '') + ' — ' + A.name(A.cur); opt.onAyah && opt.onAyah(a); }, onEnd: () => { st.textContent = 'انتهت التلاوة'; refresh(); opt.onAyah && opt.onAyah(0); }, onErr: e => { st.textContent = e.message === 'offline' ? 'لا يوجد اتصال بالإنترنت، والآية غير محمّلة' : 'تعذّر جلب الصوت — تحقق من الاتصال'; M.toast(st.textContent, 'err'); } });
+  };
+  const dl = async () => {
+    const { s, from, to } = range(); if (!A.online()) { M.toast('لا يوجد اتصال بالإنترنت', 'err'); return; }
+    st.textContent = 'جارٍ التحميل…';
+    const r = await A.download(A.cur, s, from, to, (i, n) => { prog.textContent = 'تحميل ' + i + ' / ' + n; });
+    st.textContent = r.fail ? 'اكتمل جزئيًا: تعذّر تحميل ' + r.fail + ' آية' : 'تم التحميل وحُفظ على جهازك ✓'; M.toast(st.textContent, r.fail ? 'err' : 'ok'); refresh();
+  };
+  const box = h('div', { class: 'card' }, h('h3', { style: { marginTop: 0 } }, '🎧 استمع بصوت القارئ'),
+    h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, recSelect(() => refresh()), repSelect()),
+    h('div', { class: 'row', style: { gap: '8px', marginTop: '8px' } }, playBtn = M.btn('تشغيل / إيقاف', play, { cls: 'gold grow', icon: 'play' }), dlBtn = M.btn('تحميل للاستماع بلا إنترنت', dl, { cls: 'soft', icon: 'down' })),
+    st, prog, h('div', { class: 'hint' }, 'اختر «الحصري — معلّم» أو «المنشاوي — معلّم» لقراءة التعليم (تلقين الحفظ). ما حُمّل مرةً واحدة يبقى على جهازك ويُسمع دون إنترنت.'));
+  window.addEventListener('online', () => { st.textContent = 'عاد الاتصال بالإنترنت'; }); window.addEventListener('offline', () => { st.textContent = 'انقطع الاتصال — تُشغَّل الآيات المحمّلة فقط'; });
+  refresh(); box.refresh = refresh; return box;
+};
+
+/* ---------- صفحة «المصحف المسموع» ---------- */
+M.views.listen = (p) => {
+  M.setTitle('المصحف المسموع'); const sv = (p && +p.s) || +ls.get('minhaj.listenS') || 1; const S = M.surah(sv), N = S.v.length;
+  const o = { s: sv, from: 1, to: N }; const r = h('div', { class: 'screen' });
+  const ayat = h('div', { class: 'card' });
+  const cur = { a: 0 };
+  const drawAyat = () => ayat.replaceChildren(h('div', { class: 'sec-title', style: { marginTop: 0 } }, 'سورة ' + S.name + ' — اضغط على الآية لتسمعها'), ...S.v.map((t, i) => h('div', { 'data-a': i + 1, class: 'item', style: { display: 'block', cursor: 'pointer', textAlign: 'right', margin: '4px 0', padding: '8px 10px', borderRadius: '10px', background: cur.a === i + 1 ? 'rgba(201,162,75,.25)' : '' }, onclick: () => { o.from = i + 1; o.to = i + 1; ctl.querySelector('select[data-from]') && 0; A.play(o.s, i + 1, i + 1, { onAyah: a => { cur.a = a; hl(); }, onErr: e => M.toast(e.message === 'offline' ? 'لا يوجد اتصال والآية غير محمّلة' : 'تعذّر جلب الصوت', 'err') }); } }, h('span', { class: 'chip' }, i + 1), ' ', h('span', { class: 'quran', style: { fontSize: 'calc(var(--qsize)*.7)', display: 'inline' } }, t))));
+  const hl = () => ayat.querySelectorAll('[data-a]').forEach(e => { e.style.background = +e.dataset.a === cur.a ? 'rgba(201,162,75,.25)' : ''; });
+  const ctl = M.recControls(() => o, { onAyah: a => { cur.a = a; hl(); const el = ayat.querySelector('[data-a="' + a + '"]'); el && el.scrollIntoView && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+  const sSel = h('select', { 'aria-label': 'السورة', onchange: e => { ls.set('minhaj.listenS', e.target.value); A.stop(); M.go('listen', { s: +e.target.value }); } }, M.quran.surahs.map(x => h('option', { value: x.n, selected: x.n === sv }, x.n + ' — سورة ' + x.name)));
+  const opts = n => [...Array(N)].map((_, i) => h('option', { value: i + 1 }, 'الآية ' + (i + 1)));
+  const fSel = h('select', { 'aria-label': 'من آية', onchange: e => { o.from = +e.target.value; if (o.to < o.from) { o.to = o.from; tSel.value = o.to; } ctl.refresh(); } }, opts()), tSel = h('select', { 'aria-label': 'إلى آية', onchange: e => { o.to = +e.target.value; if (o.from > o.to) { o.from = o.to; fSel.value = o.from; } ctl.refresh(); } }, opts());
+  tSel.value = N;
+  r.append(M.btn('رجوع', () => { A.stop(); M.go('quran'); }, { cls: 'ghost sm', icon: 'back' }), h('div', { class: 'card hero' }, h('h2', { style: { margin: 0 } }, 'المصحف المسموع'), h('div', null, 'بثّ تلاوة القرّاء عبر الإنترنت، وحفظها على جهازك للاستماع دون اتصال')),
+    h('div', { class: 'card' }, h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, sSel), h('div', { class: 'row', style: { gap: '8px', marginTop: '8px' } }, h('label', { class: 'hint', style: { margin: 0 } }, 'من'), fSel, h('label', { class: 'hint', style: { margin: 0 } }, 'إلى'), tSel)),
+    ctl, ayat,
+    h('div', { class: 'card' }, M.btn('مسح كل الصوتيات المحمّلة من الجهاز', async () => { if (await M.confirm('مسح كل التلاوات المحمّلة من جهازك؟', 'مسح', true)) { await A.clearAll(); M.toast('تم المسح', 'ok'); ctl.refresh(); } }, { cls: 'ghost sm' }), h('div', { class: 'hint' }, 'المصدر: everyayah.com — تلاوات آية بآية.')));
+  drawAyat(); return r;
+};
+
+/* بطاقة الدخول في صفحة القرآن + بطاقة الاستماع داخل صفحة السورة + القرّاء في التلقين */
+const _q = M.views.quran;
+M.views.quran = function () { const r = _q.apply(this, arguments); try { r.insertBefore(h('button', { class: 'card hero', type: 'button', style: { width: '100%', textAlign: 'right', cursor: 'pointer', marginTop: '10px' }, onclick: () => M.go('listen') }, h('h3', { style: { margin: '0 0 4px' } }, '🎧 المصحف المسموع'), h('div', null, 'استمع إلى ' + ALL.length + ' قارئًا، منهم محمد أيوب، وبقراءة التعليم (الحصري والمنشاوي)')), r.children[1] || null); } catch (e) { } return r; };
+const _qp = M.views.quranPick;
+M.views.quranPick = function (p) { const r = _qp.apply(this, arguments); try { const s = p.s, N = M.surah(s).v.length; r.append(M.recControls(() => { const o = M.pickState && M.pickState.s === s ? M.pickState : { from: 1, to: N }; const f = Math.max(1, Math.min(N, +o.from || 1)), t = Math.max(f, Math.min(N, +o.to || N)); return { s, from: f, to: t }; })); } catch (e) { } return r; };
+const _se = M.views.session;
+M.views.session = function () {
+  const r = _se.apply(this, arguments);
+  try {
+    const se = M.S.session, seg = se && se.segs && se.segs[se.i]; const m = seg && /^(\d+):(\d+)(?:-(\d+))?/.exec(seg.ref || '');
+    if (se && se.kind === 'q' && se.stage === 'talqin' && m) {
+      const sel = [...r.querySelectorAll('select')].find(x => /الصوت الآلي/.test(x.textContent));
+      if (sel) { const row = sel.parentNode; const s = +m[1], a1 = +m[2], a2 = +(m[3] || m[2]); row.replaceChildren(M.recControls(() => ({ s, from: a1, to: a2 }))); }
+    }
+  } catch (e) { }
+  return r;
+};
+})();
+
+/* MINHAJ — الحساب: تمارين الجمع والطرح والضرب والقسمة بخط اليد على اللوحة (يفعّله المدير للطالب) */
+(() => {
+const CATS = [['add', 'الجمع', '+'], ['sub', 'الطرح', '−'], ['mul', 'الضرب', '×'], ['div', 'القسمة', '÷'], ['mix', 'الأربع معًا', '✦']];
+const LVS = [['easy', 'سهل', 'عدد أو عددان، بلا حمل ولا استلاف'], ['mid', 'متوسط', 'ثلاثة أعداد أو أكثر، أو أعداد أكبر مع حمل واستلاف'], ['hard', 'صعب', 'أعداد كبيرة وعدّة عمليات']];
+const PTS = { easy: 1, mid: 2, hard: 3 }, ROUND = 10;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[rnd(0, a.length - 1)];
+const digs = n => String(n).split('').map(Number).reverse();
+const fromD = d => +d.slice().reverse().join('');
+const nd = (k) => rnd(Math.pow(10, k - 1), Math.pow(10, k) - 1);
+/* ---------- المولّدات ---------- */
+const GEN = {
+  add: lv => {
+    if (lv === 'easy') { const k = rnd(1, 2), a = [], b = []; for (let i = 0; i < k; i++) { const x = rnd(i === k - 1 ? 1 : 0, 8), y = rnd(i === k - 1 && k > 1 ? 1 : (k === 1 ? 1 : 0), 9 - x); a.push(x); b.push(y); } return { nums: [fromD(a), fromD(b)] }; }
+    if (lv === 'mid') { const c = rnd(3, 4); return { nums: [...Array(c)].map(() => nd(rnd(2, 3))) }; }
+    const c = rnd(4, 5); return { nums: [...Array(c)].map(() => nd(rnd(3, 5))) };
+  },
+  sub: lv => {
+    if (lv === 'easy') { const k = rnd(1, 2), a = [], b = []; for (let i = 0; i < k; i++) { const x = rnd(i === k - 1 ? 2 : 0, 9), y = rnd(0, i === k - 1 ? x - 1 : x); a.push(x); b.push(y); } return { nums: [fromD(a), fromD(b)] }; }
+    if (lv === 'mid') { if (Math.random() < .5) { const a = nd(3); let b; do { b = nd(rnd(2, 3)); } while (b >= a || digs(b).every((d, i) => d <= digs(a)[i])); return { nums: [a, b] }; } const a = nd(3), b = rnd(10, 99), c = rnd(10, 99); return { nums: [a + 100, b, c] }; }
+    const a = nd(5), c = rnd(2, 3), r = [a]; let cur = a; for (let i = 1; i < c; i++) { const b = rnd(1000, Math.max(1001, Math.floor(cur / (c - i + 1)))); r.push(b); cur -= b; } return { nums: r };
+  },
+  mul: lv => {
+    if (lv === 'easy') { const b = rnd(2, 4), k = rnd(1, 2), a = []; for (let i = 0; i < k; i++) a.push(rnd(i === k - 1 ? 1 : 0, Math.floor(9 / b))); return { nums: [fromD(a), b] }; }
+    if (lv === 'mid') return { nums: [nd(rnd(2, 3)), rnd(3, 9)] };
+    return { nums: [nd(3), nd(2)] };
+  },
+  div: lv => {
+    if (lv === 'easy') { const b = rnd(2, 5), q = rnd(2, 9); return { nums: [b * q, b] }; }
+    if (lv === 'mid') { const b = rnd(2, 9), q = rnd(11, 99); return { nums: [b * q, b] }; }
+    const b = rnd(11, 49), q = rnd(12, 199); return { nums: [b * q, b] };
+  },
+};
+const solve = (op, n) => op === 'add' ? n.reduce((a, b) => a + b, 0) : op === 'sub' ? n.slice(1).reduce((a, b) => a - b, n[0]) : op === 'mul' ? n[0] * n[1] : n[0] / n[1];
+const make = (cat, lv) => { const op = cat === 'mix' ? pick(['add', 'sub', 'mul', 'div']) : cat; const p = GEN[op](lv); return { op, lv, nums: p.nums, ans: solve(op, p.nums) }; };
+/* ---------- الشرح خطوة بخطوة ---------- */
+const nameCol = i => ['الآحاد', 'العشرات', 'المئات', 'الآلاف', 'عشرات الآلاف', 'مئات الآلاف'][i] || ('المنزلة ' + (i + 1));
+const explain = p => {
+  const n = p.nums, S = [];
+  if (p.op === 'add') {
+    S.push('نكتب الأعداد تحت بعضها بحيث تكون الآحاد تحت الآحاد والعشرات تحت العشرات، ثم نجمع من اليمين إلى اليسار.');
+    const L = Math.max(...n.map(x => String(x).length)); let carry = 0;
+    for (let i = 0; i < L; i++) { const ds = n.map(x => digs(x)[i] || 0), t = ds.reduce((a, b) => a + b, 0) + carry; S.push(nameCol(i) + ': ' + ds.join(' + ') + (carry ? ' + ' + carry + ' (المحمول)' : '') + ' = ' + t + (t >= 10 && i < L - 1 ? ' ← نكتب ' + (t % 10) + ' ونحمل ' + Math.floor(t / 10) : t >= 10 ? ' ← نكتب ' + t : ' ← نكتب ' + t)); carry = Math.floor(t / 10); }
+    S.push('الناتج النهائي = ' + p.ans);
+  } else if (p.op === 'sub') {
+    S.push('نطرح من اليمين إلى اليسار، فإذا كان الرقم العلوي أصغر من السفلي استلفنا واحدًا من المنزلة التي على يساره فيصير الرقم عشرة أكثر.');
+    let cur = n[0];
+    n.slice(1).forEach((m, k) => {
+      if (n.length > 2) S.push('الخطوة ' + (k + 1) + ': ' + cur + ' − ' + m);
+      const L = String(cur).length; let br = 0; const dc = digs(cur), dm = digs(m);
+      for (let i = 0; i < L; i++) { let x = dc[i] - br; const y = dm[i] || 0; if (x < y) { S.push(nameCol(i) + ': ' + (dc[i] - br) + ' أصغر من ' + y + '، نستلف 1 من التي بعدها فيصير ' + (x + 10) + ' ثم ' + (x + 10) + ' − ' + y + ' = ' + (x + 10 - y)); br = 1; } else { S.push(nameCol(i) + ': ' + x + ' − ' + y + ' = ' + (x - y) + (br ? ' (بعد ما استُلف منها)' : '')); br = 0; } }
+      cur -= m; if (n.length > 2) S.push('ناتج الخطوة = ' + cur);
+    });
+    S.push('الناتج النهائي = ' + p.ans);
+  } else if (p.op === 'mul') {
+    const [a, b] = n; S.push('نضرب العدد الأول في كل رقم من أرقام الثاني بدءًا من الآحاد، وكلما انتقلنا لمنزلة أعلى نزيد صفرًا في الناتج الجزئي.');
+    const parts = []; digs(b).forEach((d, i) => { const pp = a * d * Math.pow(10, i); parts.push(pp); S.push('× ' + d + ' (' + nameCol(i) + '): ' + a + ' × ' + d + ' = ' + (a * d) + (i ? ' ← نضيف ' + i + (i === 1 ? ' صفرًا' : ' أصفار') + ' فيصير ' + pp : '')); });
+    if (parts.length > 1) S.push('نجمع النواتج الجزئية: ' + parts.join(' + ') + ' = ' + p.ans);
+    S.push('الناتج النهائي = ' + p.ans);
+  } else {
+    const [a, b] = n; S.push('القسمة المطوّلة: ننزل أرقام المقسوم واحدًا واحدًا، ونسأل كم مرة يدخل المقسوم عليه (' + b + ') في الرقم الحالي.');
+    let rem = 0, q = '', started = false; const da = String(a).split('').map(Number);
+    da.forEach((d, i) => { rem = rem * 10 + d; const qd = Math.floor(rem / b); if (!started && qd === 0 && i < da.length - 1) { S.push('ننزل ' + d + ' فيصير ' + rem + '، وهو أصغر من ' + b + ' فنكتب 0 في خارج القسمة (أو نتجاوزه) وننزل الرقم التالي.'); return; } started = true; q += qd; S.push('ننزل ' + d + ' فيصير ' + rem + ': ' + rem + ' ÷ ' + b + ' = ' + qd + ' ← نكتب ' + qd + ' في الناتج، ثم ' + qd + ' × ' + b + ' = ' + (qd * b) + '، والباقي ' + (rem - qd * b)); rem -= qd * b; });
+    S.push('خارج القسمة = ' + p.ans + '، وللتحقق: ' + p.ans + ' × ' + b + ' = ' + a);
+  }
+  return S;
+};
+/* ---------- الأنماط (لوحة زجاجية زرقاء وفق البرومبت) ---------- */
+const css = `.mj-math{background:linear-gradient(180deg,#FAFAFA,#E8F0FE);border-radius:22px;padding:14px;position:relative;overflow:hidden;color:#0F172A}
+.mj-math::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(37,99,235,.14),transparent 60%),radial-gradient(3px 3px at 12% 80%,#2563EB55 50%,transparent 51%),radial-gradient(3px 3px at 80% 70%,#2563EB55 50%,transparent 51%),radial-gradient(2px 2px at 40% 90%,#2563EB66 50%,transparent 51%),radial-gradient(2px 2px at 65% 85%,#2563EB66 50%,transparent 51%);pointer-events:none;animation:mjfloat 9s linear infinite}
+@keyframes mjfloat{from{transform:translateY(0)}to{transform:translateY(-18px)}}
+.mj-math>*{position:relative}.mj-glass{background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 8px 30px rgba(15,23,42,.08);padding:14px;margin:10px 0}
+.mj-math h2,.mj-math h3{color:#0F172A;margin:0 0 8px}.mj-chip{display:inline-block;padding:9px 14px;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;color:#0F172A;font-weight:800;cursor:pointer;margin:4px;font-size:16px}
+.mj-chip.on{background:#2563EB;color:#fff;border-color:#2563EB;box-shadow:0 6px 16px rgba(37,99,235,.35)}.mj-go{display:block;width:100%;background:#0F172A;color:#fff;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:18px;cursor:pointer;margin-top:8px}
+.mj-gauges{display:flex;gap:6px;justify-content:space-between}.mj-gauge{flex:1;text-align:center;font-size:12px;color:#334155}.mj-gauge b{display:block;font-size:18px;color:#0F172A}
+.mj-board{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(232,240,254,.9));border-radius:20px;padding:18px 14px;border:1px solid #fff;box-shadow:inset 0 0 0 2px rgba(37,99,235,.12),0 10px 30px rgba(15,23,42,.1);min-height:170px;direction:ltr;text-align:center}
+.mj-hand{font-family:'Segoe Script','Bradley Hand','Chalkduster','Comic Sans MS','Comic Neue','Noto Sans Math',cursive;color:#1d3fa8;font-size:38px;line-height:1.35;letter-spacing:2px}
+.mj-row{display:flex;justify-content:flex-end;gap:0;animation:mjwrite .9s steps(14) both}.mj-row.line{border-top:3px solid #1d3fa8;margin-top:4px}
+@keyframes mjwrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.mj-col{display:inline-block;min-width:1.1em;text-align:center}.mj-op{position:absolute;left:12px}
+.mj-ans{display:flex;gap:8px;align-items:center;margin-top:12px;direction:ltr}.mj-ans input{flex:1;font-size:26px;text-align:center;padding:10px;border-radius:14px;border:2px solid #2563EB;background:#fff;color:#0F172A;font-family:inherit}
+.mj-ok{width:56px;height:56px;border-radius:50%;border:0;background:#2563EB;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.4)}
+.mj-fb{margin-top:10px;font-weight:800;text-align:center;min-height:24px}.mj-fb.ok{color:#15803d}.mj-fb.bad{color:#b91c1c}
+.mj-steps{background:#fff;border-radius:14px;padding:10px 14px;margin-top:10px;border-inline-start:4px solid #2563EB;line-height:2}.mj-steps div{animation:mjfade .5s both}@keyframes mjfade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.mj-dots{display:flex;gap:6px;justify-content:center}.mj-dots i{width:12px;height:12px;border-radius:50%;background:#cbd5e1;display:inline-block}.mj-dots i.x{background:#ef4444}.mj-dots i.ok{background:#22c55e}`;
+const ensureCss = () => { if (!document.getElementById('mj-math-css')) { const s = document.createElement('style'); s.id = 'mj-math-css'; s.textContent = css; document.head.append(s); } };
+const gauge = (v, label, text, col) => {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 100 58'); s.setAttribute('width', '100%');
+  const mk = (d, st, w) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', st); p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); return p; };
+  const d = 'M10 50 A40 40 0 0 1 90 50'; const bg = mk(d, '#dbe4f3', 9), fg = mk(d, col, 9); const len = Math.PI * 40; fg.setAttribute('stroke-dasharray', (len * Math.max(0, Math.min(1, v))) + ' ' + len); s.append(bg, fg);
+  return h('div', { class: 'mj-gauge' }, s, h('b', null, text), label);
+};
+const stats = () => (M.S.math = M.S.math || { points: 0, solved: 0, wrong: 0, tries: 0, streak: 0, best: 0, by: {} });
+const toNum = s => { const t = String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d-]/g, ''); return t === '' || t === '-' ? NaN : parseInt(t, 10); };
+/* ---------- الشاشات ---------- */
+M.views.math = () => {
+  ensureCss(); M.setTitle('الحساب'); const S = stats(), X = M.mathX && !M.mathX.done ? M.mathX : null;
+  const sel = M.mathSel = M.mathSel || { cat: 'add', lv: 'easy' };
+  const r = h('div', { class: 'screen' }, M.btn('رجوع', () => M.go('home'), { cls: 'ghost sm', icon: 'back' }));
+  const acc = S.tries ? S.solved / S.tries : 0;
+  const box = h('div', { class: 'mj-math' }, h('h2', null, '🧮 الحساب'), h('div', { class: 'hint', style: { color: '#334155' } }, 'تمارين جمع وطرح وضرب وقسمة تُكتب أمامك بخط اليد، وتجيب في الخانة ثم تضغط ✓'),
+    h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(Math.min(1, S.points / 200), 'النقاط', String(S.points), '#2563EB'), gauge(acc, 'الدقة', Math.round(acc * 100) + '%', '#16a34a'), gauge(Math.min(1, S.best / 20), 'أفضل سلسلة', String(S.best), '#f59e0b'))),
+    h('div', { class: 'mj-glass' }, h('h3', null, 'اختر الفئة'), h('div', { id: 'mjc' })), h('div', { class: 'mj-glass' }, h('h3', null, 'اختر المستوى'), h('div', { id: 'mjl' }), h('div', { class: 'hint', id: 'mjd', style: { color: '#334155' } })),
+    h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: sel.cat, lv: sel.lv, i: 0, pts: 0, ok: 0, results: [], p: make(sel.cat, sel.lv), att: 0, wrong: [], reveal: false, done: false }; M.go('mathPlay'); } }, '▶ ابدأ التمارين'),
+    X ? h('button', { class: 'mj-chip', type: 'button', onclick: () => M.go('mathPlay') }, 'متابعة الجولة الحالية (' + X.i + '/' + ROUND + ')') : null);
+  const draw = () => {
+    box.querySelector('#mjc').replaceChildren(...CATS.map(([k, l, s]) => h('button', { type: 'button', class: 'mj-chip' + (sel.cat === k ? ' on' : ''), onclick: () => { sel.cat = k; draw(); } }, s + ' ' + l)));
+    box.querySelector('#mjl').replaceChildren(...LVS.map(([k, l]) => h('button', { type: 'button', class: 'mj-chip' + (sel.lv === k ? ' on' : ''), onclick: () => { sel.lv = k; draw(); } }, l)));
+    box.querySelector('#mjd').textContent = LVS.find(x => x[0] === sel.lv)[2];
+  };
+  r.append(box); draw(); return r;
+};
+const board = p => {
+  const b = h('div', { class: 'mj-board' });
+  if (p.op === 'div') {
+    b.append(h('div', { class: 'mj-hand mj-row', style: { justifyContent: 'center' } }, p.nums[0] + ' ÷ ' + p.nums[1] + ' = ؟'));
+    return b;
+  }
+  const sym = p.op === 'add' ? '+' : p.op === 'sub' ? '−' : '×', L = Math.max(...p.nums.map(x => String(x).length)) + 1;
+  const wrap = h('div', { class: 'mj-hand', style: { display: 'inline-block', textAlign: 'right', position: 'relative' } });
+  p.nums.forEach((x, i) => { const s = String(x).padStart(L, ' '); const row = h('div', { class: 'mj-row', style: { animationDelay: (i * 0.55) + 's', position: 'relative' } }, ...s.split('').map(c => h('span', { class: 'mj-col' }, c === ' ' ? '\u00a0' : c))); if (i > 0) row.prepend(h('span', { style: { position: 'absolute', left: '-1.2em', color: '#2563EB' } }, sym)); wrap.append(row); });
+  wrap.append(h('div', { class: 'mj-row line', style: { animationDelay: (p.nums.length * .55) + 's' } }, h('span', { class: 'mj-col' }, '؟')));
+  b.append(wrap); return b;
+};
+M.views.mathPlay = () => {
+  ensureCss(); const X = M.mathX; if (!X) { M.go('math'); return h('div'); }
+  M.setTitle('الحساب'); const S = stats(), r = h('div', { class: 'screen' });
+  const back = M.btn('رجوع', () => M.go('math'), { cls: 'ghost sm', icon: 'back' });
+  const box = h('div', { class: 'mj-math' });
+  if (X.i >= ROUND) {
+    X.done = true; const acc = X.ok / ROUND;
+    box.append(h('h2', null, '🎉 انتهت الجولة'), h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(acc, 'الصحيح من أول مرة', X.ok + '/' + ROUND, '#16a34a'), gauge(Math.min(1, X.pts / (ROUND * PTS[X.lv])), 'درجة الجولة', X.pts + '/' + (ROUND * PTS[X.lv]), '#2563EB'))),
+      X.wrong.length ? h('div', { class: 'mj-glass' }, h('h3', null, 'ما احتاج مراجعة'), ...X.wrong.map(w => h('div', { class: 'hint', style: { direction: 'ltr', textAlign: 'right', color: '#0F172A' } }, w))) : h('div', { class: 'mj-glass' }, 'ممتاز! لم تُخطئ في أي تمرين 👏'),
+      h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: X.cat, lv: X.lv, i: 0, pts: 0, ok: 0, results: [], p: make(X.cat, X.lv), att: 0, wrong: [], reveal: false, done: false }; M.rerender(); } }, 'جولة جديدة'),
+      h('button', { class: 'mj-chip', type: 'button', style: { width: '100%' }, onclick: () => M.go('math') }, 'تغيير الفئة أو المستوى'));
+    r.append(back, box); return r;
+  }
+  const p = X.p, catL = CATS.find(c => c[0] === X.cat), lvL = LVS.find(l => l[0] === X.lv);
+  const fb = h('div', { class: 'mj-fb' });
+  const inp = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'اكتب الناتج', 'aria-label': 'الناتج', disabled: X.reveal });
+  const next = () => { X.i++; X.p = make(X.cat, X.lv); X.att = 0; X.reveal = false; M.rerender(); };
+  const result = (okFirst, pts) => { S.tries++; if (pts > 0) { S.solved++; S.streak++; S.best = Math.max(S.best, S.streak); } else { S.wrong++; S.streak = 0; } S.points += pts; const c = S.by[X.cat] = S.by[X.cat] || { ok: 0, n: 0 }; c.n++; if (pts > 0) c.ok++; M.save(); };
+  const check = () => {
+    if (X.reveal) return; const v = toNum(inp.value); if (isNaN(v)) { fb.className = 'mj-fb bad'; fb.textContent = 'اكتب رقمًا أولًا'; return; }
+    if (v === p.ans) { const pts = PTS[X.lv]; X.pts += pts; if (X.att === 0) X.ok++; result(true, pts); fb.className = 'mj-fb ok'; fb.textContent = '✔ أحسنت! إجابة صحيحة (+' + pts + ')'; X.reveal = 'ok'; inp.disabled = true; okBtn.disabled = true; setTimeout(next, 1100); return; }
+    X.att++; inp.value = '';
+    if (X.att < 3) { fb.className = 'mj-fb bad'; fb.textContent = '✗ إجابة خاطئة — حاول مرة أخرى (المحاولة ' + (X.att + 1) + ' من 3)'; M.save && 0; dots(); inp.focus(); return; }
+    result(false, 0); X.reveal = 'wrong'; X.wrong.push(fmt(p) + ' = ' + p.ans); M.rerender();
+  };
+  const fmt = q => q.op === 'div' ? q.nums[0] + ' ÷ ' + q.nums[1] : q.nums.join(' ' + (q.op === 'add' ? '+' : q.op === 'sub' ? '−' : '×') + ' ');
+  const okBtn = h('button', { class: 'mj-ok', type: 'button', 'aria-label': 'تم', onclick: check }, '✓');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  const dotsEl = h('div', { class: 'mj-dots' }); const dots = () => dotsEl.replaceChildren(...[0, 1, 2].map(i => h('i', { class: i < X.att ? 'x' : '' })));
+  dots();
+  box.append(h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', null, catL[2] + ' ' + catL[1] + ' · ' + lvL[1]), h('b', null, 'التمرين ' + (X.i + 1) + ' / ' + ROUND), h('b', null, '⭐ ' + X.pts)),
+    h('div', { class: 'mj-glass', style: { padding: '6px' } }, board(p)),
+    X.reveal === 'wrong' ? h('div', { class: 'mj-glass' }, h('div', { class: 'mj-fb bad' }, '✗ أخطأت ثلاث مرات — الصواب: ' + p.ans), h('div', { class: 'mj-steps' }, h('div', { style: { fontWeight: 800 } }, 'كيف نحسب؟'), ...explain(p).map((s, i) => h('div', { style: { animationDelay: (i * .35) + 's' } }, s))),
+      h('button', { class: 'mj-go', type: 'button', onclick: next }, 'التمرين التالي ←'))
+      : h('div', { class: 'mj-glass' }, dotsEl, h('div', { class: 'mj-ans' }, inp, okBtn), fb));
+  r.append(back, box); setTimeout(() => { try { X.reveal ? 0 : inp.focus(); } catch (e) { } }, 60); return r;
+};
+/* ---------- ربطها بالتطبيق ---------- */
+const _h = M.views.home;
+M.views.home = function () { const r = _h.apply(this, arguments); try { if (!M.student() || !M.hiddenSec('math')) r.insertBefore(h('button', { class: 'item', style: { width: '100%', margin: '10px 0' }, onclick: () => M.go('math') }, h('span', { class: 't' }, '🧮 الحساب'), h('span', { class: 's' }, 'تمارين الجمع والطرح والضرب والقسمة')), r.children[1] || null); } catch (e) { } return r; };
 })();
 
 'use strict';
