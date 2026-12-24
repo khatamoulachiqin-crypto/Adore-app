@@ -2988,18 +2988,14 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) { const s = document.querySelector('#view input[type=search], #view input'); if (s) { e.preventDefault(); s.focus(); } }
 });
 
-/* متون القراءات (طيبة النشر والشاطبية) تحت المصحف في قسم القرآن */
+/* قسم القراءات المنفصل */
 (() => {
 const _q = M.views.quran;
-M.views.quran = function () {
-  const r = _q.apply(this, arguments);
-  try {
-    const bs = M.allBooks().filter(b => b.type === 'poem' && b.cat === 'القراءات');
-    if (bs.length) { const card = h('div', { class: 'card', style: { marginTop: '14px' } }, h('h3', { style: { marginTop: 0 } }, 'متون القراءات'), h('div', { class: 'hint' }, 'منظومات القراءات تحت المصحف، وهي أيضاً في قسم الشعر.'),
-      h('div', { class: 'list' }, bs.map(b => h('button', { class: 'item', onclick: () => M.go('poemBook', { id: b.id }) }, M.numIcon ? M.numIcon(b, 'book') : null, h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, (b.author || '') + ' · ' + b.items.length + ' بيتاً'))))));
-      r.insertBefore(card, r.lastElementChild); }
-  } catch (e) { }
-  return r;
+M.views.qiraat = function () {
+  M.setTitle('القراءات');
+  const bs = M.allBooks().filter(b => b.type === 'poem' && b.cat === 'القراءات');
+  return h('div', { class: 'screen' }, h('div', { class: 'card hero' }, h('h2', { style: { margin: 0 } }, 'القراءات'), h('div', null, 'متون القراءات المنظومة: طيبة النشر والشاطبية والدرة المضية وغيرها')),
+    h('div', { class: 'card' }, bs.length ? h('div', { class: 'list' }, bs.map(b => h('button', { class: 'item', onclick: () => M.go('poemBook', { id: b.id }) }, M.numIcon ? M.numIcon(b, 'book') : null, h('div', { class: 'grow' }, h('div', { class: 't' }, b.title), h('div', { class: 's' }, (b.author || '') + (b.items ? ' · ' + b.items.length + ' بيتًا' : '')))))) : h('div', { class: 'hint' }, 'لا توجد متون قراءات بعد.')));
 };
 })();
 
@@ -3205,8 +3201,8 @@ addEventListener('online', () => { if (C.cred) C.push(); });
    ملاحظة أمنية: التخزين محلي على الجهاز (لا خادم)؛ تُخزَّن كلمات المرور مُشفَّرة بـ PBKDF2 لا نصاً صريحاً. */
 (() => {
 const KEY = 'minhaj.accounts', enc = new TextEncoder();
-const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب'], ['junior', 'طلاب مجمع المتوسط الأول']];
-const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', junior: 'junior', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
+const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب'], ['junior', 'طلاب مجمع المتوسط الأول'], ['qiraat', 'القراءات']];
+const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', junior: 'junior', qiraat: 'qiraat', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 async function pbk(pw, salt) {
@@ -3238,7 +3234,7 @@ M.go = (name, params, noHist) => {
   if (!['examSetup', 'exam', 'paperSetup', 'paper'].includes(name)) M.examAuth = false;
   if (name === 'editBook' && !M.canFix()) { const b = M.getBook(params && params.id); if (b && b.builtin) { M.toast('يتطلب رمز المدير', 'err'); return; } }
   if (st && name === 'quranPick' && params && !M.surahOK(params.s)) { M.toast('هذه السورة غير متاحة لحسابك', 'err'); return; }
-  if (st) { let sec = SECOF[name]; if (name === 'lesson' && params) { const ls = (M.LES || []).find(x => x.id === params.id); if (ls && (ls.subject || '').startsWith('م١|')) sec = 'junior'; } if (name === 'hadithBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'متون عربية') sec = 'poetry'; } if (name === 'poemBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'القراءات' && !M.hiddenSec('quran')) sec = null; } if (sec && M.hiddenSec(sec)) { M.toast('هذا القسم غير متاح لحسابك', 'err'); return; } }
+  if (st) { let sec = SECOF[name]; if (name === 'lesson' && params) { const ls = (M.LES || []).find(x => x.id === params.id); if (ls && (ls.subject || '').startsWith('م١|')) sec = 'junior'; } if (name === 'hadithBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'متون عربية') sec = 'poetry'; } if (name === 'poemBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'القراءات') sec = 'qiraat'; } if (sec && M.hiddenSec(sec)) { M.toast('هذا القسم غير متاح لحسابك', 'err'); return; } }
   if (st && M.cloud.cred) M.cloud.ev('page', name, null);
   return _go(name, params, noHist);
 };
@@ -3503,6 +3499,7 @@ M.views.adminStudent = ({ id }) => {
     secCard('library', 'مكتبتي (كتب الطالب الخاصة)', null),
     secCard('evening', 'الدروس المسائية (دروس المدرّس النصية)', null),
     secCard('math', 'الحساب (تمارين الجمع والطرح والضرب والقسمة)', null),
+    secCard('qiraat', 'القراءات (متون القراءات)', null),
     secCard('junior', 'طلاب مجمع المتوسط الأول (دروس المدرّس لهم)', null),
     h('div', { class: 'row wrap', style: { gap: '8px' } }, M.btn('حفظ', save, { cls: 'gold', icon: 'check' }),
       isNew ? null : M.btn('تصفير تقدّم الطالب', async () => { if (await M.confirm('سيُحذف كل محفوظ هذا الطالب وتقدّمه. متابعة؟', 'تصفير', true)) { if (M.cloudAdmin && st.cloud) { try { await M.cloud.rpc('mj_admin_reset_state', { p_pw: M._apw, p_id: st.id }); delete M.cstats[st.id]; } catch (e) { return M.toast(cloudErr(e), 'err'); } } try { localStorage.removeItem(sKey(st.id)); } catch (e) { } M.toast('تم التصفير', 'ok'); } }, { cls: 'soft' }),
@@ -4749,6 +4746,7 @@ M.views.home = function () {
     const adm = !!(M.session && M.session.role === 'admin'), st = M.student();
     const tile = (ic, title, sub, go) => h('button', { class: 'item', onclick: go, style: { flexDirection: 'column', alignItems: 'flex-start', gap: '6px', minHeight: '112px' } }, h('span', { class: 'num' }, icon(ic, 20)), h('span', { class: 't' }, title), h('span', { class: 's' }, sub));
     const show = k => adm || !st || !M.hiddenSec(k);
+    if (show('qiraat')) grid.insertBefore(tile('book', 'القراءات', 'متون القراءات المنظومة', () => M.go('qiraat')), grid.children[1] || null);
     if (show('math')) grid.append(tile('sparkle', 'الحساب', 'جمع وطرح وضرب وقسمة بخط اليد', () => M.go('math')));
     if (show('evening')) grid.append(tile('moon', 'الدروس المسائية', 'دروس المدرّس ونصوصها', () => M.go('evening')));
     if (show('junior')) grid.append(tile('user', 'طلاب مجمع المتوسط الأول', 'دروس المدرّس لهذا الفوج', () => M.go('junior')));
