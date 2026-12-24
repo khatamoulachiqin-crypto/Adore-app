@@ -3205,8 +3205,8 @@ addEventListener('online', () => { if (C.cred) C.push(); });
    ملاحظة أمنية: التخزين محلي على الجهاز (لا خادم)؛ تُخزَّن كلمات المرور مُشفَّرة بـ PBKDF2 لا نصاً صريحاً. */
 (() => {
 const KEY = 'minhaj.accounts', enc = new TextEncoder();
-const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب']];
-const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
+const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب'], ['junior', 'طلاب مجمع المتوسط الأول']];
+const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', junior: 'junior', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 async function pbk(pw, salt) {
@@ -3227,7 +3227,7 @@ M.rank = () => ({ super: 3, admin: 2, teacher: 1 }[M.sr()] || 0);
 M.student = () => M.session && M.session.role === 'student' ? M.A.students.find(s => s.id === M.session.id) : null;
 
 /* ---------- الصلاحيات ---------- */
-M.hiddenSec = k => { const st = M.student(); if (!st || k === 'home') return false; if (k === 'evening' || k === 'math') return !(st.secs && st.secs[k] === true); return st.secs && st.secs[k] === false; };
+M.hiddenSec = k => { const st = M.student(); if (!st || k === 'home') return false; if (k === 'evening' || k === 'math' || k === 'junior') return !(st.secs && st.secs[k] === true); return st.secs && st.secs[k] === false; };
 const _go = M.go;
 M.go = (name, params, noHist) => {
   const st = M.student();
@@ -3238,7 +3238,7 @@ M.go = (name, params, noHist) => {
   if (!['examSetup', 'exam', 'paperSetup', 'paper'].includes(name)) M.examAuth = false;
   if (name === 'editBook' && !M.canFix()) { const b = M.getBook(params && params.id); if (b && b.builtin) { M.toast('يتطلب رمز المدير', 'err'); return; } }
   if (st && name === 'quranPick' && params && !M.surahOK(params.s)) { M.toast('هذه السورة غير متاحة لحسابك', 'err'); return; }
-  if (st) { let sec = SECOF[name]; if (name === 'hadithBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'متون عربية') sec = 'poetry'; } if (name === 'poemBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'القراءات' && !M.hiddenSec('quran')) sec = null; } if (sec && M.hiddenSec(sec)) { M.toast('هذا القسم غير متاح لحسابك', 'err'); return; } }
+  if (st) { let sec = SECOF[name]; if (name === 'lesson' && params) { const ls = (M.LES || []).find(x => x.id === params.id); if (ls && (ls.subject || '').startsWith('م١|')) sec = 'junior'; } if (name === 'hadithBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'متون عربية') sec = 'poetry'; } if (name === 'poemBook' && params) { const bk = M.getBook(params.id); if (bk && bk.cat === 'القراءات' && !M.hiddenSec('quran')) sec = null; } if (sec && M.hiddenSec(sec)) { M.toast('هذا القسم غير متاح لحسابك', 'err'); return; } }
   if (st && M.cloud.cred) M.cloud.ev('page', name, null);
   return _go(name, params, noHist);
 };
@@ -3451,7 +3451,7 @@ M.views.adminStudent = ({ id }) => {
   const drawPh = () => phWrap.replaceChildren(avatar(name.value || st.name || '؟', true, photo), h('div', { class: 'row wrap', style: { gap: '6px' } }, M.btn(photo ? 'تغيير الصورة' : 'إضافة صورة', () => phFile.click(), { cls: 'soft sm' }), photo ? M.btn('حذف الصورة', () => { photo = null; photoCh = true; drawPh(); }, { cls: 'ghost sm' }) : null));
   phFile.addEventListener('change', async () => { const f = phFile.files[0]; if (!f) return; try { const img = await createImageBitmap(f), c = document.createElement('canvas'); c.width = c.height = 160; const sz = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 160, 160); photo = c.toDataURL('image/jpeg', .78); photoCh = true; drawPh(); } catch (e) { M.toast('تعذّر قراءة الصورة', 'err'); } });
   drawPh();
-  const secs = {}; SECS.forEach(([k]) => secs[k] = (k === 'evening' || k === 'math') ? !!(st.secs && st.secs[k] === true) : (st.secs ? st.secs[k] !== false : true));
+  const secs = {}; SECS.forEach(([k]) => secs[k] = (k === 'evening' || k === 'math' || k === 'junior') ? !!(st.secs && st.secs[k] === true) : (st.secs ? st.secs[k] !== false : true));
   const all = M.builtinBooks();
   const GRP = { hadith: all.filter(b => (b.type === 'hadith' || b.type === 'text') && b.cat !== 'متون عربية'), poetry: all.filter(b => b.type === 'poem' || b.cat === 'متون عربية') };
   const prevB = Array.isArray(st.books) ? new Set(st.books) : null;
@@ -3503,6 +3503,7 @@ M.views.adminStudent = ({ id }) => {
     secCard('library', 'مكتبتي (كتب الطالب الخاصة)', null),
     secCard('evening', 'الدروس المسائية (دروس المدرّس النصية)', null),
     secCard('math', 'الحساب (تمارين الجمع والطرح والضرب والقسمة)', null),
+    secCard('junior', 'طلاب مجمع المتوسط الأول (دروس المدرّس لهم)', null),
     h('div', { class: 'row wrap', style: { gap: '8px' } }, M.btn('حفظ', save, { cls: 'gold', icon: 'check' }),
       isNew ? null : M.btn('تصفير تقدّم الطالب', async () => { if (await M.confirm('سيُحذف كل محفوظ هذا الطالب وتقدّمه. متابعة؟', 'تصفير', true)) { if (M.cloudAdmin && st.cloud) { try { await M.cloud.rpc('mj_admin_reset_state', { p_pw: M._apw, p_id: st.id }); delete M.cstats[st.id]; } catch (e) { return M.toast(cloudErr(e), 'err'); } } try { localStorage.removeItem(sKey(st.id)); } catch (e) { } M.toast('تم التصفير', 'ok'); } }, { cls: 'soft' }),
       isNew ? null : M.btn('حذف الحساب', async () => { if (await M.confirm('حذف حساب «' + st.name + '» وكل بياناته نهائياً؟', 'حذف', true)) { if (M.cloudAdmin && st.cloud) { try { await M.cloud.rpc('mj_admin_delete_student', { p_pw: M._apw, p_id: st.id }); delete M.cstats[st.id]; } catch (e) { return M.toast(cloudErr(e), 'err'); } } M.A.students = M.A.students.filter(s => s.id !== st.id); try { localStorage.removeItem(sKey(st.id)); } catch (e) { } saveA(); M.go('adminHome'); } }, { cls: 'danger', icon: 'trash' })));
@@ -4252,10 +4253,16 @@ const saveL = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch
 const SEED = [{"id": "seed-geo-italy-2", "subject": "الجغرافيا", "title": "إيطاليا (تابع)", "body": "4. جَزِيرَةُ صِقِلِّيَّةَ: أَوْ هِيَ كُتْلَةٌ جَبَلِيَّةٌ تُحَاذِيهَا سُهُولٌ سَاحِلِيَّةٌ، أَكْبَرُ مُدُنِهَا بَلَرْمَا (Palermo) وَمَسِّينَا (Messina)، تَنْفَصِلُ عَنْ إِطَالِيَا بِوَاسِطَةِ مَضِيقِ مِسِّينَا.\n\nسَرْدِينِيَا (سَرْدِينِيَا): وَهِيَ جَزِيرَةٌ صَغِيرَةٌ كَثِيرَةُ الْمُرْتَفَعَاتِ، يَعْمَلُ سُكَّانُهَا فِي صَيْدِ الْأَسْمَاكِ، وَتَكْثُرُ فِيهَا غَابَاتُ السِّنْدِيَانِ.\n\nسُكَّانُهَا: يَبْلُغُ عَدَدُ سُكَّانِ إِطَالِيَا 58–59 مِلْيُونَ نَسَمَةٍ، يَغْلِبُ عَلَى مُعْظَمِهِمُ الْهِجْرَةُ خَاصَّةً إِلَى الْبِلَادِ الْأَمْرِيكِيَّةِ", "by": "المدير", "created": "2026-12-23T16:00:00.000Z", "updated": "2026-12-23T16:00:00.000Z"}, {"id": "seed-tawhid-qudra", "subject": "التوحيد", "title": "صِفَةُ الْقُدْرَةِ", "body": "الْقُدْرَةُ صِفَةٌ وُجُودِيَّةٌ مِنْ شَأْنِهَا أَنْ يَكُونَ بِهَا أَثَرٌ فِي إِيجَادِ الْأَشْيَاءِ الْمُمْكِنَةِ أَوْ إِعْدَامِهَا أَوِ التَّصَرُّفِ فِي الْمَوْجُودَاتِ بِجَمْعِهَا أَوْ تَفْرِيقِهَا أَوْ نَحْوِ ذَلِكَ، وَوَصَفَ اللَّهُ نَفْسَهُ بِهَذِهِ الصِّفَةِ فِي الْقُرْآنِ الْكَرِيمِ؛ مِنْهَا قَوْلُهُ تَعَالَى: ﴿وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ﴾، وَ﴿إِنَّ اللَّهَ عَلَىٰ كُلِّ شَيْءٍ مُقْتَدِرٌ﴾، ﴿إِنَّ اللَّهَ هُوَ الرَّزَّاقُ ذُو الْقُوَّةِ الْمَتِينُ﴾.\n\nوَأَنَّ قُدْرَةَ اللَّهِ وَقُوَّتَهُ لَا تُشْبِهُهُ مِنْ قَرِيبٍ وَلَا بَعِيدٍ قُدْرَتَنَا؛ فَقُدْرَتُهُ وَقُوَّتُهُ سُبْحَانَهُ غَيْرُ مُسْتَمَدَّةٍ مِنْ شَيْءٍ، وَهِيَ مِنْ صِفَاتِ الْأُلُوهِيَّةِ.", "by": "المدير", "created": "2026-12-23T08:00:00.000Z", "updated": "2026-12-23T08:00:00.000Z"}];
 const withSeed = a => [...a, ...SEED.filter(z => !a.some(x => x.id === z.id))];
 M.LES = withSeed(loadL());
-const DEF = ['التوحيد', 'الجغرافيا', 'الأدب', 'النحو', 'الفقه', 'التاريخ', 'السيرة', 'الحديث'], SK = 'minhaj.lessonSubjects';
-const loadS = () => { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch (e) { return []; } };
-const subjects = () => { const a = [...DEF]; [...loadS(), ...(M.LES || []).map(x => x.subject)].forEach(x => { x = (x || '').trim(); if (x && !a.includes(x)) a.push(x); }); return a; };
-const addSubject = n => { n = (n || '').trim(); if (!n) return false; const c = loadS(); if (!subjects().includes(n)) { c.push(n); try { localStorage.setItem(SK, JSON.stringify(c)); } catch (e) { } } return true; };
+const DEF_E = ['التوحيد', 'الجغرافيا', 'الأدب', 'النحو', 'الفقه', 'التاريخ', 'السيرة', 'الحديث'], DEF_J = ['اللغة العربية', 'اللغة الفرنسية', 'الرياضيات', 'التربية الإسلامية', 'العلوم', 'الاجتماعيات', 'القرآن الكريم'];
+/* قسم «طلاب مجمع المتوسط الأول» يشارك جدول الدروس نفسه ويتميّز ببادئة في اسم المادة */
+const JP = 'م١|'; let MODE = 'e';
+const isJ = l => (l.subject || '').startsWith(JP);
+const lst = () => (M.LES || []).filter(l => MODE === 'j' ? isJ(l) : !isJ(l)).map(l => isJ(l) ? { ...l, subject: l.subject.slice(JP.length) } : l);
+const SECT = () => MODE === 'j' ? 'طلاب مجمع المتوسط الأول' : 'الدروس المسائية';
+const SK0 = 'minhaj.lessonSubjects', SKJ = 'minhaj.lessonSubjectsJ';
+const loadS = () => { const SK = MODE === 'j' ? SKJ : SK0; try { return JSON.parse(localStorage.getItem(SK)) || []; } catch (e) { return []; } };
+const subjects = () => { const a = [...(MODE === 'j' ? DEF_J : DEF_E)]; [...loadS(), ...lst().map(x => x.subject)].forEach(x => { x = (x || '').trim(); if (x && !a.includes(x)) a.push(x); }); return a; };
+const addSubject = n => { const SK = MODE === 'j' ? SKJ : SK0; n = (n || '').trim(); if (!n) return false; const c = loadS(); if (!subjects().includes(n)) { c.push(n); try { localStorage.setItem(SK, JSON.stringify(c)); } catch (e) { } } return true; };
 const selectEl = (opts, val, fn) => h('select', { onchange: e => fn(e.target.value), style: { width: '100%', padding: '12px', fontSize: '16px', borderRadius: '12px' } }, opts.map(o => h('option', { value: o.v, selected: o.v === val }, o.t)));
 const cerr = e => e && e.net ? 'يلزم اتصال بالإنترنت' : e && e.setup ? 'لم يُفعَّل جدول الدروس في السحابة بعد: نفّذ ملف cloud/setup5.sql في Supabase' : (e && e.message) || 'حدث خطأ';
 const dt = s => { try { return new Date(s).toLocaleDateString('ar-u-nu-latn'); } catch (e) { return ''; } };
@@ -4274,10 +4281,10 @@ const bodyEl = text => h('div', { class: 'lesson-body', style: { whiteSpace: 'pr
 /* ---------- لوحة الطالب ---------- */
 const ST = { sub: '' };
 M.views.evening = () => {
-  M.setTitle('الدروس المسائية'); let alive = true; M.cleanups.push(() => { alive = false; });
+  M.setTitle(SECT()); let alive = true; M.cleanups.push(() => { alive = false; });
   const r = h('div', { class: 'screen' }), pick = h('div', { class: 'card' }), box = h('div', { class: 'list' });
   const draw = () => {
-    const L = M.LES || [], subs = subjects().filter(x => L.some(l => (l.subject || 'دروس عامة') === x)), hasGen = L.some(l => !l.subject);
+    const L = lst(), subs = subjects().filter(x => L.some(l => (l.subject || 'دروس عامة') === x)), hasGen = L.some(l => !l.subject);
     const all = hasGen ? [...subs, 'دروس عامة'] : subs;
     if (!L.length) { pick.replaceChildren(); box.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'hint' }, 'لا توجد دروس بعد. تظهر هنا الدروس التي يضيفها المدرّس.'))); return; }
     if (!all.includes(ST.sub)) ST.sub = all[0];
@@ -4286,7 +4293,7 @@ M.views.evening = () => {
     box.replaceChildren(h('div', { class: 'card' }, h('h3', { style: { marginTop: 0 } }, 'مادة ' + ST.sub + ' — المواضيع'),
       h('div', { class: 'list' }, rows.map(x => h('button', { class: 'item', onclick: () => M.go('lesson', { id: x.id }) }, h('span', { class: 't' }, x.title), h('span', { class: 's' }, dt(x.created) + (x.by ? ' · ' + x.by : '')))))));
   };
-  r.append(h('h2', null, 'الدروس المسائية'), pick, box); draw();
+  r.append(h('h2', null, SECT()), pick, box); draw();
   M.lessonsSync().then(ok => { if (alive && ok) draw(); });
   return r;
 };
@@ -4311,11 +4318,12 @@ M.startLessonMem = (x) => {
   M.startSession(kind, segs, { title: b.title, plan: null });
 };
 M.views.lesson = (p) => {
-  const x = (M.LES || []).find(l => l.id === (p && p.id));
+  let x = (M.LES || []).find(l => l.id === (p && p.id));
   if (!x) { return h('div', { class: 'screen' }, M.btn('رجوع', () => M.go('evening'), { cls: 'ghost sm', icon: 'back' }), h('div', { class: 'card' }, 'الدرس غير موجود.')); }
+  const jx = isJ(x), back = () => M.go(jx ? 'junior' : 'evening'); if (jx) x = { ...x, subject: x.subject.slice(JP.length) };
   M.setTitle(x.title);
   const body = bodyEl(x.body); body.style.fontSize = getFs() + 'px';
-  return h('div', { class: 'screen' }, M.btn('رجوع', () => M.go('evening'), { cls: 'ghost sm', icon: 'back' }),
+  return h('div', { class: 'screen' }, M.btn('رجوع', back, { cls: 'ghost sm', icon: 'back' }),
     h('div', { class: 'card' }, x.subject ? h('div', { class: 'chip' }, x.subject) : null, h('h2', null, x.title), h('div', { class: 'hint' }, dt(x.created) + (x.by ? ' · ' + x.by : '')),
       h('div', { style: { margin: '10px 0' } }, fsBar(v => { body.style.fontSize = v + 'px'; })), body),
     h('div', { class: 'card hero', style: { textAlign: 'center' } }, h('h3', { style: { marginTop: 0 } }, 'احفظ هذا الدرس'),
@@ -4326,8 +4334,11 @@ M.views.lesson = (p) => {
 /* ---------- الكتاب الشامل للسنة الثالثة الإعدادية ---------- */
 const EVL = () => { const a = []; ((M.EVBOOK || {}).sections || []).forEach(s => s.subjects.forEach(u => u.lessons.forEach(l => a.push({ ...l, sec: s.title, sub: u.title })))); return a; };
 const _ev = M.views.evening;
+const isAdm = () => !!(M.session && M.session.role === 'admin');
+const manageBtn = r => { if (isAdm()) r.insertBefore(h('div', { class: 'card' }, h('div', { class: 'hint', style: { marginTop: 0 } }, 'أنت مدير: تعرض هنا ما يراه الطالب، ومنها تضيف الدروس وتعدّلها وتخفيها.'), M.btn('إدارة الدروس (إضافة / تعديل / إخفاء)', () => M.go(MODE === 'j' ? 'adminJunior' : 'adminEvening'), { cls: 'gold block' })), r.children[1] || null); };
+M.views.junior = function () { MODE = 'j'; const r = _ev.apply(this, arguments); manageBtn(r); return r; };
 M.views.evening = function () {
-  const r = _ev.apply(this, arguments);
+  MODE = 'e'; const r = _ev.apply(this, arguments); manageBtn(r);
   if (M.EVBOOK) {
     const n = EVL().length;
     r.insertBefore(h('button', { class: 'card hero', type: 'button', style: { width: '100%', textAlign: 'right', cursor: 'pointer' }, onclick: () => M.go('evbook') },
@@ -4372,7 +4383,7 @@ M.views.evlesson = (p) => {
 /* ---------- لوحة المدير/المدرّس ---------- */
 const E = { id: null };
 M.views.adminEvening = () => {
-  M.setTitle('الدروس المسائية'); let alive = true; M.cleanups.push(() => { alive = false; });
+  M.setTitle(SECT()); let alive = true; M.cleanups.push(() => { alive = false; });
   const online = !!(M.cloudAdmin && M._apw);
   const title = h('input', { placeholder: 'موضوع الدرس، مثلاً: الحياة الأدبية في العصر الجاهلي', autocomplete: 'off' });
   let subV = subjects()[0];
@@ -4383,7 +4394,7 @@ M.views.adminEvening = () => {
   const list = h('div', { class: 'list' });
   const reset = () => { E.id = null; title.value = body.value = ''; };
   const draw = () => {
-    const L = M.LES || [];
+    const L = lst();
     list.replaceChildren(...(L.length ? L.map(x => h('div', { class: 'item' }, h('span', { class: 't' }, x.title), h('span', { class: 's' }, (x.subject || 'دروس عامة') + ' · ' + dt(x.created)),
       h('div', { class: 'row wrap', style: { gap: '6px', marginTop: '6px' } },
         M.btn('تعديل', () => { E.id = x.id; title.value = x.title; subj.value = x.subject || ''; body.value = x.body; window.scrollTo(0, 0); }, { cls: 'soft sm' }),
@@ -4393,7 +4404,7 @@ M.views.adminEvening = () => {
   };
   const save = async () => {
     const t = title.value.trim(), b = body.value.trim(); if (!t || !b) return M.toast('العنوان والنص مطلوبان', 'err');
-    const rec = { id: E.id || undefined, title: t, subject: subj.value.trim(), body: b };
+    const rec = { id: E.id || undefined, title: t, subject: (MODE === 'j' ? JP : '') + subj.value.trim(), body: b };
     if (online) {
       let r; try { r = await C.rpc('mj_lesson_save', { p_pw: M._apw, p_lesson: rec }); } catch (e) { return M.toast(cerr(e), 'err'); }
       if (!r || ['denied', 'invalid'].includes(r)) return M.toast(r === 'denied' ? 'رُفضت الصلاحية' : 'بيانات غير صالحة (النص كبير أو العنوان طويل)', 'err');
@@ -4407,8 +4418,8 @@ M.views.adminEvening = () => {
   };
   const r = h('div', { class: 'screen' },
     h('div', { class: 'row', style: { gap: '8px', marginBottom: '10px' } }, M.btn('رجوع', () => M.go('adminHome'), { cls: 'ghost sm', icon: 'back' })),
-    h('div', { class: 'card' }, h('h2', null, 'إضافة درس مسائي'),
-      h('div', { class: 'note' }, 'اختر المادة من القائمة (أو أضف مادة جديدة)، ثم اكتب موضوع الدرس والصق النصّ؛ يُسجَّل الدرس بتاريخه تحت تلك المادة. يظهر الدرس تلقائياً للطلاب الذين فعّلتَ لهم قسم «الدروس المسائية» في صفحة حسابهم.' + (online ? '' : ' (لا اتصال بالسحابة: يُحفظ على هذا الجهاز فقط)')),
+    h('div', { class: 'card' }, h('h2', null, MODE === 'j' ? 'إضافة درس لطلاب مجمع المتوسط الأول' : 'إضافة درس مسائي'),
+      h('div', { class: 'note' }, 'اختر المادة من القائمة (أو أضف مادة جديدة)، ثم اكتب موضوع الدرس والصق النصّ؛ يُسجَّل الدرس بتاريخه تحت تلك المادة. يظهر الدرس تلقائياً للطلاب الذين فعّلتَ لهم قسم «' + SECT() + '» في صفحة حسابهم.' + (online ? '' : ' (لا اتصال بالسحابة: يُحفظ على هذا الجهاز فقط)')),
       h('label', { class: 'f' }, 'الموضوع (عنوان الدرس)'), title, h('label', { class: 'f' }, 'المادة'), subBox, h('div', { class: 'row', style: { gap: '6px', marginTop: '6px' } }, newSub, M.btn('إضافة مادة', () => { const n = newSub.value.trim(); if (!addSubject(n)) return M.toast('اكتب اسم المادة', 'err'); subV = n; newSub.value = ''; drawSub(); M.toast('أُضيفت المادة', 'ok'); }, { cls: 'soft sm' })), h('label', { class: 'f' }, 'النص'), body,
       h('div', { class: 'row wrap', style: { gap: '6px', marginTop: '10px' } }, M.btn('حفظ الدرس', save, { cls: 'gold' }), M.btn('درس جديد', reset, { cls: 'soft sm' }))),
     h('div', { class: 'card' }, h('h3', null, 'الدروس المضافة'), list));
@@ -4416,12 +4427,12 @@ M.views.adminEvening = () => {
   return r;
 };
 
-/* زر في لوحة المدير */
+const _ae = M.views.adminEvening;
+M.views.adminEvening = function () { MODE = 'e'; E.id = null; return _ae.apply(this, arguments); };
+M.views.adminJunior = function () { MODE = 'j'; E.id = null; return _ae.apply(this, arguments); };
+/* أزرار في لوحة المدير */
 const _ah = M.views.adminHome;
-M.views.adminHome = function () { const r = _ah.apply(this, arguments); try { const f = [...r.querySelectorAll('button')].find(b => b.textContent.includes('تقارير الفترات')); if (f) f.parentElement.insertBefore(M.btn('الدروس المسائية', () => M.go('adminEvening'), { cls: 'soft' }), f); } catch (e) { } return r; };
-/* بطاقة في الرئيسية للطالب المخصَّص له القسم */
-const _h = M.views.home;
-M.views.home = function () { const r = _h.apply(this, arguments); try { if (M.student() && !M.hiddenSec('evening')) { r.insertBefore(h('button', { class: 'item', style: { width: '100%', margin: '10px 0' }, onclick: () => M.go('evening') }, h('span', { class: 't' }, 'الدروس المسائية'), h('span', { class: 's' }, 'دروس المدرّس ونصوصها')), r.children[2] || null); M.lessonsSync(); } } catch (e) { } return r; };
+M.views.adminHome = function () { const r = _ah.apply(this, arguments); try { const f = [...r.querySelectorAll('button')].find(b => b.textContent.includes('تقارير الفترات')); if (f) { f.parentElement.insertBefore(M.btn('الدروس المسائية', () => M.go('adminEvening'), { cls: 'soft' }), f); f.parentElement.insertBefore(M.btn('طلاب مجمع المتوسط الأول', () => M.go('adminJunior'), { cls: 'soft' }), f); } } catch (e) { } return r; };
 })();
 
 /* حذف الكتاب من فرع الشعر/المتون المنظومة (للمدير والمدرّس)؛ فرع الحديث والمتون العربية فيه الزر أصلاً */
@@ -4570,7 +4581,8 @@ M.views.session = function () {
 (() => {
 const CATS = [['add', 'الجمع', '+'], ['sub', 'الطرح', '−'], ['mul', 'الضرب', '×'], ['div', 'القسمة', '÷'], ['mix', 'الأربع معًا', '✦']];
 const LVS = [['easy', 'سهل', 'عدد أو عددان، بلا حمل ولا استلاف'], ['mid', 'متوسط', 'ثلاثة أعداد أو أكثر، أو أعداد أكبر مع حمل واستلاف'], ['hard', 'صعب', 'أعداد كبيرة وعدّة عمليات']];
-const PTS = { easy: 1, mid: 2, hard: 3 }, ROUND = 10;
+const PTS = { easy: 1, mid: 2, hard: 3 }, COUNTS = [10, 15, 20, 30, 50], defN = lv => lv === 'hard' ? 10 : 20;
+const OPS = { add: ['➕', 'جمع', '#16a34a', '+'], sub: ['➖', 'طرح', '#dc2626', '−'], mul: ['✖️', 'ضرب', '#7c3aed', '×'], div: ['➗', 'قسمة', '#ea580c', '÷'] };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[rnd(0, a.length - 1)];
 const digs = n => String(n).split('').map(Number).reverse();
@@ -4663,17 +4675,18 @@ const toNum = s => { const t = String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥�
 /* ---------- الشاشات ---------- */
 M.views.math = () => {
   ensureCss(); M.setTitle('الحساب'); const S = stats(), X = M.mathX && !M.mathX.done ? M.mathX : null;
-  const sel = M.mathSel = M.mathSel || { cat: 'add', lv: 'easy' };
+  const sel = M.mathSel = M.mathSel || { cat: 'add', lv: 'easy', n: 20 };
   const r = h('div', { class: 'screen' }, M.btn('رجوع', () => M.go('home'), { cls: 'ghost sm', icon: 'back' }));
   const acc = S.tries ? S.solved / S.tries : 0;
   const box = h('div', { class: 'mj-math' }, h('h2', null, '🧮 الحساب'), h('div', { class: 'hint', style: { color: '#334155' } }, 'تمارين جمع وطرح وضرب وقسمة تُكتب أمامك بخط اليد، وتجيب في الخانة ثم تضغط ✓'),
     h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(Math.min(1, S.points / 200), 'النقاط', String(S.points), '#2563EB'), gauge(acc, 'الدقة', Math.round(acc * 100) + '%', '#16a34a'), gauge(Math.min(1, S.best / 20), 'أفضل سلسلة', String(S.best), '#f59e0b'))),
-    h('div', { class: 'mj-glass' }, h('h3', null, 'اختر الفئة'), h('div', { id: 'mjc' })), h('div', { class: 'mj-glass' }, h('h3', null, 'اختر المستوى'), h('div', { id: 'mjl' }), h('div', { class: 'hint', id: 'mjd', style: { color: '#334155' } })),
-    h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: sel.cat, lv: sel.lv, i: 0, pts: 0, ok: 0, results: [], p: make(sel.cat, sel.lv), att: 0, wrong: [], reveal: false, done: false }; M.go('mathPlay'); } }, '▶ ابدأ التمارين'),
-    X ? h('button', { class: 'mj-chip', type: 'button', onclick: () => M.go('mathPlay') }, 'متابعة الجولة الحالية (' + X.i + '/' + ROUND + ')') : null);
+    h('div', { class: 'mj-glass' }, h('h3', null, 'اختر الفئة'), h('div', { id: 'mjc' })), h('div', { class: 'mj-glass' }, h('h3', null, 'اختر المستوى'), h('div', { id: 'mjl' }), h('div', { class: 'hint', id: 'mjd', style: { color: '#334155' } })), h('div', { class: 'mj-glass' }, h('h3', null, 'كم تمرينًا في الجولة؟'), h('div', { id: 'mjn' }), h('div', { class: 'hint', style: { color: '#334155' } }, 'اختر العدد الذي يناسبك؛ للمستوى الصعب يبدأ المقترح بـ 10 تمارين.')),
+    h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: sel.cat, lv: sel.lv, n: sel.n || defN(sel.lv), i: 0, pts: 0, ok: 0, results: [], p: make(sel.cat, sel.lv), att: 0, wrong: [], reveal: false, done: false }; M.go('mathPlay'); } }, '▶ ابدأ التمارين'),
+    X ? h('button', { class: 'mj-chip', type: 'button', onclick: () => M.go('mathPlay') }, 'متابعة الجولة الحالية (' + X.i + '/' + X.n + ')') : null);
   const draw = () => {
     box.querySelector('#mjc').replaceChildren(...CATS.map(([k, l, s]) => h('button', { type: 'button', class: 'mj-chip' + (sel.cat === k ? ' on' : ''), onclick: () => { sel.cat = k; draw(); } }, s + ' ' + l)));
-    box.querySelector('#mjl').replaceChildren(...LVS.map(([k, l]) => h('button', { type: 'button', class: 'mj-chip' + (sel.lv === k ? ' on' : ''), onclick: () => { sel.lv = k; draw(); } }, l)));
+    box.querySelector('#mjl').replaceChildren(...LVS.map(([k, l]) => h('button', { type: 'button', class: 'mj-chip' + (sel.lv === k ? ' on' : ''), onclick: () => { sel.lv = k; sel.n = defN(k); draw(); } }, l)));
+    box.querySelector('#mjn').replaceChildren(...COUNTS.map(n => h('button', { type: 'button', class: 'mj-chip' + (sel.n === n ? ' on' : ''), onclick: () => { sel.n = n; draw(); } }, String(n))));
     box.querySelector('#mjd').textContent = LVS.find(x => x[0] === sel.lv)[2];
   };
   r.append(box); draw(); return r;
@@ -4681,12 +4694,12 @@ M.views.math = () => {
 const board = p => {
   const b = h('div', { class: 'mj-board' });
   if (p.op === 'div') {
-    b.append(h('div', { class: 'mj-hand mj-row', style: { justifyContent: 'center' } }, p.nums[0] + ' ÷ ' + p.nums[1] + ' = ؟'));
+    b.append(h('div', { class: 'mj-hand mj-row', style: { justifyContent: 'center' } }, p.nums[0] + ' ' + '÷' + ' ' + p.nums[1] + ' = ؟'));
     return b;
   }
   const sym = p.op === 'add' ? '+' : p.op === 'sub' ? '−' : '×', L = Math.max(...p.nums.map(x => String(x).length)) + 1;
   const wrap = h('div', { class: 'mj-hand', style: { display: 'inline-block', textAlign: 'right', position: 'relative' } });
-  p.nums.forEach((x, i) => { const s = String(x).padStart(L, ' '); const row = h('div', { class: 'mj-row', style: { animationDelay: (i * 0.55) + 's', position: 'relative' } }, ...s.split('').map(c => h('span', { class: 'mj-col' }, c === ' ' ? '\u00a0' : c))); if (i > 0) row.prepend(h('span', { style: { position: 'absolute', left: '-1.2em', color: '#2563EB' } }, sym)); wrap.append(row); });
+  p.nums.forEach((x, i) => { const s = String(x).padStart(L, ' '); const row = h('div', { class: 'mj-row', style: { animationDelay: (i * 0.55) + 's', position: 'relative' } }, ...s.split('').map(c => h('span', { class: 'mj-col' }, c === ' ' ? '\u00a0' : c))); if (i === p.nums.length - 1) row.prepend(h('span', { style: { position: 'absolute', left: '-1.3em', color: OPS[p.op][2], fontWeight: 900, fontSize: '1.3em' } }, sym)); wrap.append(row); });
   wrap.append(h('div', { class: 'mj-row line', style: { animationDelay: (p.nums.length * .55) + 's' } }, h('span', { class: 'mj-col' }, '؟')));
   b.append(wrap); return b;
 };
@@ -4695,11 +4708,11 @@ M.views.mathPlay = () => {
   M.setTitle('الحساب'); const S = stats(), r = h('div', { class: 'screen' });
   const back = M.btn('رجوع', () => M.go('math'), { cls: 'ghost sm', icon: 'back' });
   const box = h('div', { class: 'mj-math' });
-  if (X.i >= ROUND) {
-    X.done = true; const acc = X.ok / ROUND;
-    box.append(h('h2', null, '🎉 انتهت الجولة'), h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(acc, 'الصحيح من أول مرة', X.ok + '/' + ROUND, '#16a34a'), gauge(Math.min(1, X.pts / (ROUND * PTS[X.lv])), 'درجة الجولة', X.pts + '/' + (ROUND * PTS[X.lv]), '#2563EB'))),
+  if (X.i >= X.n) {
+    X.done = true; const acc = X.ok / X.n;
+    box.append(h('h2', null, '🎉 انتهت الجولة'), h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(acc, 'الصحيح من أول مرة', X.ok + '/' + X.n, '#16a34a'), gauge(Math.min(1, X.pts / (X.n * PTS[X.lv])), 'درجة الجولة', X.pts + '/' + (X.n * PTS[X.lv]), '#2563EB'))),
       X.wrong.length ? h('div', { class: 'mj-glass' }, h('h3', null, 'ما احتاج مراجعة'), ...X.wrong.map(w => h('div', { class: 'hint', style: { direction: 'ltr', textAlign: 'right', color: '#0F172A' } }, w))) : h('div', { class: 'mj-glass' }, 'ممتاز! لم تُخطئ في أي تمرين 👏'),
-      h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: X.cat, lv: X.lv, i: 0, pts: 0, ok: 0, results: [], p: make(X.cat, X.lv), att: 0, wrong: [], reveal: false, done: false }; M.rerender(); } }, 'جولة جديدة'),
+      h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: X.cat, lv: X.lv, n: X.n, i: 0, pts: 0, ok: 0, results: [], p: make(X.cat, X.lv), att: 0, wrong: [], reveal: false, done: false }; M.rerender(); } }, 'جولة جديدة'),
       h('button', { class: 'mj-chip', type: 'button', style: { width: '100%' }, onclick: () => M.go('math') }, 'تغيير الفئة أو المستوى'));
     r.append(back, box); return r;
   }
@@ -4720,16 +4733,29 @@ M.views.mathPlay = () => {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
   const dotsEl = h('div', { class: 'mj-dots' }); const dots = () => dotsEl.replaceChildren(...[0, 1, 2].map(i => h('i', { class: i < X.att ? 'x' : '' })));
   dots();
-  box.append(h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', null, catL[2] + ' ' + catL[1] + ' · ' + lvL[1]), h('b', null, 'التمرين ' + (X.i + 1) + ' / ' + ROUND), h('b', null, '⭐ ' + X.pts)),
-    h('div', { class: 'mj-glass', style: { padding: '6px' } }, board(p)),
+  box.append(h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', null, (X.cat === 'mix' ? '✦ ' : catL[2] + ' ') + catL[1] + ' · ' + lvL[1]), h('b', null, 'التمرين ' + (X.i + 1) + ' / ' + X.n), h('b', null, '⭐ ' + X.pts)),
+    h('div', { class: 'mj-glass', style: { padding: '10px 6px' } }, h('div', { style: { textAlign: 'center', marginBottom: '8px' } }, h('span', { style: { display: 'inline-block', background: OPS[p.op][2], color: '#fff', borderRadius: '999px', padding: '6px 18px', fontWeight: 800, fontSize: '18px' } }, OPS[p.op][0] + ' ' + OPS[p.op][1] + '  ( ' + OPS[p.op][3] + ' )')), board(p)),
     X.reveal === 'wrong' ? h('div', { class: 'mj-glass' }, h('div', { class: 'mj-fb bad' }, '✗ أخطأت ثلاث مرات — الصواب: ' + p.ans), h('div', { class: 'mj-steps' }, h('div', { style: { fontWeight: 800 } }, 'كيف نحسب؟'), ...explain(p).map((s, i) => h('div', { style: { animationDelay: (i * .35) + 's' } }, s))),
       h('button', { class: 'mj-go', type: 'button', onclick: next }, 'التمرين التالي ←'))
       : h('div', { class: 'mj-glass' }, dotsEl, h('div', { class: 'mj-ans' }, inp, okBtn), fb));
   r.append(back, box); setTimeout(() => { try { X.reveal ? 0 : inp.focus(); } catch (e) { } }, 60); return r;
 };
-/* ---------- ربطها بالتطبيق ---------- */
+/* ---------- بطاقات الرئيسية: الحساب ثم الدروس المسائية ثم طلاب مجمع المتوسط الأول، داخل قائمة الأقسام ---------- */
 const _h = M.views.home;
-M.views.home = function () { const r = _h.apply(this, arguments); try { if (!M.student() || !M.hiddenSec('math')) r.insertBefore(h('button', { class: 'item', style: { width: '100%', margin: '10px 0' }, onclick: () => M.go('math') }, h('span', { class: 't' }, '🧮 الحساب'), h('span', { class: 's' }, 'تمارين الجمع والطرح والضرب والقسمة')), r.children[1] || null); } catch (e) { } return r; };
+M.views.home = function () {
+  const r = _h.apply(this, arguments);
+  try {
+    const grid = r.querySelector('.grid2'); if (!grid) return r;
+    const adm = !!(M.session && M.session.role === 'admin'), st = M.student();
+    const tile = (ic, title, sub, go) => h('button', { class: 'item', onclick: go, style: { flexDirection: 'column', alignItems: 'flex-start', gap: '6px', minHeight: '112px' } }, h('span', { class: 'num' }, icon(ic, 20)), h('span', { class: 't' }, title), h('span', { class: 's' }, sub));
+    const show = k => adm || !st || !M.hiddenSec(k);
+    if (show('math')) grid.append(tile('sparkle', 'الحساب', 'جمع وطرح وضرب وقسمة بخط اليد', () => M.go('math')));
+    if (show('evening')) grid.append(tile('moon', 'الدروس المسائية', 'دروس المدرّس ونصوصها', () => M.go('evening')));
+    if (show('junior')) grid.append(tile('user', 'طلاب مجمع المتوسط الأول', 'دروس المدرّس لهذا الفوج', () => M.go('junior')));
+    if (st || adm) M.lessonsSync && M.lessonsSync();
+  } catch (e) { }
+  return r;
+};
 })();
 
 'use strict';
