@@ -4584,8 +4584,8 @@ const T = (ar, fr) => { const m = getLang(); return m === 'ar' ? ar : m === 'fr'
 /* نص طويل: سطران عند اختيار اللغتين */
 const TX = (ar, fr, st) => { const m = getLang(); if (m === 'ar') return h('div', { style: st }, ar); if (m === 'fr') return h('div', { dir: 'ltr', style: { ...st, textAlign: 'left' } }, fr); return h('div', { style: st }, h('div', null, ar), h('div', { dir: 'ltr', style: { textAlign: 'left', opacity: .78, fontSize: '.92em' } }, fr)); };
 const CATS = [['add', 'الجمع', 'Addition', '+'], ['sub', 'الطرح', 'Soustraction', '−'], ['mul', 'الضرب', 'Multiplication', '×'], ['div', 'القسمة', 'Division', '÷'], ['mix', 'الأربع معًا', 'Les 4 opérations', '✦']];
-const LVS = [['easy', 'سهل', 'Facile', 'عدد أو عددان، بلا حمل ولا استلاف', 'Un ou deux nombres, sans retenue ni emprunt'], ['mid', 'متوسط', 'Moyen', 'ثلاثة أعداد أو أكثر، أو أعداد أكبر مع حمل واستلاف', 'Trois nombres ou plus, ou de grands nombres avec retenue et emprunt'], ['hard', 'صعب', 'Difficile', 'أعداد كبيرة وعدّة عمليات', 'De grands nombres et plusieurs opérations']];
-const PTS = { easy: 1, mid: 2, hard: 3 }, COUNTS = [10, 15, 20, 30, 50], defN = lv => lv === 'hard' ? 10 : 20;
+const LVS = [[1, 'المستوى 1', 'Niveau 1', 'رقم مع رقم', 'Un chiffre avec un chiffre'], [2, 'المستوى 2', 'Niveau 2', 'رقمان مع رقمين', 'Deux chiffres avec deux chiffres'], [3, 'المستوى 3', 'Niveau 3', 'ثلاثة أرقام مع ثلاثة أرقام', 'Trois chiffres avec trois chiffres'], [4, 'المستوى 4', 'Niveau 4', 'ثلاثة أعمدة: ثلاثة أعداد من ثلاثة أرقام', 'Trois lignes : trois nombres de trois chiffres'], [5, 'المستوى 5', 'Niveau 5', 'أعداد أكثر وأرقام أكثر (4–5 أعداد من 4 أرقام)', 'Plus de nombres et plus de chiffres (4–5 nombres de 4 chiffres)'], [6, 'المستوى 6', 'Niveau 6', 'الأصعب: 6–7 أعداد من 5–6 أرقام', 'Le plus difficile : 6–7 nombres de 5–6 chiffres']];
+const PTS = { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4 }, COUNTS = [10, 15, 20, 30, 50], defN = lv => lv >= 5 ? 10 : lv === 4 ? 15 : 20;
 const OPS = { add: ['➕', 'جمع', 'Addition', '#16a34a', '+'], sub: ['➖', 'طرح', 'Soustraction', '#e11d48', '−'], mul: ['✖️', 'ضرب', 'Multiplication', '#7c3aed', '×'], div: ['➗', 'قسمة', 'Division', '#ea580c', '÷'] };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[rnd(0, a.length - 1)];
@@ -4593,30 +4593,25 @@ const digs = n => String(n).split('').map(Number).reverse();
 const fromD = d => +d.slice().reverse().join('');
 const nd = (k) => rnd(Math.pow(10, k - 1), Math.pow(10, k) - 1);
 /* ---------- المولّدات ---------- */
+const chain = (k, a, lo, cap) => { const r = [a]; let rem = a; for (let i = 1; i < k; i++) { const hi = Math.max(1, Math.floor(rem / (k - i + 1))), l = Math.min(lo, hi), b = rnd(l, Math.min(hi, cap)); r.push(b); rem -= b; } return r; };
 const GEN = {
-  add: lv => {
-    if (lv === 'easy') { const k = rnd(1, 2), a = [], b = []; for (let i = 0; i < k; i++) { const x = rnd(i === k - 1 ? 1 : 0, 8), y = rnd(i === k - 1 && k > 1 ? 1 : (k === 1 ? 1 : 0), 9 - x); a.push(x); b.push(y); } return { nums: [fromD(a), fromD(b)] }; }
-    if (lv === 'mid') { const c = rnd(3, 4); return { nums: [...Array(c)].map(() => nd(rnd(2, 3))) }; }
-    const c = rnd(4, 5); return { nums: [...Array(c)].map(() => nd(rnd(3, 5))) };
-  },
+  add: lv => { const [k, d] = [[2, 1], [2, 2], [2, 3], [3, 3], [rnd(4, 5), 4], [rnd(6, 7), rnd(5, 6)]][lv - 1]; return { nums: [...Array(k)].map(() => nd(d)) }; },
   sub: lv => {
-    if (lv === 'easy') { const k = rnd(1, 2), a = [], b = []; for (let i = 0; i < k; i++) { const x = rnd(i === k - 1 ? 2 : 0, 9), y = rnd(0, i === k - 1 ? x - 1 : x); a.push(x); b.push(y); } return { nums: [fromD(a), fromD(b)] }; }
-    if (lv === 'mid') { if (Math.random() < .5) { const a = nd(3); let b; do { b = nd(rnd(2, 3)); } while (b >= a || digs(b).every((d, i) => d <= digs(a)[i])); return { nums: [a, b] }; } const a = nd(3), b = rnd(10, 99), c = rnd(10, 99); return { nums: [a + 100, b, c] }; }
-    const a = nd(5), c = rnd(2, 3), r = [a]; let cur = a; for (let i = 1; i < c; i++) { const b = rnd(1000, Math.max(1001, Math.floor(cur / (c - i + 1)))); r.push(b); cur -= b; } return { nums: r };
+    if (lv === 1) { const a = rnd(2, 9); return { nums: [a, rnd(1, a)] }; }
+    if (lv === 2) { const a = rnd(20, 99); return { nums: [a, rnd(10, a)] }; }
+    if (lv === 3) { const a = rnd(200, 999); return { nums: [a, rnd(100, a)] }; }
+    if (lv === 4) return { nums: chain(3, rnd(700, 999), 100, 999) };
+    if (lv === 5) return { nums: chain(rnd(4, 5), rnd(30000, 99999), 1000, 9999) };
+    return { nums: chain(rnd(6, 7), rnd(500000, 999999), 10000, 99999) };
   },
-  mul: lv => {
-    if (lv === 'easy') { const b = rnd(2, 4), k = rnd(1, 2), a = []; for (let i = 0; i < k; i++) a.push(rnd(i === k - 1 ? 1 : 0, Math.floor(9 / b))); return { nums: [fromD(a), b] }; }
-    if (lv === 'mid') return { nums: [nd(rnd(2, 3)), rnd(3, 9)] };
-    return { nums: [nd(3), nd(2)] };
-  },
+  mul: lv => { const [x, y] = [[1, 1], [2, 2], [3, 3], [4, 3], [5, 3], [6, 4]][lv - 1]; return { nums: [nd(x), nd(y)] }; },
   div: lv => {
-    if (lv === 'easy') { const b = rnd(2, 5), q = rnd(2, 9); return { nums: [b * q, b] }; }
-    if (lv === 'mid') { const b = rnd(2, 9), q = rnd(11, 99); return { nums: [b * q, b] }; }
-    const b = rnd(11, 49), q = rnd(12, 199); return { nums: [b * q, b] };
+    const [bl, bh, ql, qh] = [[2, 9, 2, 9], [2, 9, 10, 99], [10, 99, 10, 99], [10, 99, 100, 999], [100, 999, 100, 999], [100, 999, 1000, 9999]][lv - 1];
+    const b = rnd(bl, bh), q = rnd(ql, qh); return { nums: [b * q, b] };
   },
 };
 const solve = (op, n) => op === 'add' ? n.reduce((a, b) => a + b, 0) : op === 'sub' ? n.slice(1).reduce((a, b) => a - b, n[0]) : op === 'mul' ? n[0] * n[1] : n[0] / n[1];
-const make = (cat, lv) => { const op = cat === 'mix' ? pick(['add', 'sub', 'mul', 'div']) : cat; const p = GEN[op](lv); return { op, lv, nums: p.nums, ans: solve(op, p.nums) }; };
+const make = (cat, lv) => { const op = cat === 'mix' ? pick(['add', 'sub', 'mul', 'div']) : cat; const p = GEN[op](lv); return { op, lv, nums: p.nums, ans: solve(op, p.nums), dig: Math.random() < .5 ? 'ar' : 'fr' }; };
 /* ---------- الشرح خطوة بخطوة (عربي + فرنسي) ---------- */
 const COLA = ['الآحاد', 'العشرات', 'المئات', 'الآلاف', 'عشرات الآلاف', 'مئات الآلاف'], COLF = ['les unités', 'les dizaines', 'les centaines', 'les milliers', 'les dizaines de milliers', 'les centaines de milliers'];
 const explain = p => {
@@ -4705,21 +4700,26 @@ const gauge = (v, label, text, col) => {
   return h('div', { class: 'mj-gauge' }, s, h('b', null, text), label);
 };
 const stats = () => (M.S.math = M.S.math || { points: 0, solved: 0, wrong: 0, tries: 0, streak: 0, best: 0, by: {} });
+/* الأرقام: عربي فقط ← هندية (٠١٢)، فرنسي فقط ← لاتينية (012)، الاثنان معًا ← تتبدّل من تمرين لآخر */
+const AD = '٠١٢٣٤٥٦٧٨٩';
+const dstyle = p => { const m = getLang(); return m === 'ar' ? 'ar' : m === 'fr' ? 'fr' : (p && p.dig) || 'fr'; };
+const conv = (root, st) => { if (st !== 'ar') return root; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const v = n.nodeValue; if (/\d/.test(v)) n.nodeValue = v.replace(/\d/g, d => AD[d]); } return root; };
 const toNum = s => { const t = String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d-]/g, ''); return t === '' || t === '-' ? NaN : parseInt(t, 10); };
 const langBar = () => h('div', { class: 'mj-lang' }, [['ar', 'العربية'], ['fr', 'Français'], ['both', 'عربي + Français']].map(([k, l]) => h('button', { type: 'button', class: 'mj-chip' + (getLang() === k ? ' on' : ''), onclick: () => { setLang(k); M.rerender(); } }, l)));
 const wrap = () => h('div', { class: 'mj-math', dir: getLang() === 'fr' ? 'ltr' : 'rtl' });
 /* ---------- الشاشات ---------- */
 M.views.math = () => {
   ensureCss(); M.setTitle(T('الحساب', 'Calcul')); const S = stats(), X = M.mathX && !M.mathX.done ? M.mathX : null;
-  const sel = M.mathSel = M.mathSel || { cat: 'add', lv: 'easy', n: 20 };
+  const sel = M.mathSel = M.mathSel || { cat: 'add', lv: 1, n: 20 };
   const r = h('div', { class: 'screen' }, M.btn(T('رجوع', 'Retour'), () => M.go('home'), { cls: 'ghost sm', icon: 'back' }));
+  if (!LVS.some(l => l[0] === sel.lv)) sel.lv = 1;
   const acc = S.tries ? S.solved / S.tries : 0;
   const box = wrap();
   box.append(h('div', { class: 'mj-title' }, '🧮 ' + T('الحساب', 'Calcul')), h('div', { class: 'mj-script' }, T('تعلّم · انمُ · كرّر ✨', 'Apprends · Grandis · Recommence ✨')), langBar(),
     h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(Math.min(1, S.points / 200), T('النقاط', 'Points'), String(S.points), '#0F172A'), gauge(acc, T('الدقة', 'Précision'), Math.round(acc * 100) + '%', '#16a34a'), gauge(Math.min(1, S.best / 20), T('أفضل سلسلة', 'Meilleure série'), String(S.best), '#FF6FB1'))),
     h('div', { class: 'mj-glass' }, h('h3', null, T('اختر الفئة', 'Choisis l\'opération')), h('div', { id: 'mjc' })),
     h('div', { class: 'mj-glass' }, h('h3', null, T('اختر المستوى', 'Choisis le niveau')), h('div', { id: 'mjl' }), h('div', { class: 'hint', id: 'mjd', style: { color: '#334155' } })),
-    h('div', { class: 'mj-glass' }, h('h3', null, T('كم تمرينًا في الجولة؟', 'Combien d\'exercices ?')), h('div', { id: 'mjn' }), h('div', { class: 'hint', style: { color: '#334155' } }, T('للصعب يبدأ المقترح بـ 10 تمارين.', 'Pour « Difficile », on propose 10 exercices.'))),
+    h('div', { class: 'mj-glass' }, h('h3', null, T('كم تمرينًا في الجولة؟', 'Combien d\'exercices ?')), h('div', { id: 'mjn' }), h('div', { class: 'hint', style: { color: '#334155' } }, T('للمستويين 5 و6 يبدأ المقترح بـ 10 تمارين.', 'Pour les niveaux 5 et 6, on propose 10 exercices.'))),
     h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: sel.cat, lv: sel.lv, n: sel.n || defN(sel.lv), i: 0, pts: 0, ok: 0, results: [], p: make(sel.cat, sel.lv), att: 0, wrong: [], reveal: false, done: false }; M.go('mathPlay'); } }, '▶ ' + T('ابدأ التمارين', 'Commencer')),
     X ? h('button', { class: 'mj-chip', type: 'button', onclick: () => M.go('mathPlay') }, T('متابعة الجولة', 'Reprendre la série') + ' (' + X.i + '/' + X.n + ')') : null);
   const draw = () => {
@@ -4727,6 +4727,7 @@ M.views.math = () => {
     box.querySelector('#mjl').replaceChildren(...LVS.map(([k, a, f]) => h('button', { type: 'button', class: 'mj-chip' + (sel.lv === k ? ' on' : ''), onclick: () => { sel.lv = k; sel.n = defN(k); draw(); } }, T(a, f))));
     box.querySelector('#mjn').replaceChildren(...COUNTS.map(n => h('button', { type: 'button', class: 'mj-chip' + (sel.n === n ? ' on' : ''), onclick: () => { sel.n = n; draw(); } }, String(n))));
     const l = LVS.find(x => x[0] === sel.lv); box.querySelector('#mjd').replaceChildren(TX(l[3], l[4]));
+    conv(box, getLang() === 'ar' ? 'ar' : 'fr');
   };
   r.append(box); draw(); return r;
 };
@@ -4734,7 +4735,7 @@ const board = p => {
   const b = h('div', { class: 'mj-board' });
   if (p.op === 'div') { b.append(h('div', { class: 'mj-hand mj-row', style: { justifyContent: 'center' } }, p.nums[0] + ' ÷ ' + p.nums[1] + ' = ?')); return b; }
   const sym = OPS[p.op][4], L = Math.max(...p.nums.map(x => String(x).length)) + 1;
-  const w = h('div', { class: 'mj-hand', style: { display: 'inline-block', textAlign: 'right', position: 'relative' } });
+  const w = h('div', { class: 'mj-hand', style: { display: 'inline-block', textAlign: 'right', position: 'relative', fontSize: L >= 7 ? '28px' : L >= 6 ? '32px' : '38px', letterSpacing: L >= 6 ? '0' : '2px' } });
   p.nums.forEach((x, i) => { const s = String(x).padStart(L, ' '), last = i === p.nums.length - 1; w.append(h('div', { class: 'mj-row', style: { animationDelay: (i * 0.55) + 's' } }, ...s.split('').map((c, k) => k === 0 && last ? h('span', { class: 'mj-col', style: { color: OPS[p.op][3], fontWeight: 900 } }, sym) : h('span', { class: 'mj-col' }, c === ' ' ? '\u00a0' : c)))); });
   w.append(h('div', { class: 'mj-row line', style: { animationDelay: (p.nums.length * .55) + 's' } }, h('span', { class: 'mj-col' }, '?')));
   b.append(w); return b;
@@ -4751,20 +4752,21 @@ M.views.mathPlay = () => {
       X.wrong.length ? h('div', { class: 'mj-glass' }, h('h3', null, T('ما احتاج مراجعة', 'À revoir')), ...X.wrong.map(w => h('div', { class: 'hint', style: { direction: 'ltr', textAlign: 'right', color: '#0F172A', fontWeight: 700 } }, w))) : h('div', { class: 'mj-glass' }, T('ممتاز! لم تُخطئ في أي تمرين 👏', 'Parfait ! Aucune erreur 👏')),
       h('button', { class: 'mj-go', type: 'button', onclick: newRound }, T('جولة جديدة', 'Nouvelle série')),
       h('button', { class: 'mj-chip', type: 'button', style: { width: '100%' }, onclick: () => M.go('math') }, T('تغيير الفئة أو المستوى', 'Changer d\'opération ou de niveau')));
-    r.append(back, box); return r;
+    conv(box, getLang() === 'ar' ? 'ar' : 'fr'); r.append(back, box); return r;
   }
   const p = X.p, catL = CATS.find(c => c[0] === X.cat), lvL = LVS.find(l => l[0] === X.lv), op = OPS[p.op];
-  const fb = h('div', { class: 'mj-fb' });
+  const fb = h('div', { class: 'mj-fb' }), DS = dstyle(p);
+  const setFb = (cls, txt) => { fb.className = cls; fb.textContent = txt; conv(fb, DS); };
   const inp = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: T('اكتب الناتج', 'Écris le résultat'), 'aria-label': T('الناتج', 'Résultat'), disabled: X.reveal });
   const next = () => { X.i++; X.p = make(X.cat, X.lv); X.att = 0; X.reveal = false; M.rerender(); };
   const result = pts => { S.tries++; if (pts > 0) { S.solved++; S.streak++; S.best = Math.max(S.best, S.streak); } else { S.wrong++; S.streak = 0; } S.points += pts; const c = S.by[X.cat] = S.by[X.cat] || { ok: 0, n: 0 }; c.n++; if (pts > 0) c.ok++; M.save(); };
   const fmt = q => q.op === 'div' ? q.nums[0] + ' ÷ ' + q.nums[1] : q.nums.join(' ' + OPS[q.op][4] + ' ');
   const dotsEl = h('div', { class: 'mj-dots' }); const dots = () => dotsEl.replaceChildren(...[0, 1, 2].map(i => h('i', { class: i < X.att ? 'x' : '' }))); dots();
   const check = () => {
-    if (X.reveal) return; const v = toNum(inp.value); if (isNaN(v)) { fb.className = 'mj-fb bad'; fb.textContent = T('اكتب رقمًا أولًا', 'Écris d\'abord un nombre'); return; }
-    if (v === p.ans) { const pts = PTS[X.lv]; X.pts += pts; if (X.att === 0) X.ok++; result(pts); fb.className = 'mj-fb ok'; fb.textContent = '✔ ' + T('أحسنت! إجابة صحيحة', 'Bravo ! Bonne réponse') + ' (+' + pts + ')'; X.reveal = 'ok'; inp.disabled = true; okBtn.disabled = true; setTimeout(next, 1100); return; }
+    if (X.reveal) return; const v = toNum(inp.value); if (isNaN(v)) { setFb('mj-fb bad', T('اكتب رقمًا أولًا', 'Écris d\'abord un nombre')); return; }
+    if (v === p.ans) { const pts = PTS[X.lv]; X.pts += pts; if (X.att === 0) X.ok++; result(pts); setFb('mj-fb ok', '✔ ' + T('أحسنت! إجابة صحيحة', 'Bravo ! Bonne réponse') + ' (+' + pts + ')'); X.reveal = 'ok'; inp.disabled = true; okBtn.disabled = true; setTimeout(next, 1100); return; }
     X.att++; inp.value = '';
-    if (X.att < 3) { fb.className = 'mj-fb bad'; fb.textContent = '✗ ' + T('إجابة خاطئة — حاول مرة أخرى', 'Mauvaise réponse — réessaie') + ' (' + (X.att + 1) + '/3)'; dots(); inp.focus(); return; }
+    if (X.att < 3) { setFb('mj-fb bad', '✗ ' + T('إجابة خاطئة — حاول مرة أخرى', 'Mauvaise réponse — réessaie') + ' (' + (X.att + 1) + '/3)'); dots(); inp.focus(); return; }
     result(0); X.reveal = 'wrong'; X.wrong.push(fmt(p) + ' = ' + p.ans); M.rerender();
   };
   const okBtn = h('button', { class: 'mj-ok', type: 'button', 'aria-label': T('تم', 'Valider'), onclick: check }, '✓');
@@ -4775,7 +4777,7 @@ M.views.mathPlay = () => {
       h('div', { class: 'mj-steps' }, h('div', { style: { fontWeight: 900 } }, T('كيف نحسب؟', 'Comment calculer ?')), ...explain(p).map(([a, f], i) => TX(a, f, { animationDelay: (i * .35) + 's' }))),
       h('button', { class: 'mj-go', type: 'button', onclick: next }, T('التمرين التالي', 'Exercice suivant') + ' ←'))
       : h('div', { class: 'mj-glass' }, dotsEl, h('div', { class: 'mj-ans' }, inp, okBtn), fb));
-  r.append(back, box); setTimeout(() => { try { X.reveal ? 0 : inp.focus(); } catch (e) { } }, 60); return r;
+  conv(box, DS); r.append(back, box); setTimeout(() => { try { X.reveal ? 0 : inp.focus(); } catch (e) { } }, 60); return r;
 };
 /* ---------- بطاقات الرئيسية: الحساب ثم الدروس المسائية ثم طلاب مجمع المتوسط الأول، داخل قائمة الأقسام ---------- */
 const _h = M.views.home;
