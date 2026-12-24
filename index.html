@@ -4574,12 +4574,19 @@ M.views.session = function () {
 };
 })();
 
-/* MINHAJ — الحساب: تمارين الجمع والطرح والضرب والقسمة بخط اليد على اللوحة (يفعّله المدير للطالب) */
+/* MINHAJ — الحساب · Calcul: تمارين بخط اليد بالعربية والفرنسية على نمط ملصقات Y2K (يفعّله المدير للطالب) */
 (() => {
-const CATS = [['add', 'الجمع', '+'], ['sub', 'الطرح', '−'], ['mul', 'الضرب', '×'], ['div', 'القسمة', '÷'], ['mix', 'الأربع معًا', '✦']];
-const LVS = [['easy', 'سهل', 'عدد أو عددان، بلا حمل ولا استلاف'], ['mid', 'متوسط', 'ثلاثة أعداد أو أكثر، أو أعداد أكبر مع حمل واستلاف'], ['hard', 'صعب', 'أعداد كبيرة وعدّة عمليات']];
+const LK = 'minhaj.mathLang';
+const getLang = () => { try { const v = localStorage.getItem(LK); return v === 'ar' || v === 'fr' ? v : 'both'; } catch (e) { return 'both'; } };
+const setLang = v => { try { localStorage.setItem(LK, v); } catch (e) { } };
+/* نص قصير بحسب اللغة المختارة: عربي أو فرنسي أو الاثنان */
+const T = (ar, fr) => { const m = getLang(); return m === 'ar' ? ar : m === 'fr' ? fr : ar + ' · ' + fr; };
+/* نص طويل: سطران عند اختيار اللغتين */
+const TX = (ar, fr, st) => { const m = getLang(); if (m === 'ar') return h('div', { style: st }, ar); if (m === 'fr') return h('div', { dir: 'ltr', style: { ...st, textAlign: 'left' } }, fr); return h('div', { style: st }, h('div', null, ar), h('div', { dir: 'ltr', style: { textAlign: 'left', opacity: .78, fontSize: '.92em' } }, fr)); };
+const CATS = [['add', 'الجمع', 'Addition', '+'], ['sub', 'الطرح', 'Soustraction', '−'], ['mul', 'الضرب', 'Multiplication', '×'], ['div', 'القسمة', 'Division', '÷'], ['mix', 'الأربع معًا', 'Les 4 opérations', '✦']];
+const LVS = [['easy', 'سهل', 'Facile', 'عدد أو عددان، بلا حمل ولا استلاف', 'Un ou deux nombres, sans retenue ni emprunt'], ['mid', 'متوسط', 'Moyen', 'ثلاثة أعداد أو أكثر، أو أعداد أكبر مع حمل واستلاف', 'Trois nombres ou plus, ou de grands nombres avec retenue et emprunt'], ['hard', 'صعب', 'Difficile', 'أعداد كبيرة وعدّة عمليات', 'De grands nombres et plusieurs opérations']];
 const PTS = { easy: 1, mid: 2, hard: 3 }, COUNTS = [10, 15, 20, 30, 50], defN = lv => lv === 'hard' ? 10 : 20;
-const OPS = { add: ['➕', 'جمع', '#16a34a', '+'], sub: ['➖', 'طرح', '#dc2626', '−'], mul: ['✖️', 'ضرب', '#7c3aed', '×'], div: ['➗', 'قسمة', '#ea580c', '÷'] };
+const OPS = { add: ['➕', 'جمع', 'Addition', '#16a34a', '+'], sub: ['➖', 'طرح', 'Soustraction', '#e11d48', '−'], mul: ['✖️', 'ضرب', 'Multiplication', '#7c3aed', '×'], div: ['➗', 'قسمة', 'Division', '#ea580c', '÷'] };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[rnd(0, a.length - 1)];
 const digs = n => String(n).split('').map(Number).reverse();
@@ -4610,130 +4617,163 @@ const GEN = {
 };
 const solve = (op, n) => op === 'add' ? n.reduce((a, b) => a + b, 0) : op === 'sub' ? n.slice(1).reduce((a, b) => a - b, n[0]) : op === 'mul' ? n[0] * n[1] : n[0] / n[1];
 const make = (cat, lv) => { const op = cat === 'mix' ? pick(['add', 'sub', 'mul', 'div']) : cat; const p = GEN[op](lv); return { op, lv, nums: p.nums, ans: solve(op, p.nums) }; };
-/* ---------- الشرح خطوة بخطوة ---------- */
-const nameCol = i => ['الآحاد', 'العشرات', 'المئات', 'الآلاف', 'عشرات الآلاف', 'مئات الآلاف'][i] || ('المنزلة ' + (i + 1));
+/* ---------- الشرح خطوة بخطوة (عربي + فرنسي) ---------- */
+const COLA = ['الآحاد', 'العشرات', 'المئات', 'الآلاف', 'عشرات الآلاف', 'مئات الآلاف'], COLF = ['les unités', 'les dizaines', 'les centaines', 'les milliers', 'les dizaines de milliers', 'les centaines de milliers'];
 const explain = p => {
-  const n = p.nums, S = [];
+  const n = p.nums, S = [], add = (a, f) => S.push([a, f]);
   if (p.op === 'add') {
-    S.push('نكتب الأعداد تحت بعضها بحيث تكون الآحاد تحت الآحاد والعشرات تحت العشرات، ثم نجمع من اليمين إلى اليسار.');
+    add('نكتب الأعداد تحت بعضها بحيث تكون الآحاد تحت الآحاد والعشرات تحت العشرات، ثم نجمع من اليمين إلى اليسار.', 'On écrit les nombres les uns sous les autres (unités sous unités, dizaines sous dizaines), puis on additionne de droite à gauche.');
     const L = Math.max(...n.map(x => String(x).length)); let carry = 0;
-    for (let i = 0; i < L; i++) { const ds = n.map(x => digs(x)[i] || 0), t = ds.reduce((a, b) => a + b, 0) + carry; S.push(nameCol(i) + ': ' + ds.join(' + ') + (carry ? ' + ' + carry + ' (المحمول)' : '') + ' = ' + t + (t >= 10 && i < L - 1 ? ' ← نكتب ' + (t % 10) + ' ونحمل ' + Math.floor(t / 10) : t >= 10 ? ' ← نكتب ' + t : ' ← نكتب ' + t)); carry = Math.floor(t / 10); }
-    S.push('الناتج النهائي = ' + p.ans);
+    for (let i = 0; i < L; i++) { const ds = n.map(x => digs(x)[i] || 0), t = ds.reduce((a, b) => a + b, 0) + carry, ex = ds.join(' + ') + (carry ? ' + ' + carry : '');
+      add(COLA[i] + ': ' + ex + (carry ? ' (المحمول)' : '') + ' = ' + t + (t >= 10 && i < L - 1 ? ' ← نكتب ' + (t % 10) + ' ونحمل ' + Math.floor(t / 10) : ' ← نكتب ' + t),
+        'Colonne ' + COLF[i] + ' : ' + ex + (carry ? ' (retenue)' : '') + ' = ' + t + (t >= 10 && i < L - 1 ? ' → on écrit ' + (t % 10) + ' et on retient ' + Math.floor(t / 10) : ' → on écrit ' + t)); carry = Math.floor(t / 10); }
+    add('الناتج النهائي = ' + p.ans, 'Résultat final = ' + p.ans);
   } else if (p.op === 'sub') {
-    S.push('نطرح من اليمين إلى اليسار، فإذا كان الرقم العلوي أصغر من السفلي استلفنا واحدًا من المنزلة التي على يساره فيصير الرقم عشرة أكثر.');
+    add('نطرح من اليمين إلى اليسار، فإذا كان الرقم العلوي أصغر من السفلي استلفنا واحدًا من المنزلة التي على يساره فيصير الرقم عشرة أكثر.', 'On soustrait de droite à gauche. Si le chiffre du haut est plus petit que celui du bas, on emprunte 1 à la colonne de gauche : le chiffre gagne 10.');
     let cur = n[0];
     n.slice(1).forEach((m, k) => {
-      if (n.length > 2) S.push('الخطوة ' + (k + 1) + ': ' + cur + ' − ' + m);
+      if (n.length > 2) add('الخطوة ' + (k + 1) + ': ' + cur + ' − ' + m, 'Étape ' + (k + 1) + ' : ' + cur + ' − ' + m);
       const L = String(cur).length; let br = 0; const dc = digs(cur), dm = digs(m);
-      for (let i = 0; i < L; i++) { let x = dc[i] - br; const y = dm[i] || 0; if (x < y) { S.push(nameCol(i) + ': ' + (dc[i] - br) + ' أصغر من ' + y + '، نستلف 1 من التي بعدها فيصير ' + (x + 10) + ' ثم ' + (x + 10) + ' − ' + y + ' = ' + (x + 10 - y)); br = 1; } else { S.push(nameCol(i) + ': ' + x + ' − ' + y + ' = ' + (x - y) + (br ? ' (بعد ما استُلف منها)' : '')); br = 0; } }
-      cur -= m; if (n.length > 2) S.push('ناتج الخطوة = ' + cur);
+      for (let i = 0; i < L; i++) { const x = dc[i] - br, y = dm[i] || 0;
+        if (x < y) { add(COLA[i] + ': ' + x + ' أصغر من ' + y + '، نستلف 1 من التي بعدها فيصير ' + (x + 10) + ' ثم ' + (x + 10) + ' − ' + y + ' = ' + (x + 10 - y), 'Colonne ' + COLF[i] + ' : ' + x + ' est plus petit que ' + y + ', on emprunte 1 à la colonne suivante : ' + (x + 10) + ' puis ' + (x + 10) + ' − ' + y + ' = ' + (x + 10 - y)); br = 1; }
+        else { add(COLA[i] + ': ' + x + ' − ' + y + ' = ' + (x - y) + (br ? ' (بعد ما استُلف منها)' : ''), 'Colonne ' + COLF[i] + ' : ' + x + ' − ' + y + ' = ' + (x - y) + (br ? ' (après l\'emprunt)' : '')); br = 0; } }
+      cur -= m; if (n.length > 2) add('ناتج الخطوة = ' + cur, 'Résultat de l\'étape = ' + cur);
     });
-    S.push('الناتج النهائي = ' + p.ans);
+    add('الناتج النهائي = ' + p.ans, 'Résultat final = ' + p.ans);
   } else if (p.op === 'mul') {
-    const [a, b] = n; S.push('نضرب العدد الأول في كل رقم من أرقام الثاني بدءًا من الآحاد، وكلما انتقلنا لمنزلة أعلى نزيد صفرًا في الناتج الجزئي.');
-    const parts = []; digs(b).forEach((d, i) => { const pp = a * d * Math.pow(10, i); parts.push(pp); S.push('× ' + d + ' (' + nameCol(i) + '): ' + a + ' × ' + d + ' = ' + (a * d) + (i ? ' ← نضيف ' + i + (i === 1 ? ' صفرًا' : ' أصفار') + ' فيصير ' + pp : '')); });
-    if (parts.length > 1) S.push('نجمع النواتج الجزئية: ' + parts.join(' + ') + ' = ' + p.ans);
-    S.push('الناتج النهائي = ' + p.ans);
+    const [a, b] = n; add('نضرب العدد الأول في كل رقم من أرقام الثاني بدءًا من الآحاد، وكلما انتقلنا لمنزلة أعلى نزيد صفرًا في الناتج الجزئي.', 'On multiplie le premier nombre par chaque chiffre du second en commençant par les unités ; à chaque colonne plus haute, on ajoute un zéro au produit partiel.');
+    const parts = []; digs(b).forEach((d, i) => { const pp = a * d * Math.pow(10, i); parts.push(pp);
+      add('× ' + d + ' (' + COLA[i] + '): ' + a + ' × ' + d + ' = ' + (a * d) + (i ? ' ← نضيف ' + i + (i === 1 ? ' صفرًا' : ' أصفار') + ' فيصير ' + pp : ''), '× ' + d + ' (' + COLF[i] + ') : ' + a + ' × ' + d + ' = ' + (a * d) + (i ? ' → on ajoute ' + i + (i === 1 ? ' zéro' : ' zéros') + ' : ' + pp : '')); });
+    if (parts.length > 1) add('نجمع النواتج الجزئية: ' + parts.join(' + ') + ' = ' + p.ans, 'On additionne les produits partiels : ' + parts.join(' + ') + ' = ' + p.ans);
+    add('الناتج النهائي = ' + p.ans, 'Résultat final = ' + p.ans);
   } else {
-    const [a, b] = n; S.push('القسمة المطوّلة: ننزل أرقام المقسوم واحدًا واحدًا، ونسأل كم مرة يدخل المقسوم عليه (' + b + ') في الرقم الحالي.');
-    let rem = 0, q = '', started = false; const da = String(a).split('').map(Number);
-    da.forEach((d, i) => { rem = rem * 10 + d; const qd = Math.floor(rem / b); if (!started && qd === 0 && i < da.length - 1) { S.push('ننزل ' + d + ' فيصير ' + rem + '، وهو أصغر من ' + b + ' فنكتب 0 في خارج القسمة (أو نتجاوزه) وننزل الرقم التالي.'); return; } started = true; q += qd; S.push('ننزل ' + d + ' فيصير ' + rem + ': ' + rem + ' ÷ ' + b + ' = ' + qd + ' ← نكتب ' + qd + ' في الناتج، ثم ' + qd + ' × ' + b + ' = ' + (qd * b) + '، والباقي ' + (rem - qd * b)); rem -= qd * b; });
-    S.push('خارج القسمة = ' + p.ans + '، وللتحقق: ' + p.ans + ' × ' + b + ' = ' + a);
+    const [a, b] = n; add('القسمة المطوّلة: ننزل أرقام المقسوم واحدًا واحدًا، ونسأل كم مرة يدخل المقسوم عليه (' + b + ') في الرقم الحالي.', 'Division posée : on abaisse les chiffres du dividende un par un et on cherche combien de fois le diviseur (' + b + ') entre dans le nombre obtenu.');
+    let rem = 0, started = false; const da = String(a).split('').map(Number);
+    da.forEach((d, i) => { rem = rem * 10 + d; const qd = Math.floor(rem / b);
+      if (!started && qd === 0 && i < da.length - 1) { add('ننزل ' + d + ' فيصير ' + rem + '، وهو أصغر من ' + b + ' فننزل الرقم التالي.', 'On abaisse ' + d + ' : on obtient ' + rem + ', plus petit que ' + b + ', donc on abaisse le chiffre suivant.'); return; }
+      started = true; add('ننزل ' + d + ' فيصير ' + rem + ': ' + rem + ' ÷ ' + b + ' = ' + qd + ' ← نكتب ' + qd + ' في الناتج، ثم ' + qd + ' × ' + b + ' = ' + (qd * b) + '، والباقي ' + (rem - qd * b), 'On abaisse ' + d + ' : ' + rem + ' ÷ ' + b + ' = ' + qd + ' → on écrit ' + qd + ' au quotient ; ' + qd + ' × ' + b + ' = ' + (qd * b) + ', reste ' + (rem - qd * b)); rem -= qd * b; });
+    add('خارج القسمة = ' + p.ans + '، وللتحقق: ' + p.ans + ' × ' + b + ' = ' + a, 'Quotient = ' + p.ans + '. Vérification : ' + p.ans + ' × ' + b + ' = ' + a);
   }
   return S;
 };
-/* ---------- الأنماط (لوحة زجاجية زرقاء وفق البرومبت) ---------- */
-const css = `.mj-math{background:linear-gradient(180deg,#FAFAFA,#E8F0FE);border-radius:22px;padding:14px;position:relative;overflow:hidden;color:#0F172A}
-.mj-math::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(37,99,235,.14),transparent 60%),radial-gradient(3px 3px at 12% 80%,#2563EB55 50%,transparent 51%),radial-gradient(3px 3px at 80% 70%,#2563EB55 50%,transparent 51%),radial-gradient(2px 2px at 40% 90%,#2563EB66 50%,transparent 51%),radial-gradient(2px 2px at 65% 85%,#2563EB66 50%,transparent 51%);pointer-events:none;animation:mjfloat 9s linear infinite}
-@keyframes mjfloat{from{transform:translateY(0)}to{transform:translateY(-18px)}}
-.mj-math>*{position:relative}.mj-glass{background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 8px 30px rgba(15,23,42,.08);padding:14px;margin:10px 0}
-.mj-math h2,.mj-math h3{color:#0F172A;margin:0 0 8px}.mj-chip{display:inline-block;padding:9px 14px;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;color:#0F172A;font-weight:800;cursor:pointer;margin:4px;font-size:16px}
-.mj-chip.on{background:#2563EB;color:#fff;border-color:#2563EB;box-shadow:0 6px 16px rgba(37,99,235,.35)}.mj-go{display:block;width:100%;background:#0F172A;color:#fff;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:18px;cursor:pointer;margin-top:8px}
-.mj-gauges{display:flex;gap:6px;justify-content:space-between}.mj-gauge{flex:1;text-align:center;font-size:12px;color:#334155}.mj-gauge b{display:block;font-size:18px;color:#0F172A}
-.mj-board{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(232,240,254,.9));border-radius:20px;padding:18px 14px;border:1px solid #fff;box-shadow:inset 0 0 0 2px rgba(37,99,235,.12),0 10px 30px rgba(15,23,42,.1);min-height:170px;direction:ltr;text-align:center}
+/* ---------- الأنماط: ملصقات Y2K على خلفية تركوازية ورسوم بيضاء ---------- */
+const DOODLE = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85">' +
+  '<path d="M52 34l7 17 18 2-14 12 5 18-16-10-16 10 5-18-14-12 18-2z"/>' +
+  '<circle cx="330" cy="70" r="22"/><ellipse cx="330" cy="70" rx="42" ry="11" transform="rotate(-20 330 70)"/>' +
+  '<path d="M170 60c20 10 24 34 14 56l-14 10-14-10c-10-22-6-46 14-56z"/><circle cx="170" cy="84" r="6"/><path d="M156 124l-14 16 20-6M184 124l14 16-20-6M170 132v18"/>' +
+  '<path d="M240 30v22M229 41h22M370 160v16M362 168h16"/>' +
+  '<circle cx="90" cy="200" r="46" stroke-dasharray="3 9"/><circle cx="136" cy="200" r="5" fill="#fff"/>' +
+  '<path d="M250 190l60-24-14 36-12-12-14 22z"/>' +
+  '<path d="M356 250c-14-14-34-6-30 10s30 18 36-4"/>' +
+  '<path d="M40 300l30-14 30 14-30 14z"/><path d="M52 308v14c10 8 28 8 38 0v-14M100 300v22"/>' +
+  '<path d="M170 310l50-50 14 14-50 50-20 6z"/><path d="M220 260l14 14"/>' +
+  '<path d="M300 330v-34l24-6v34"/><circle cx="294" cy="332" r="7"/><circle cx="318" cy="326" r="7"/>' +
+  '<path d="M30 380q20-24 40 0t40 0"/><path d="M200 392l24-18-4 24-16-4zM360 330l26 6M378 308l-14 22"/>' +
+  '<path d="M330 380l10-14 10 12 10-12 10 14z"/><path d="M270 120c10-14 30-10 30 4s-20 14-24 28"/>' +
+  '<path d="M20 120l20 6-6 20M120 330h30M388 40h20"/></svg>';
+const GRAIN = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>';
+const css = `.mj-math{background-color:#19C6C8;background-image:url("data:image/svg+xml,${encodeURIComponent(DOODLE)}");background-size:420px;border-radius:24px;padding:14px;position:relative;overflow:hidden;color:#0F172A;font-family:'Cairo','Baloo 2','Segoe UI',system-ui,sans-serif}
+.mj-math::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,${encodeURIComponent(GRAIN)}");opacity:.16;pointer-events:none;mix-blend-mode:multiply}
+.mj-math>*{position:relative;z-index:1}
+.mj-title{color:#fff;font-weight:900;font-size:34px;line-height:1.1;margin:2px 0 6px;-webkit-text-stroke:2px #0F172A;paint-order:stroke fill;text-shadow:3px 3px 0 #0F172A;letter-spacing:1px;transform:rotate(-2deg);display:inline-block}
+.mj-script{font-family:'Segoe Script','Bradley Hand','Comic Sans MS',cursive;color:#fff;font-size:17px;text-shadow:1px 1px 0 #0F172A;margin:0 0 6px}
+.mj-glass{background:#FFFDF6;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 0 0 5px #fff,0 12px 22px rgba(15,23,42,.22);position:relative}
+.mj-glass:nth-of-type(odd){transform:rotate(-.5deg)}.mj-glass:nth-of-type(even){transform:rotate(.5deg)}
+.mj-glass h3{margin:0 0 8px;font-weight:900;display:inline-block;background:#FFD93D;border-radius:10px;padding:2px 12px;transform:rotate(-1.5deg);border:2px solid #0F172A}
+.mj-chip{display:inline-block;padding:9px 14px;border-radius:999px;border:3px solid #0F172A;background:#fff;color:#0F172A;font-weight:900;cursor:pointer;margin:4px;font-size:15px;box-shadow:3px 3px 0 #0F172A}
+.mj-chip.on{background:#FF6FB1;color:#0F172A;transform:translate(2px,2px);box-shadow:1px 1px 0 #0F172A}
+.mj-lang{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}.mj-lang .mj-chip{padding:5px 12px;font-size:13px;box-shadow:2px 2px 0 #0F172A}
+.mj-go{display:block;width:100%;background:#0F172A;color:#fff;border:4px solid #fff;border-radius:18px;padding:14px;font-weight:900;font-size:19px;cursor:pointer;margin-top:10px;box-shadow:0 8px 18px rgba(15,23,42,.35)}
+.mj-gauges{display:flex;gap:6px;justify-content:space-between}.mj-gauge{flex:1;text-align:center;font-size:12px;color:#334155;font-weight:700}.mj-gauge b{display:block;font-size:20px;color:#0F172A}
+.mj-board{background:#fff;border-radius:6px;padding:20px 14px;border:2px dashed #94a3b8;box-shadow:0 8px 18px rgba(15,23,42,.18);min-height:170px;direction:ltr;text-align:center;position:relative}
+.mj-board::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;margin-left:-42px;background:rgba(255,217,61,.85);transform:rotate(-3deg);box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .mj-hand{font-family:'Segoe Script','Bradley Hand','Chalkduster','Comic Sans MS','Comic Neue','Noto Sans Math',cursive;color:#1d3fa8;font-size:38px;line-height:1.35;letter-spacing:2px}
 .mj-row{display:flex;justify-content:flex-end;gap:0;animation:mjwrite .9s steps(14) both}.mj-row.line{border-top:3px solid #1d3fa8;margin-top:4px}
 @keyframes mjwrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.mj-col{display:inline-block;min-width:1.1em;text-align:center}.mj-op{position:absolute;left:12px}
-.mj-ans{display:flex;gap:8px;align-items:center;margin-top:12px;direction:ltr}.mj-ans input{flex:1;font-size:26px;text-align:center;padding:10px;border-radius:14px;border:2px solid #2563EB;background:#fff;color:#0F172A;font-family:inherit}
-.mj-ok{width:56px;height:56px;border-radius:50%;border:0;background:#2563EB;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.4)}
-.mj-fb{margin-top:10px;font-weight:800;text-align:center;min-height:24px}.mj-fb.ok{color:#15803d}.mj-fb.bad{color:#b91c1c}
-.mj-steps{background:#fff;border-radius:14px;padding:10px 14px;margin-top:10px;border-inline-start:4px solid #2563EB;line-height:2}.mj-steps div{animation:mjfade .5s both}@keyframes mjfade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-.mj-dots{display:flex;gap:6px;justify-content:center}.mj-dots i{width:12px;height:12px;border-radius:50%;background:#cbd5e1;display:inline-block}.mj-dots i.x{background:#ef4444}.mj-dots i.ok{background:#22c55e}`;
+.mj-col{display:inline-block;min-width:1.1em;text-align:center}
+.mj-ans{display:flex;gap:8px;align-items:center;margin-top:12px;direction:ltr}.mj-ans input{flex:1;font-size:26px;text-align:center;padding:10px;border-radius:16px;border:3px solid #0F172A;background:#fff;color:#0F172A;font-family:inherit;min-width:0}
+.mj-ok{width:58px;height:58px;border-radius:50%;border:3px solid #0F172A;background:#FFD93D;color:#0F172A;font-size:28px;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 #0F172A}
+.mj-fb{margin-top:10px;font-weight:900;text-align:center;min-height:24px}.mj-fb.ok{color:#15803d}.mj-fb.bad{color:#be123c}
+.mj-steps{background:#fff;border-radius:14px;padding:10px 14px;margin-top:10px;border:3px solid #0F172A;line-height:1.9}.mj-steps>div{animation:mjfade .5s both;margin-bottom:6px}@keyframes mjfade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.mj-dots{display:flex;gap:6px;justify-content:center}.mj-dots i{width:14px;height:14px;border-radius:50%;background:#e2e8f0;border:2px solid #0F172A;display:inline-block}.mj-dots i.x{background:#FF6FB1}
+.mj-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:3px solid #0F172A;border-radius:14px;padding:6px 12px;font-weight:900}`;
 const ensureCss = () => { if (!document.getElementById('mj-math-css')) { const s = document.createElement('style'); s.id = 'mj-math-css'; s.textContent = css; document.head.append(s); } };
 const gauge = (v, label, text, col) => {
   const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 100 58'); s.setAttribute('width', '100%');
   const mk = (d, st, w) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', st); p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); return p; };
-  const d = 'M10 50 A40 40 0 0 1 90 50'; const bg = mk(d, '#dbe4f3', 9), fg = mk(d, col, 9); const len = Math.PI * 40; fg.setAttribute('stroke-dasharray', (len * Math.max(0, Math.min(1, v))) + ' ' + len); s.append(bg, fg);
+  const d = 'M10 50 A40 40 0 0 1 90 50'; const bg = mk(d, '#e2e8f0', 10), fg = mk(d, col, 10); const len = Math.PI * 40; fg.setAttribute('stroke-dasharray', (len * Math.max(0, Math.min(1, v))) + ' ' + len); s.append(bg, fg);
   return h('div', { class: 'mj-gauge' }, s, h('b', null, text), label);
 };
 const stats = () => (M.S.math = M.S.math || { points: 0, solved: 0, wrong: 0, tries: 0, streak: 0, best: 0, by: {} });
 const toNum = s => { const t = String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d-]/g, ''); return t === '' || t === '-' ? NaN : parseInt(t, 10); };
+const langBar = () => h('div', { class: 'mj-lang' }, [['ar', 'العربية'], ['fr', 'Français'], ['both', 'عربي + Français']].map(([k, l]) => h('button', { type: 'button', class: 'mj-chip' + (getLang() === k ? ' on' : ''), onclick: () => { setLang(k); M.rerender(); } }, l)));
+const wrap = () => h('div', { class: 'mj-math', dir: getLang() === 'fr' ? 'ltr' : 'rtl' });
 /* ---------- الشاشات ---------- */
 M.views.math = () => {
-  ensureCss(); M.setTitle('الحساب'); const S = stats(), X = M.mathX && !M.mathX.done ? M.mathX : null;
+  ensureCss(); M.setTitle(T('الحساب', 'Calcul')); const S = stats(), X = M.mathX && !M.mathX.done ? M.mathX : null;
   const sel = M.mathSel = M.mathSel || { cat: 'add', lv: 'easy', n: 20 };
-  const r = h('div', { class: 'screen' }, M.btn('رجوع', () => M.go('home'), { cls: 'ghost sm', icon: 'back' }));
+  const r = h('div', { class: 'screen' }, M.btn(T('رجوع', 'Retour'), () => M.go('home'), { cls: 'ghost sm', icon: 'back' }));
   const acc = S.tries ? S.solved / S.tries : 0;
-  const box = h('div', { class: 'mj-math' }, h('h2', null, '🧮 الحساب'), h('div', { class: 'hint', style: { color: '#334155' } }, 'تمارين جمع وطرح وضرب وقسمة تُكتب أمامك بخط اليد، وتجيب في الخانة ثم تضغط ✓'),
-    h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(Math.min(1, S.points / 200), 'النقاط', String(S.points), '#2563EB'), gauge(acc, 'الدقة', Math.round(acc * 100) + '%', '#16a34a'), gauge(Math.min(1, S.best / 20), 'أفضل سلسلة', String(S.best), '#f59e0b'))),
-    h('div', { class: 'mj-glass' }, h('h3', null, 'اختر الفئة'), h('div', { id: 'mjc' })), h('div', { class: 'mj-glass' }, h('h3', null, 'اختر المستوى'), h('div', { id: 'mjl' }), h('div', { class: 'hint', id: 'mjd', style: { color: '#334155' } })), h('div', { class: 'mj-glass' }, h('h3', null, 'كم تمرينًا في الجولة؟'), h('div', { id: 'mjn' }), h('div', { class: 'hint', style: { color: '#334155' } }, 'اختر العدد الذي يناسبك؛ للمستوى الصعب يبدأ المقترح بـ 10 تمارين.')),
-    h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: sel.cat, lv: sel.lv, n: sel.n || defN(sel.lv), i: 0, pts: 0, ok: 0, results: [], p: make(sel.cat, sel.lv), att: 0, wrong: [], reveal: false, done: false }; M.go('mathPlay'); } }, '▶ ابدأ التمارين'),
-    X ? h('button', { class: 'mj-chip', type: 'button', onclick: () => M.go('mathPlay') }, 'متابعة الجولة الحالية (' + X.i + '/' + X.n + ')') : null);
+  const box = wrap();
+  box.append(h('div', { class: 'mj-title' }, '🧮 ' + T('الحساب', 'Calcul')), h('div', { class: 'mj-script' }, T('تعلّم · انمُ · كرّر ✨', 'Apprends · Grandis · Recommence ✨')), langBar(),
+    h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(Math.min(1, S.points / 200), T('النقاط', 'Points'), String(S.points), '#0F172A'), gauge(acc, T('الدقة', 'Précision'), Math.round(acc * 100) + '%', '#16a34a'), gauge(Math.min(1, S.best / 20), T('أفضل سلسلة', 'Meilleure série'), String(S.best), '#FF6FB1'))),
+    h('div', { class: 'mj-glass' }, h('h3', null, T('اختر الفئة', 'Choisis l\'opération')), h('div', { id: 'mjc' })),
+    h('div', { class: 'mj-glass' }, h('h3', null, T('اختر المستوى', 'Choisis le niveau')), h('div', { id: 'mjl' }), h('div', { class: 'hint', id: 'mjd', style: { color: '#334155' } })),
+    h('div', { class: 'mj-glass' }, h('h3', null, T('كم تمرينًا في الجولة؟', 'Combien d\'exercices ?')), h('div', { id: 'mjn' }), h('div', { class: 'hint', style: { color: '#334155' } }, T('للصعب يبدأ المقترح بـ 10 تمارين.', 'Pour « Difficile », on propose 10 exercices.'))),
+    h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: sel.cat, lv: sel.lv, n: sel.n || defN(sel.lv), i: 0, pts: 0, ok: 0, results: [], p: make(sel.cat, sel.lv), att: 0, wrong: [], reveal: false, done: false }; M.go('mathPlay'); } }, '▶ ' + T('ابدأ التمارين', 'Commencer')),
+    X ? h('button', { class: 'mj-chip', type: 'button', onclick: () => M.go('mathPlay') }, T('متابعة الجولة', 'Reprendre la série') + ' (' + X.i + '/' + X.n + ')') : null);
   const draw = () => {
-    box.querySelector('#mjc').replaceChildren(...CATS.map(([k, l, s]) => h('button', { type: 'button', class: 'mj-chip' + (sel.cat === k ? ' on' : ''), onclick: () => { sel.cat = k; draw(); } }, s + ' ' + l)));
-    box.querySelector('#mjl').replaceChildren(...LVS.map(([k, l]) => h('button', { type: 'button', class: 'mj-chip' + (sel.lv === k ? ' on' : ''), onclick: () => { sel.lv = k; sel.n = defN(k); draw(); } }, l)));
+    box.querySelector('#mjc').replaceChildren(...CATS.map(([k, a, f, s]) => h('button', { type: 'button', class: 'mj-chip' + (sel.cat === k ? ' on' : ''), onclick: () => { sel.cat = k; draw(); } }, s + ' ' + T(a, f))));
+    box.querySelector('#mjl').replaceChildren(...LVS.map(([k, a, f]) => h('button', { type: 'button', class: 'mj-chip' + (sel.lv === k ? ' on' : ''), onclick: () => { sel.lv = k; sel.n = defN(k); draw(); } }, T(a, f))));
     box.querySelector('#mjn').replaceChildren(...COUNTS.map(n => h('button', { type: 'button', class: 'mj-chip' + (sel.n === n ? ' on' : ''), onclick: () => { sel.n = n; draw(); } }, String(n))));
-    box.querySelector('#mjd').textContent = LVS.find(x => x[0] === sel.lv)[2];
+    const l = LVS.find(x => x[0] === sel.lv); box.querySelector('#mjd').replaceChildren(TX(l[3], l[4]));
   };
   r.append(box); draw(); return r;
 };
 const board = p => {
   const b = h('div', { class: 'mj-board' });
-  if (p.op === 'div') {
-    b.append(h('div', { class: 'mj-hand mj-row', style: { justifyContent: 'center' } }, p.nums[0] + ' ' + '÷' + ' ' + p.nums[1] + ' = ؟'));
-    return b;
-  }
-  const sym = p.op === 'add' ? '+' : p.op === 'sub' ? '−' : '×', L = Math.max(...p.nums.map(x => String(x).length)) + 1;
-  const wrap = h('div', { class: 'mj-hand', style: { display: 'inline-block', textAlign: 'right', position: 'relative' } });
-  p.nums.forEach((x, i) => { const s = String(x).padStart(L, ' '); const row = h('div', { class: 'mj-row', style: { animationDelay: (i * 0.55) + 's', position: 'relative' } }, ...s.split('').map(c => h('span', { class: 'mj-col' }, c === ' ' ? '\u00a0' : c))); if (i === p.nums.length - 1) row.prepend(h('span', { style: { position: 'absolute', left: '-1.3em', color: OPS[p.op][2], fontWeight: 900, fontSize: '1.3em' } }, sym)); wrap.append(row); });
-  wrap.append(h('div', { class: 'mj-row line', style: { animationDelay: (p.nums.length * .55) + 's' } }, h('span', { class: 'mj-col' }, '؟')));
-  b.append(wrap); return b;
+  if (p.op === 'div') { b.append(h('div', { class: 'mj-hand mj-row', style: { justifyContent: 'center' } }, p.nums[0] + ' ÷ ' + p.nums[1] + ' = ?')); return b; }
+  const sym = OPS[p.op][4], L = Math.max(...p.nums.map(x => String(x).length)) + 1;
+  const w = h('div', { class: 'mj-hand', style: { display: 'inline-block', textAlign: 'right', position: 'relative' } });
+  p.nums.forEach((x, i) => { const s = String(x).padStart(L, ' '), last = i === p.nums.length - 1; w.append(h('div', { class: 'mj-row', style: { animationDelay: (i * 0.55) + 's' } }, ...s.split('').map((c, k) => k === 0 && last ? h('span', { class: 'mj-col', style: { color: OPS[p.op][3], fontWeight: 900 } }, sym) : h('span', { class: 'mj-col' }, c === ' ' ? '\u00a0' : c)))); });
+  w.append(h('div', { class: 'mj-row line', style: { animationDelay: (p.nums.length * .55) + 's' } }, h('span', { class: 'mj-col' }, '?')));
+  b.append(w); return b;
 };
 M.views.mathPlay = () => {
   ensureCss(); const X = M.mathX; if (!X) { M.go('math'); return h('div'); }
-  M.setTitle('الحساب'); const S = stats(), r = h('div', { class: 'screen' });
-  const back = M.btn('رجوع', () => M.go('math'), { cls: 'ghost sm', icon: 'back' });
-  const box = h('div', { class: 'mj-math' });
+  M.setTitle(T('الحساب', 'Calcul')); const S = stats(), r = h('div', { class: 'screen' });
+  const back = M.btn(T('رجوع', 'Retour'), () => M.go('math'), { cls: 'ghost sm', icon: 'back' });
+  const box = wrap();
+  const newRound = () => { M.mathX = { cat: X.cat, lv: X.lv, n: X.n, i: 0, pts: 0, ok: 0, results: [], p: make(X.cat, X.lv), att: 0, wrong: [], reveal: false, done: false }; M.rerender(); };
   if (X.i >= X.n) {
     X.done = true; const acc = X.ok / X.n;
-    box.append(h('h2', null, '🎉 انتهت الجولة'), h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(acc, 'الصحيح من أول مرة', X.ok + '/' + X.n, '#16a34a'), gauge(Math.min(1, X.pts / (X.n * PTS[X.lv])), 'درجة الجولة', X.pts + '/' + (X.n * PTS[X.lv]), '#2563EB'))),
-      X.wrong.length ? h('div', { class: 'mj-glass' }, h('h3', null, 'ما احتاج مراجعة'), ...X.wrong.map(w => h('div', { class: 'hint', style: { direction: 'ltr', textAlign: 'right', color: '#0F172A' } }, w))) : h('div', { class: 'mj-glass' }, 'ممتاز! لم تُخطئ في أي تمرين 👏'),
-      h('button', { class: 'mj-go', type: 'button', onclick: () => { M.mathX = { cat: X.cat, lv: X.lv, n: X.n, i: 0, pts: 0, ok: 0, results: [], p: make(X.cat, X.lv), att: 0, wrong: [], reveal: false, done: false }; M.rerender(); } }, 'جولة جديدة'),
-      h('button', { class: 'mj-chip', type: 'button', style: { width: '100%' }, onclick: () => M.go('math') }, 'تغيير الفئة أو المستوى'));
+    box.append(h('div', { class: 'mj-title' }, '🎉 ' + T('انتهت الجولة', 'Série terminée')), h('div', { class: 'mj-glass' }, h('div', { class: 'mj-gauges' }, gauge(acc, T('الصحيح من أول مرة', 'Réussis du premier coup'), X.ok + '/' + X.n, '#16a34a'), gauge(Math.min(1, X.pts / (X.n * PTS[X.lv])), T('درجة الجولة', 'Score de la série'), X.pts + '/' + (X.n * PTS[X.lv]), '#0F172A'))),
+      X.wrong.length ? h('div', { class: 'mj-glass' }, h('h3', null, T('ما احتاج مراجعة', 'À revoir')), ...X.wrong.map(w => h('div', { class: 'hint', style: { direction: 'ltr', textAlign: 'right', color: '#0F172A', fontWeight: 700 } }, w))) : h('div', { class: 'mj-glass' }, T('ممتاز! لم تُخطئ في أي تمرين 👏', 'Parfait ! Aucune erreur 👏')),
+      h('button', { class: 'mj-go', type: 'button', onclick: newRound }, T('جولة جديدة', 'Nouvelle série')),
+      h('button', { class: 'mj-chip', type: 'button', style: { width: '100%' }, onclick: () => M.go('math') }, T('تغيير الفئة أو المستوى', 'Changer d\'opération ou de niveau')));
     r.append(back, box); return r;
   }
-  const p = X.p, catL = CATS.find(c => c[0] === X.cat), lvL = LVS.find(l => l[0] === X.lv);
+  const p = X.p, catL = CATS.find(c => c[0] === X.cat), lvL = LVS.find(l => l[0] === X.lv), op = OPS[p.op];
   const fb = h('div', { class: 'mj-fb' });
-  const inp = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'اكتب الناتج', 'aria-label': 'الناتج', disabled: X.reveal });
+  const inp = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: T('اكتب الناتج', 'Écris le résultat'), 'aria-label': T('الناتج', 'Résultat'), disabled: X.reveal });
   const next = () => { X.i++; X.p = make(X.cat, X.lv); X.att = 0; X.reveal = false; M.rerender(); };
-  const result = (okFirst, pts) => { S.tries++; if (pts > 0) { S.solved++; S.streak++; S.best = Math.max(S.best, S.streak); } else { S.wrong++; S.streak = 0; } S.points += pts; const c = S.by[X.cat] = S.by[X.cat] || { ok: 0, n: 0 }; c.n++; if (pts > 0) c.ok++; M.save(); };
+  const result = pts => { S.tries++; if (pts > 0) { S.solved++; S.streak++; S.best = Math.max(S.best, S.streak); } else { S.wrong++; S.streak = 0; } S.points += pts; const c = S.by[X.cat] = S.by[X.cat] || { ok: 0, n: 0 }; c.n++; if (pts > 0) c.ok++; M.save(); };
+  const fmt = q => q.op === 'div' ? q.nums[0] + ' ÷ ' + q.nums[1] : q.nums.join(' ' + OPS[q.op][4] + ' ');
+  const dotsEl = h('div', { class: 'mj-dots' }); const dots = () => dotsEl.replaceChildren(...[0, 1, 2].map(i => h('i', { class: i < X.att ? 'x' : '' }))); dots();
   const check = () => {
-    if (X.reveal) return; const v = toNum(inp.value); if (isNaN(v)) { fb.className = 'mj-fb bad'; fb.textContent = 'اكتب رقمًا أولًا'; return; }
-    if (v === p.ans) { const pts = PTS[X.lv]; X.pts += pts; if (X.att === 0) X.ok++; result(true, pts); fb.className = 'mj-fb ok'; fb.textContent = '✔ أحسنت! إجابة صحيحة (+' + pts + ')'; X.reveal = 'ok'; inp.disabled = true; okBtn.disabled = true; setTimeout(next, 1100); return; }
+    if (X.reveal) return; const v = toNum(inp.value); if (isNaN(v)) { fb.className = 'mj-fb bad'; fb.textContent = T('اكتب رقمًا أولًا', 'Écris d\'abord un nombre'); return; }
+    if (v === p.ans) { const pts = PTS[X.lv]; X.pts += pts; if (X.att === 0) X.ok++; result(pts); fb.className = 'mj-fb ok'; fb.textContent = '✔ ' + T('أحسنت! إجابة صحيحة', 'Bravo ! Bonne réponse') + ' (+' + pts + ')'; X.reveal = 'ok'; inp.disabled = true; okBtn.disabled = true; setTimeout(next, 1100); return; }
     X.att++; inp.value = '';
-    if (X.att < 3) { fb.className = 'mj-fb bad'; fb.textContent = '✗ إجابة خاطئة — حاول مرة أخرى (المحاولة ' + (X.att + 1) + ' من 3)'; M.save && 0; dots(); inp.focus(); return; }
-    result(false, 0); X.reveal = 'wrong'; X.wrong.push(fmt(p) + ' = ' + p.ans); M.rerender();
+    if (X.att < 3) { fb.className = 'mj-fb bad'; fb.textContent = '✗ ' + T('إجابة خاطئة — حاول مرة أخرى', 'Mauvaise réponse — réessaie') + ' (' + (X.att + 1) + '/3)'; dots(); inp.focus(); return; }
+    result(0); X.reveal = 'wrong'; X.wrong.push(fmt(p) + ' = ' + p.ans); M.rerender();
   };
-  const fmt = q => q.op === 'div' ? q.nums[0] + ' ÷ ' + q.nums[1] : q.nums.join(' ' + (q.op === 'add' ? '+' : q.op === 'sub' ? '−' : '×') + ' ');
-  const okBtn = h('button', { class: 'mj-ok', type: 'button', 'aria-label': 'تم', onclick: check }, '✓');
+  const okBtn = h('button', { class: 'mj-ok', type: 'button', 'aria-label': T('تم', 'Valider'), onclick: check }, '✓');
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
-  const dotsEl = h('div', { class: 'mj-dots' }); const dots = () => dotsEl.replaceChildren(...[0, 1, 2].map(i => h('i', { class: i < X.att ? 'x' : '' })));
-  dots();
-  box.append(h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('b', null, (X.cat === 'mix' ? '✦ ' : catL[2] + ' ') + catL[1] + ' · ' + lvL[1]), h('b', null, 'التمرين ' + (X.i + 1) + ' / ' + X.n), h('b', null, '⭐ ' + X.pts)),
-    h('div', { class: 'mj-glass', style: { padding: '10px 6px' } }, h('div', { style: { textAlign: 'center', marginBottom: '8px' } }, h('span', { style: { display: 'inline-block', background: OPS[p.op][2], color: '#fff', borderRadius: '999px', padding: '6px 18px', fontWeight: 800, fontSize: '18px' } }, OPS[p.op][0] + ' ' + OPS[p.op][1] + '  ( ' + OPS[p.op][3] + ' )')), board(p)),
-    X.reveal === 'wrong' ? h('div', { class: 'mj-glass' }, h('div', { class: 'mj-fb bad' }, '✗ أخطأت ثلاث مرات — الصواب: ' + p.ans), h('div', { class: 'mj-steps' }, h('div', { style: { fontWeight: 800 } }, 'كيف نحسب؟'), ...explain(p).map((s, i) => h('div', { style: { animationDelay: (i * .35) + 's' } }, s))),
-      h('button', { class: 'mj-go', type: 'button', onclick: next }, 'التمرين التالي ←'))
+  box.append(h('div', { class: 'mj-bar' }, h('span', null, (X.cat === 'mix' ? '✦ ' : catL[3] + ' ') + T(catL[1], catL[2]) + ' · ' + T(lvL[1], lvL[2])), h('span', null, T('التمرين', 'Exercice') + ' ' + (X.i + 1) + ' / ' + X.n), h('span', null, '⭐ ' + X.pts)),
+    h('div', { class: 'mj-glass', style: { padding: '12px 8px' } }, h('div', { style: { textAlign: 'center', marginBottom: '10px' } }, h('span', { style: { display: 'inline-block', background: op[3], color: '#fff', border: '3px solid #0F172A', boxShadow: '3px 3px 0 #0F172A', borderRadius: '999px', padding: '5px 18px', fontWeight: 900, fontSize: '18px' } }, op[0] + ' ' + T(op[1], op[2]) + '  ( ' + op[4] + ' )')), board(p)),
+    X.reveal === 'wrong' ? h('div', { class: 'mj-glass' }, h('div', { class: 'mj-fb bad' }, '✗ ' + T('أخطأت ثلاث مرات — الصواب: ', 'Trois erreurs — la bonne réponse : ') + p.ans),
+      h('div', { class: 'mj-steps' }, h('div', { style: { fontWeight: 900 } }, T('كيف نحسب؟', 'Comment calculer ?')), ...explain(p).map(([a, f], i) => TX(a, f, { animationDelay: (i * .35) + 's' }))),
+      h('button', { class: 'mj-go', type: 'button', onclick: next }, T('التمرين التالي', 'Exercice suivant') + ' ←'))
       : h('div', { class: 'mj-glass' }, dotsEl, h('div', { class: 'mj-ans' }, inp, okBtn), fb));
   r.append(back, box); setTimeout(() => { try { X.reveal ? 0 : inp.focus(); } catch (e) { } }, 60); return r;
 };
@@ -4747,7 +4787,7 @@ M.views.home = function () {
     const tile = (ic, title, sub, go) => h('button', { class: 'item', onclick: go, style: { flexDirection: 'column', alignItems: 'flex-start', gap: '6px', minHeight: '112px' } }, h('span', { class: 'num' }, icon(ic, 20)), h('span', { class: 't' }, title), h('span', { class: 's' }, sub));
     const show = k => adm || !st || !M.hiddenSec(k);
     if (show('qiraat')) grid.insertBefore(tile('book', 'القراءات', 'متون القراءات المنظومة', () => M.go('qiraat')), grid.children[1] || null);
-    if (show('math')) grid.append(tile('sparkle', 'الحساب', 'جمع وطرح وضرب وقسمة بخط اليد', () => M.go('math')));
+    if (show('math')) grid.append(tile('sparkle', 'الحساب · Calcul', 'جمع وطرح وضرب وقسمة · Les 4 opérations', () => M.go('math')));
     if (show('evening')) grid.append(tile('moon', 'الدروس المسائية', 'دروس المدرّس ونصوصها', () => M.go('evening')));
     if (show('junior')) grid.append(tile('user', 'طلاب مجمع المتوسط الأول', 'دروس المدرّس لهذا الفوج', () => M.go('junior')));
     if (st || adm) M.lessonsSync && M.lessonsSync();
