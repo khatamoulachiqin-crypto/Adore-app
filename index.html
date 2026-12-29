@@ -3202,7 +3202,7 @@ addEventListener('online', () => { if (C.cred) C.push(); });
 (() => {
 const KEY = 'minhaj.accounts', enc = new TextEncoder();
 const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب'], ['junior', 'طلاب مجمع المتوسط الأول'], ['qiraat', 'القراءات']];
-const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', mathMod: 'math', mathLevels: 'math', mathFree: 'math', mathRes: 'math', mathAch: 'math', mathCert: 'math', junior: 'junior', qiraat: 'qiraat', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
+const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', mathMod: 'math', mathLearn: 'math', mathLevels: 'math', mathFree: 'math', mathRes: 'math', mathAch: 'math', mathCert: 'math', junior: 'junior', qiraat: 'qiraat', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 async function pbk(pw, salt) {
@@ -4907,7 +4907,7 @@ const css = `
 .mm .tile:active{transform:scale(.97)}
 .mm .tile .ic{font-size:30px;line-height:1}
 .mm .tile b{font-size:16px;font-weight:900}.mm .tile small{font-size:12px;color:#475569}
-.mm .c-add{background:#dcfce7}.mm .c-sub{background:#ffe4e6}.mm .c-mul{background:#ede9fe}.mm .c-div{background:#ffedd5}.mm .c-mental{background:#e0f2fe}.mm .c-res{background:#e2e8f0}.mm .c-lv{background:#ccfbf1}.mm .c-rw{background:#fef3c7}.mm .c-free{background:#fce7f3}
+.mm .c-add{background:#dcfce7}.mm .c-sub{background:#ffe4e6}.mm .c-mul{background:#ede9fe}.mm .c-div{background:#ffedd5}.mm .c-mental{background:#e0f2fe}.mm .c-res{background:#e2e8f0}.mm .c-lv{background:#ccfbf1}.mm .c-rw{background:#fef3c7}.mm .c-learn{background:#e0e7ff}.mm .c-free{background:#fce7f3}
 .mm .btn2{border:0;border-radius:14px;padding:12px 16px;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
 .mm .btn2:active{transform:scale(.96)}
 .mm .b-em{background:var(--em);color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.3)}
@@ -4943,6 +4943,7 @@ const css = `
 .mm .col .ce.dg{background:#f8fafc}
 .mm .col .ce.sg{color:var(--em);font-size:30px}
 .mm .col .ln{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px;margin:3px 0}
+.mm .col .ce.an.pd{height:72px;position:relative;padding:0;overflow:hidden;background:#fff}.mm .col .ce.an.pd .dgt{position:absolute;top:1px;inset-inline-start:4px;font-size:20px;font-weight:900;color:var(--em2);z-index:2;pointer-events:none}
 .mm .col .an{background:#ecfdf5;border:2px dashed #6ee7b7;color:var(--em2)}
 .mm .col .an.act{border-style:solid;border-color:var(--em);box-shadow:0 0 0 3px rgba(5,150,105,.2)}
 .mm .col .an.bad{background:#fee2e2;border-color:#f87171;color:#b91c1c}.mm .col .an.good{background:#bbf7d0;border-color:#16a34a;color:#166534}
@@ -5063,6 +5064,7 @@ M.views.math = () => {
     h('div', { class: 'grid' },
       ...[['add', 'c-add', 'جمع بسيط وبحمل وعمودي', 'Simple, retenue, posée'], ['sub', 'c-sub', 'بسيط وباستلاف وعمودي', 'Simple, emprunt, posée'], ['mul', 'c-mul', 'جداول وضرب عمودي', 'Tables, posée, mental'], ['div', 'c-div', 'تامة وبباقٍ ومطوّلة', 'Exacte, reste, posée'], ['mental', 'c-mental', 'سرعة وحيل ذهنية', 'Vitesse et astuces']].map(([op, c, sa, sf]) =>
         h('button', { class: 'tile ' + c, type: 'button', onclick: () => M.go('mathMod', { op }) }, h('span', { class: 'ic' }, IC[op]), h('b', null, modName(op)), h('small', null, T(sa, sf)))),
+      h('button', { class: 'tile c-learn', type: 'button', onclick: () => M.go('mathLearn') }, h('span', { class: 'ic' }, '📖'), h('b', null, T('تعلّم', 'Apprendre')), h('small', null, T('دروس مبسّطة وأمثلة محلولة', 'Leçons simples et exemples résolus'))),
       h('button', { class: 'tile c-res', type: 'button', onclick: () => M.go('mathRes') }, h('span', { class: 'ic' }, '📊'), h('b', null, T('نتائجي', 'Mes résultats')), h('small', null, T('الإحصائيات والسجل', 'Statistiques et historique'))),
       h('button', { class: 'tile c-lv', type: 'button', onclick: () => M.go('mathLevels') }, h('span', { class: 'ic' }, '🗺️'), h('b', null, T('مستوياتي', 'Mes niveaux')), h('small', null, T('عشرة مستويات متدرّجة', 'Dix niveaux progressifs'))),
       h('button', { class: 'tile c-rw', type: 'button', onclick: () => M.go('mathAch') }, h('span', { class: 'ic' }, '🏅'), h('b', null, T('مكافآتي', 'Mes récompenses')), h('small', null, T('نجوم وأوسمة وشهادات', 'Étoiles, badges, certificats')))),
@@ -5081,7 +5083,7 @@ M.views.mathMod = ({ op } = {}) => {
   ensureCss(); op = op || 'add'; M.setTitle(modName(op)); const r = h('div', { class: 'screen' }), box = wrap(), types = MC.MODULES[op] || [];
   const sel = M.mathSel = M.mathSel || {}; sel.d = sel.d || 2; sel.n = sel.n || MC.cfg().n; sel.tbl = sel.tbl || 0;
   const cur = types.find(t => t.id === sel.t && sel.op === op);
-  box.append(head(IC[op] + ' ' + modName(op)), langBar(), h('div', { class: 'muted', style: { marginBottom: '8px' } }, T('اختر نوع التدريب', 'Choisis le type d\'exercice')));
+  box.append(head(IC[op] + ' ' + modName(op)), langBar(), LESSONS[op] ? h('button', { class: 'btn2 b-soft', type: 'button', style: { width: '100%', marginBottom: '8px' }, onclick: () => M.go('mathLearn', { k: op }) }, '📖 ' + T('اقرأ الدرس أولًا', 'Lis d\'abord la leçon')) : null, h('div', { class: 'muted', style: { marginBottom: '8px' } }, T('اختر نوع التدريب', 'Choisis le type d\'exercice')));
   types.forEach(t => box.append(h('button', { class: 'tile c-' + op, type: 'button', style: { width: '100%', minHeight: '0', flexDirection: 'row', alignItems: 'center', marginBottom: '8px', outline: cur === t ? '3px solid #059669' : 'none' }, onclick: () => { sel.t = t.id; sel.op = op; M.rerender(); } }, h('span', { class: 'ic' }, t.ic), h('b', { style: { flex: 1 } }, T(t.ar, t.fr)), h('span', null, cur === t ? '✓' : ''))));
   if (cur) {
     const cfg = MC.cfg();
@@ -5153,6 +5155,7 @@ M.views.mathPlay = () => {
   const mode = () => (getMode() === 'col' && !(q.kind === 'vertical' && ['add', 'sub', 'mul'].includes(q.op))) ? 'hw' : getMode();
   const dsp = s => MC.numStr(s, st);
   /* لوحة العمليات */
+  const colPads = [], hwNote = h('div', { class: 'hwnote' }, ''); const cellsMode = q.kind === 'vertical';
   const fieldEls = []; const upd = () => fieldEls.forEach((e, i) => { e.set(dsp(X.f[i])); e.act(X.act === i && X.st === 'ask'); });
   const board = h('div', { class: 'board' }, h('span', { class: 'opname' }, (IC[q.op] || '🧩') + ' ' + (q.op === 'custom' ? T('سؤال من المعلّم', 'Question du maître') : modName(q.op === 'mix' ? 'mix' : q.op))));
   const nums = q.nums || [], sym = MC.SYM[q.op] || '';
@@ -5163,10 +5166,15 @@ M.views.mathPlay = () => {
     for (let c = 0; c < W; c++) { const k = W - 1 - c; if (c === 0) g.append(h('div', { class: 'lb', style: { background: 'transparent' } }, ' ')); else { const sty = st === 'ar' ? 'ar' : 'fr', lab = MC.PLACE[sty][k - 0 - 0 > 5 ? 5 : k], col = MC.PLACE.col[k > 5 ? 5 : k]; g.append(h('div', { class: 'lb', style: { background: col } }, lab)); } }
     nums.forEach((n, ri) => { const s = String(n); for (let c = 0; c < W; c++) { const idx = c - (W - s.length); if (c === 0 && ri > 0) g.append(h('div', { class: 'ce sg' }, sym)); else g.append(h('div', { class: 'ce' + (idx >= 0 ? ' dg' : '') }, idx >= 0 ? s[idx] : '')); } });
     g.append(h('div', { class: 'ln' }));
-    if (!colMode) { const cells = []; g.append(h('div', { class: 'ce' }, '')); for (let c = 1; c < W; c++) { const cell = h('div', { class: 'ce an' }, ''); cells.push(cell); g.append(cell); }
-      fieldEls.push({ set: txt => { const n = txt.length; cells.forEach((cl, i) => { const idx = i - (cells.length - n); cl.textContent = idx >= 0 ? txt[idx] : ''; }); }, act: on => cells.forEach((cl, i) => cl.classList.toggle('act', on && i === cells.length - 1)), mark: (c, on) => cells.forEach(cl => cl.classList.toggle(c, on)) }); }
+    const nA = W - 1; if (!X.cells || X.cells.q !== X.i || X.cells.length !== nA) { X.cells = Object.assign(Array(nA).fill(''), { q: X.i }); X.sel = nA - 1; }
+    const cells = []; g.append(h('div', { class: 'ce' }, ''));
+    for (let i = 0; i < nA; i++) {
+      let dgt = null, pad = null; const cell = h('div', { class: 'ce an' + (colMode ? ' pd' : ''), onclick: () => { if (locked()) return; X.sel = i; upd(); } });
+      if (colMode) { dgt = h('span', { class: 'dgt' }, ''); pad = M.hwPad({ lang: () => st === 'ar' ? 'ar' : 'fr', height: 72, delay: 260, hint: '', onRecognize: () => { if (locked()) return; X.sel = i; const res = M.hw.recognizeOne(pad.strokes(), st === 'ar' ? 'ar' : 'fr'); X.cells[i] = String(res.d); upd(); hwNote.className = 'hwnote' + (res.conf < .6 ? ' warn' : ''); hwNote.textContent = res.conf < .6 ? T('هل هو ', 'Est-ce un ') + dsp(String(res.d)) + ' ؟ ' + T('أعد الكتابة إن لم يكن', 'Réécris sinon') : ''; }, onClear: () => { X.cells[i] = ''; upd(); } }); colPads[i] = pad; cell.append(dgt, pad.el); }
+      cells.push({ cell, dgt }); g.append(cell);
+    }
+    fieldEls.push({ set: () => cells.forEach(({ cell, dgt }, i) => { const t = dsp(X.cells[i]); if (dgt) dgt.textContent = t; else cell.textContent = t; }), act: on => cells.forEach(({ cell }, i) => cell.classList.toggle('act', on && i === X.sel)), mark: (c, on) => cells.forEach(({ cell }) => cell.classList.toggle(c, on)) });
     board.append(g);
-    if (colMode) board.append(h('div', { id: 'colholder' }));
   } else {
     const txt = q.kind === 'divlong' ? `${nums[0]} ÷ ${nums[1]}` : (q.expr || '') + (q.op === 'custom' ? '' : '');
     board.append(h('div', { class: 'big' + (txt.length > 16 ? ' sm' : '') }, q.kind === 'custom' ? txt + ' = ?' : txt + ' = ?'));
@@ -5186,22 +5194,16 @@ M.views.mathPlay = () => {
   const effM = colMode ? 'col' : mode() === 'hw' ? 'hw' : 'key';
   mdef.forEach(([k, l]) => modes.append(h('button', { type: 'button', class: effM === k ? 'on' : '', onclick: () => { if (locked()) return; setMode(k); M.rerender(); } }, l)));
   const kp = () => { const k = h('div', { class: 'kp' }); ['7', '8', '9', '4', '5', '6', '1', '2', '3'].forEach(d => k.append(h('button', { type: 'button', onclick: () => typeD(d) }, dsp(d)))); k.append(h('button', { type: 'button', class: 'fn', onclick: back }, '⌫'), h('button', { type: 'button', onclick: () => typeD('0') }, dsp('0')), h('button', { type: 'button', class: 'fn', onclick: () => { X.act = (X.act + 1) % fields; if (hw) hw.clear(); upd(); }, style: { visibility: fields > 1 ? 'visible' : 'hidden' } }, '⇄')); return k; };
-  const typeD = d => { if (locked()) return; if (X.f[X.act].length < 9) X.f[X.act] += d; upd(); };
-  const back = () => { if (locked()) return; X.f[X.act] = X.f[X.act].slice(0, -1); upd(); };
-  const clearAll = () => { if (locked()) return; X.f = ['', '']; X.act = 0; if (hw) hw.clear(); colVals.fill(''); colEls.forEach(e => e && (e.textContent = '')); colPads.forEach(p => p && p.clear()); upd(); feedback(null); hwNote.textContent = ''; };
-  const hwNote = h('div', { class: 'hwnote' }, '');
-  const colVals = [], colEls = [], colPads = [];
+  const cellsVal = () => { const a = X.cells, f = a.findIndex(c => c !== ''); if (f < 0) return ''; const t = a.slice(f); return t.includes('') ? null : t.join(''); };
+  const typeD = d => { if (locked()) return; if (cellsMode) { X.cells[X.sel] = d; if (X.sel > 0) X.sel--; } else if (X.f[X.act].length < 9) X.f[X.act] += d; upd(); };
+  const back = () => { if (locked()) return; if (cellsMode) { if (X.cells[X.sel] === '' && X.sel < X.cells.length - 1) X.sel++; X.cells[X.sel] = ''; } else X.f[X.act] = X.f[X.act].slice(0, -1); upd(); };
+  const resetAns = () => { X.f = ['', '']; X.act = 0; if (X.cells) { X.cells.fill(''); X.sel = X.cells.length - 1; } if (hw) hw.clear(); colPads.forEach(p => p && p.clear()); hwNote.textContent = ''; upd(); };
+  const clearAll = () => { if (locked()) return; resetAns(); feedback(null); };
   if (mode() === 'hw' && !colMode) {
-    hw = M.hwPad({ lang: () => st === 'ar' ? 'ar' : 'fr', hint: T('اكتب الجواب هنا بإصبعك', 'Écris ta réponse ici avec le doigt'), height: 170, onRecognize: res => { if (locked()) return; X.f[X.act] = res.text.slice(0, 9); upd(); const low = res.conf < .6; hwNote.className = 'hwnote' + (low ? ' warn' : ''); hwNote.textContent = (res.text ? T('تعرّفتُ على: ', 'J\'ai reconnu : ') + dsp(res.text) : T('لم أتعرّف على شيء، أعد الكتابة', 'Rien reconnu, réécris')) + (low && res.text ? ' — ' + T('هل هذا ما كتبته؟ صحّحه بلوحة الأرقام إن لزم', 'est-ce bien ça ? corrige avec le clavier si besoin') : ''); } });
-    area.append(hw.el, hwNote, h('div', { class: 'row', style: { gap: '6px' } }, h('button', { class: 'btn2 b-soft', type: 'button', style: { flex: 1 }, onclick: () => { if (hw) hw.clear(); X.f[X.act] = ''; upd(); hwNote.textContent = ''; } }, '🧽 ' + T('امسح الكتابة', 'Effacer le dessin')), h('button', { class: 'btn2 b-soft', type: 'button', style: { flex: 1 }, onclick: () => { const d = area.querySelector('.kp'); if (d) d.remove(); else area.append(kp()); done(area, st); } }, '⌨️ ' + T('صحّح بالأرقام', 'Corriger au clavier'))));
+    hw = M.hwPad({ lang: () => st === 'ar' ? 'ar' : 'fr', hint: T('اكتب الجواب هنا بإصبعك', 'Écris ta réponse ici avec le doigt'), height: 170, delay: 330, onRecognize: res => { if (locked()) return; if (cellsMode) { const t = res.text.slice(-X.cells.length).split(''); X.cells.fill(''); t.forEach((d, k) => { X.cells[X.cells.length - t.length + k] = d; }); } else X.f[X.act] = res.text.slice(0, 9); upd(); const low = res.conf < .6; hwNote.className = 'hwnote' + (low ? ' warn' : ''); hwNote.textContent = (res.text ? T('تعرّفتُ على: ', 'J\'ai reconnu : ') + dsp(res.text) : T('لم أتعرّف على شيء، أعد الكتابة', 'Rien reconnu, réécris')) + (low && res.text ? ' — ' + T('هل هذا ما كتبته؟ صحّحه بلوحة الأرقام إن لزم', 'est-ce bien ça ? corrige avec le clavier si besoin') : ''); } });
+    area.append(hw.el, hwNote, h('div', { class: 'row', style: { gap: '6px' } }, h('button', { class: 'btn2 b-soft', type: 'button', style: { flex: 1 }, onclick: () => resetAns() }, '🧽 ' + T('امسح الكتابة', 'Effacer le dessin')), h('button', { class: 'btn2 b-soft', type: 'button', style: { flex: 1 }, onclick: () => { const d = area.querySelector('.kp'); if (d) d.remove(); else area.append(kp()); done(area, st); } }, '⌨️ ' + T('صحّح بالأرقام', 'Corriger au clavier'))));
   } else if (colMode) {
-    const holder = board.querySelector('#colholder'), W = Math.max(...nums.map(n => String(n).length), String(q.ans).length) + (q.op === 'mul' ? String(nums[1]).length : 0) + 1, nC = Math.min(W - 1, Math.max(String(q.ans).length + (q.op === 'add' ? 1 : 0), 1));
-    const ncol = Math.min(nC, 9), cg = h('div', { class: 'cols', style: { gridTemplateColumns: `repeat(${ncol}, 1fr)`, maxWidth: '340px', margin: '8px auto 0' } });
-    for (let i = 0; i < ncol; i++) { const dg = h('div', { class: 'dgt' }, ''); const pad = M.hwPad({ lang: () => st === 'ar' ? 'ar' : 'fr', height: 84, delay: 600, hint: '', onRecognize: () => { if (locked()) return; const res = M.hw.recognizeOne(pad.strokes(), st === 'ar' ? 'ar' : 'fr'); colVals[i] = String(res.d); dg.textContent = dsp(String(res.d)); X.f[0] = colVals.join('').replace(/^$/, ''); hwNote.className = 'hwnote' + (res.conf < .6 ? ' warn' : ''); hwNote.textContent = T('الجواب: ', 'Réponse : ') + dsp(colVals.map(v => v == null ? '·' : v).join('')) + (res.conf < .6 ? ' — ' + T('تحقّق من الرقم', 'vérifie ce chiffre') : ''); }, onClear: () => { colVals[i] = ''; dg.textContent = ''; X.f[0] = colVals.join(''); } });
-      colEls[i] = dg; colPads[i] = pad; const cell = h('div', { class: 'colpad', style: { border: '2px solid #6ee7b7', borderRadius: '12px', overflow: 'hidden', background: '#fff' } }, dg, pad.el); cell.firstChild.style.pointerEvents = 'none'; pad.el.style.border = '0'; pad.el.style.borderRadius = '0'; cg.append(cell); }
-    const perCol = []; for (let i = 0; i < ncol; i++) perCol.push(i); colVals.length = ncol; for (let i = 0; i < ncol; i++) colVals[i] = '';
-    (holder || board).append(cg); area.append(hwNote, h('div', { class: 'muted', style: { textAlign: 'center' } }, T('اكتب رقمًا واحدًا في كل عمود: الآحاد في أقصى اليمين', 'Un chiffre par colonne : les unités tout à droite')), h('div', { class: 'row', style: { justifyContent: 'center', gap: '6px', marginTop: '6px' } }, [...Array(ncol)].map((_, i) => h('button', { class: 'btn2 b-soft', type: 'button', style: { padding: '4px 10px' }, onclick: () => colPads[i].clear() }, '🧽 ' + (i + 1)))));
-    X.colMode = true;
+    area.append(hwNote, h('div', { class: 'muted', style: { textAlign: 'center' } }, T('اضغط أي خانة واكتب رقمًا فيها — لا يلزم الترتيب (الآحاد في أقصى اليمين)', 'Touche une case et écris un chiffre — dans n\'importe quel ordre (unités à droite)')), h('div', { class: 'acts' }, h('button', { class: 'btn2 b-soft', type: 'button', onclick: () => { if (locked()) return; const p = colPads[X.sel]; if (p) p.clear(); X.cells[X.sel] = ''; upd(); } }, '🧽 ' + T('امسح الخانة', 'Effacer la case')), h('button', { class: 'btn2 b-soft', type: 'button', onclick: () => { const d = area.querySelector('.kp'); if (d) d.remove(); else area.append(kp()); done(area, st); } }, '⌨️ ' + T('الأرقام', 'Clavier'))));
   } else { area.append(kp()); }
   /* الإجراءات */
   const act = h('div', { class: 'acts' });
@@ -5212,6 +5214,7 @@ M.views.mathPlay = () => {
   const record = (ok, first) => { m.tries++; if (ok) { m.solved++; m.streak++; m.best = Math.max(m.best, m.streak); } else { m.wrong++; m.streak = 0; } const key = q.op === 'custom' ? 'custom' : q.op; const b = m.by[key] = m.by[key] || { ok: 0, n: 0 }; b.n++; if (ok) b.ok++; m.days[dayK()] = (m.days[dayK()] || 0) + 1; };
   function check(timeout) {
     if (X.st !== 'ask') return;
+    if (cellsMode) { const cv = cellsVal(); if (cv === null && !timeout) { M.toast(T('املأ الخانات بلا فراغ بين الأرقام', 'Remplis les cases sans trou entre les chiffres'), 'err'); return; } X.f[0] = cv || ''; }
     const v0 = val(0), v1 = fields === 2 ? val(1) : 0;
     if (!timeout && (isNaN(v0) || (fields === 2 && isNaN(v1)))) { M.toast(T('اكتب الجواب أولًا', 'Écris d\'abord ta réponse'), 'err'); return; }
     const okV = !timeout && v0 === q.ans && (fields < 2 || v1 === q.rem);
@@ -5222,14 +5225,14 @@ M.views.mathPlay = () => {
       swapNext(); clearInterval(tick); auto = setTimeout(() => { if (M.mathX === X && X.st === 'right' && X.i === pts) next(); }, 1600); M.save && M.save(); done(fb, st); return;
     }
     X.streak = 0; const left = X.tmax - X.att;
-    if (!timeout && left > 0) { const dg = MC.diagnose(q, v0); feedback('no', '✗ ' + T(`ليست صحيحة — بقيت ${left} محاولة`, `Pas correct — il te reste ${left} essai(s)`)); if (dg) fb.append(h('div', { class: 'fb hint' }, '💡 ' + T(dg[0], dg[1]))); fieldEls.forEach(e => e.mark('bad', true)); setTimeout(() => { fieldEls.forEach(e => e.mark('bad', false)); }, 700); X.f = ['', '']; X.act = 0; if (hw) hw.clear(); colVals.fill(''); colEls.forEach(e => e && (e.textContent = '')); colPads.forEach(p => p && p.clear()); upd(); done(fb, st); return; }
+    if (!timeout && left > 0) { const dg = MC.diagnose(q, v0); feedback('no', '✗ ' + T(`ليست صحيحة — بقيت ${left} محاولة`, `Pas correct — il te reste ${left} essai(s)`)); if (dg) fb.append(h('div', { class: 'fb hint' }, '💡 ' + T(dg[0], dg[1]))); fieldEls.forEach(e => e.mark('bad', true)); setTimeout(() => { fieldEls.forEach(e => e.mark('bad', false)); }, 700); resetAns(); done(fb, st); return; }
     X.wrong++; X.st = 'wrong'; record(false); X.wrongList.push({ i: X.i, q: q.expr || nums.join(' ' + sym + ' '), ans: q.ans, rem: q.rem }); const dg = timeout ? null : MC.diagnose(q, v0);
     feedback('no', '✗ ' + (timeout ? T('انتهى الوقت! ', 'Temps écoulé ! ') : '') + T('الجواب الصحيح: ', 'La bonne réponse : ') + q.ans + (fields === 2 ? T(' والباقي ', ' reste ') + q.rem : ''));
     if (dg) fb.append(h('div', { class: 'fb hint' }, '💡 ' + T(dg[0], dg[1])));
     fb.append(h('div', { class: 'steps' }, h('b', null, T('كيف نحسب؟', 'Comment calculer ?')), ...MC.explain(q).map(([a, f2], i) => TX(a, f2, { animationDelay: (i * .25) + 's' }))));
     fieldEls.forEach(e => e.mark('bad', true)); swapNext(); clearInterval(tick); M.save && M.save(); done(fb, st);
   }
-  function next() { clearTimeout(auto); X.i++; X.f = ['', '']; X.act = 0; X.att = 0; X.st = 'ask'; if (X.i >= X.n) { finalize(X, m); } M.rerender(); }
+  function next() { clearTimeout(auto); X.i++; X.cells = null; X.f = ['', '']; X.act = 0; X.att = 0; X.st = 'ask'; if (X.i >= X.n) { finalize(X, m); } M.rerender(); }
   if (X.secs) tick = setInterval(() => { if (X.st !== 'ask') return; remain--; showT(); if (remain <= 0) check(true); }, 1000); else tick = setInterval(showT, 1000);
   showT();
   const hint = h('div', { class: 'muted', style: { textAlign: 'center', marginBottom: '6px' } }, X.tmax > 1 ? T(`لديك ${X.tmax} محاولات لكل سؤال`, `${X.tmax} essais par question`) : T('محاولة واحدة لكل سؤال', 'Un seul essai par question'));
@@ -5270,6 +5273,60 @@ function finishView(X, m, r, box) {
       h('div', { class: 'acts' }, h('button', { class: 'btn2 b-soft', type: 'button', onclick: () => { M.mathX = null; M.go('math'); } }, '🏠 ' + T('الرئيسية', 'Accueil')), h('button', { class: 'btn2 b-em', type: 'button', onclick: again }, '🔄 ' + T('إعادة', 'Rejouer')), X.src.k === 'level' && X.src.s < 5 && R.passed ? h('button', { class: 'btn2 b-gold', type: 'button', onclick: nextS }, T('التالية', 'Suivante') + ' ←') : null)));
   r.append(done(box)); return r;
 }
+
+
+/* ---------- تعلّم: دروس مبسّطة بأمثلة محلولة ثم تمارين ---------- */
+const EXQ = {
+  add: { kind: 'vertical', op: 'add', nums: [456, 278], ans: 734 }, sub: { kind: 'vertical', op: 'sub', nums: [502, 267], ans: 235 }, mul: { kind: 'vertical', op: 'mul', nums: [34, 12], ans: 408 },
+  div: { kind: 'divlong', op: 'div', nums: [847, 7], ans: 121, rem: 0 }, rem: { kind: 'divlong', op: 'div', nums: [125, 9], ans: 13, rem: 8 }
+};
+const LESSONS = {
+  place: { ic: '🔟', ar: 'القيمة المكانية', fr: 'La valeur de position', ex: null, tr: 'add.simple', body: [
+    ['كل رقم في العدد له مكان: الآحاد في أقصى اليمين، ثم العشرات، ثم المئات، ثم الآلاف.', 'Chaque chiffre a une place : les unités à droite, puis les dizaines, les centaines, les milliers.'],
+    ['مثال: في العدد 472 → الرقم 2 آحاد (2)، والرقم 7 عشرات (70)، والرقم 4 مئات (400).', 'Exemple : dans 472 → 2 unités (2), 7 dizaines (70), 4 centaines (400).'],
+    ['لذلك نكتب الأعداد تحت بعضها بحيث تقع الآحاد تحت الآحاد والعشرات تحت العشرات.', 'On écrit donc les nombres l\'un sous l\'autre : unités sous unités, dizaines sous dizaines.']], big: 472 },
+  add: { ic: '➕', ar: 'الجمع', fr: 'L\'addition', ex: 'add', tr: 'add.carry', body: [
+    ['ابدأ دائمًا من اليمين (الآحاد) نحو اليسار.', 'Commence toujours par la droite (les unités) vers la gauche.'],
+    ['إذا زاد مجموع العمود عن 9 فاكتب رقم الآحاد منه واحمل العشرة إلى العمود التالي — هذا هو «الحمل».', 'Si la somme d\'une colonne dépasse 9, écris le chiffre des unités et retiens la dizaine pour la colonne suivante : c\'est la « retenue ».']] },
+  sub: { ic: '➖', ar: 'الطرح', fr: 'La soustraction', ex: 'sub', tr: 'sub.borrow', body: [
+    ['اطرح العمود من اليمين إلى اليسار: العلوي ناقص السفلي.', 'Soustrais colonne par colonne de droite à gauche : haut moins bas.'],
+    ['إذا كان الرقم العلوي أصغر فاستلف واحدًا من العمود الذي على يساره، فيصير العلوي أكبر بعشرة.', 'Si le chiffre du haut est plus petit, emprunte 1 à la colonne de gauche : le chiffre du haut gagne 10.'],
+    ['للتحقق: الناتج + العدد المطروح = العدد الأصلي.', 'Pour vérifier : résultat + nombre soustrait = nombre de départ.']] },
+  mul: { ic: '✖️', ar: 'الضرب', fr: 'La multiplication', ex: 'mul', tr: 'mul.table', table: true, body: [
+    ['الضرب جمع متكرر: 4 × 3 = 4 + 4 + 4 = 12، والترتيب لا يغيّر الناتج: 4 × 3 = 3 × 4.', 'La multiplication est une addition répétée : 4 × 3 = 4 + 4 + 4 = 12, et l\'ordre ne change rien : 4 × 3 = 3 × 4.'],
+    ['حيل: ×10 نضيف صفرًا، ×2 هو الضعف، ×5 نصف ×10، ×9 = ×10 ثم نطرح العدد.', 'Astuces : ×10 on ajoute un zéro, ×2 c\'est le double, ×5 la moitié de ×10, ×9 = ×10 moins le nombre.'],
+    ['في الضرب العمودي نضرب في كل رقم من الثاني، ونزيد صفرًا عند كل منزلة أعلى، ثم نجمع النواتج الجزئية.', 'En multiplication posée, on multiplie par chaque chiffre du second, on ajoute un zéro à chaque colonne, puis on additionne les produits partiels.']] },
+  div: { ic: '➗', ar: 'القسمة', fr: 'La division', ex: 'div', ex2: 'rem', tr: 'div.exact', body: [
+    ['القسمة عكس الضرب: 42 ÷ 7 = 6 لأن 6 × 7 = 42.', 'La division est l\'inverse de la multiplication : 42 ÷ 7 = 6 car 6 × 7 = 42.'],
+    ['في القسمة المطوّلة ننزل الأرقام واحدًا واحدًا ونسأل: كم مرة يدخل المقسوم عليه؟', 'En division posée, on abaisse les chiffres un par un et on cherche combien de fois le diviseur entre.'],
+    ['إذا بقي شيء فهو «الباقي» ويجب أن يكون أصغر من المقسوم عليه. التحقق: الخارج × المقسوم عليه + الباقي = المقسوم.', 'S\'il reste quelque chose, c\'est le « reste », toujours plus petit que le diviseur. Vérification : quotient × diviseur + reste = dividende.']] },
+  mental: { ic: '🧠', ar: 'الحساب الذهني', fr: 'Le calcul mental', ex: null, tr: 'mental.mix', body: [
+    ['الضعف: أضف العدد إلى نفسه. النصف: اقسمه على 2.', 'Le double : ajoute le nombre à lui-même. La moitié : divise par 2.'],
+    ['×10 و×100: أضف صفرًا أو صفرين. ×11: العدد × 10 + العدد.', '×10 et ×100 : ajoute un ou deux zéros. ×11 : nombre × 10 + nombre.'],
+    ['المتمّم إلى 100: 100 − 37 = 63 (ما يكمّل 37 إلى 100).', 'Complément à 100 : 100 − 37 = 63 (ce qui complète 37 jusqu\'à 100).'],
+    ['العمليات المركّبة: الأقواس أولًا، ثم الضرب والقسمة، ثم الجمع والطرح.', 'Opérations combinées : parenthèses d\'abord, puis × et ÷, puis + et −.']] }
+};
+const stBoard = q => { const n = q.nums, W = Math.max(...n.map(x => String(x).length), String(q.ans).length) + 1, g = h('div', { class: 'col', style: { gridTemplateColumns: `repeat(${W}, 1fr)` } });
+  for (let c = 0; c < W; c++) { const k = W - 1 - c; g.append(h('div', { class: 'lb', style: { background: c === 0 ? 'transparent' : MC.PLACE.col[Math.min(k, 5)] } }, c === 0 ? ' ' : MC.PLACE.fr[Math.min(k, 5)])); }
+  n.forEach((x, ri) => { const t = String(x); for (let c = 0; c < W; c++) { const i = c - (W - t.length); g.append(c === 0 && ri > 0 ? h('div', { class: 'ce sg' }, MC.SYM[q.op]) : h('div', { class: 'ce' + (i >= 0 ? ' dg' : '') }, i >= 0 ? t[i] : '')); } });
+  g.append(h('div', { class: 'ln' })); const a = String(q.ans); g.append(h('div', { class: 'ce' }, '')); for (let c = 1; c < W; c++) { const i = c - (W - a.length); g.append(h('div', { class: 'ce an good' }, i >= 0 ? a[i] : '')); } return h('div', { class: 'board' }, g); };
+const exBlock = (key, st) => { const q = EXQ[key], wrapx = h('div', { class: 'card' }, h('b', null, '✏️ ' + T('مثال محلول', 'Exemple résolu')));
+  if (q.kind === 'vertical') wrapx.append(stBoard(q)); else wrapx.append(h('div', { class: 'big', style: { direction: 'ltr' } }, q.nums[0] + ' ÷ ' + q.nums[1] + ' = ' + q.ans + (q.rem ? ' (r ' + q.rem + ')' : '')));
+  wrapx.append(h('div', { class: 'steps' }, ...MC.explain(q).map(([a, f], i) => TX(a, f, { animationDelay: (i * .15) + 's' })))); return wrapx; };
+M.views.mathLearn = ({ k } = {}) => {
+  ensureCss(); const r = h('div', { class: 'screen' }), box = wrap(), st = getLang() === 'ar' ? 'ar' : 'fr';
+  if (!k || !LESSONS[k]) {
+    M.setTitle(T('تعلّم', 'Apprendre')); box.append(head('📖 ' + T('تعلّم', 'Apprendre')), langBar(), h('div', { class: 'muted', style: { marginBottom: '8px' } }, T('اقرأ الدرس، شاهد المثال المحلول، ثم تدرّب.', 'Lis la leçon, regarde l\'exemple résolu, puis entraîne-toi.')),
+      h('div', { class: 'grid' }, ...Object.entries(LESSONS).map(([key, L]) => h('button', { class: 'tile c-learn', type: 'button', onclick: () => M.go('mathLearn', { k: key }) }, h('span', { class: 'ic' }, L.ic), h('b', null, T(L.ar, L.fr))))));
+  } else {
+    const L = LESSONS[k]; M.setTitle(T(L.ar, L.fr)); box.append(head(L.ic + ' ' + T(L.ar, L.fr), () => M.go('mathLearn')), langBar(), h('div', { class: 'card' }, ...L.body.map(([a, f]) => TX(a, f, { padding: '6px 0', fontWeight: 700 }))));
+    if (L.big) { const t = String(L.big); box.append(h('div', { class: 'card' }, h('div', { class: 'col', style: { gridTemplateColumns: `repeat(${t.length}, 1fr)`, maxWidth: '260px', direction: 'ltr' } }, ...t.split('').map((_, i) => h('div', { class: 'lb', style: { background: MC.PLACE.col[t.length - 1 - i] } }, MC.PLACE.fr[t.length - 1 - i] + ' · ' + MC.PLACE.ar[t.length - 1 - i])), ...t.split('').map(d => h('div', { class: 'ce dg' }, d)), ...t.split('').map((d, i) => h('div', { class: 'ce', style: { fontSize: '15px' } }, String(+d * Math.pow(10, t.length - 1 - i)))))));  }
+    if (L.ex) box.append(exBlock(L.ex)); if (L.ex2) box.append(exBlock(L.ex2));
+    if (L.table) { const tb = h('div', { class: 'card', style: { overflowX: 'auto' } }, h('b', null, T('جدول الضرب', 'Table de multiplication')), h('table', { style: { direction: 'ltr', textAlign: 'center' } }, h('tbody', null, ...[...Array(10)].map((_, i) => h('tr', null, ...[...Array(10)].map((_, j) => h('td', { style: { textAlign: 'center', fontWeight: (i === j ? 900 : 600), background: i === j ? '#d1fae5' : '', padding: '4px 2px' } }, String((i + 1) * (j + 1))))))))); box.append(tb); }
+    box.append(h('div', { class: 'acts' }, h('button', { class: 'btn2 b-em', type: 'button', onclick: () => startSeries({ k: 'type', id: L.tr, d: 1 }, { n: 5, tries: 3, secs: 0 }) }, '✏️ ' + T('جرّب 5 تمارين', '5 exercices pour essayer')), k !== 'place' ? h('button', { class: 'btn2 b-soft', type: 'button', onclick: () => M.go('mathMod', { op: k }) }, '▶ ' + T('كل التمارين', 'Tous les exercices')) : null));
+  }
+  r.append(done(box, st)); return r;
+};
 
 /* ---------- نتائجي ---------- */
 M.views.mathRes = () => {
@@ -5358,6 +5415,7 @@ async function loadLearners(holder) {
   await Promise.all([worker(), worker(), worker()]); draw();
 }
 
+setTimeout(() => { try { M.hw.forward(new Float32Array(784)); } catch (e) { } }, 2500);
 /* ---------- بطاقات الرئيسية ---------- */
 const _h = M.views.home;
 M.views.home = function () {
