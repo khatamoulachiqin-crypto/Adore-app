@@ -3201,8 +3201,8 @@ addEventListener('online', () => { if (C.cred) C.push(); });
    ملاحظة أمنية: التخزين محلي على الجهاز (لا خادم)؛ تُخزَّن كلمات المرور مُشفَّرة بـ PBKDF2 لا نصاً صريحاً. */
 (() => {
 const KEY = 'minhaj.accounts', enc = new TextEncoder();
-const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب'], ['junior', 'طلاب مجمع المتوسط الأول'], ['qiraat', 'القراءات']];
-const SECOF = { evening: 'evening', math: 'math', mathPlay: 'math', mathMod: 'math', mathLearn: 'math', mathLevels: 'math', mathFree: 'math', mathRes: 'math', mathAch: 'math', mathCert: 'math', junior: 'junior', qiraat: 'qiraat', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
+const SECS = [['quran', 'القرآن الكريم'], ['hadith', 'الحديث'], ['poetry', 'الشعر والمتون المنظومة'], ['library', 'مكتبتي'], ['evening', 'الدروس المسائية'], ['math', 'الحساب'], ['junior', 'طلاب مجمع المتوسط الأول'], ['qiraat', 'القراءات'], ['majalis', 'مجالس البخاري']];
+const SECOF = { majalis: 'majalis', majBook: 'majalis', majLesson: 'majalis', majTest: 'majalis', majReview: 'majalis', evening: 'evening', math: 'math', mathPlay: 'math', mathMod: 'math', mathLearn: 'math', mathLevels: 'math', mathFree: 'math', mathRes: 'math', mathAch: 'math', mathCert: 'math', junior: 'junior', qiraat: 'qiraat', lesson: 'evening', evbook: 'evening', evlesson: 'evening', listen: 'quran', quran: 'quran', quranPick: 'quran', hadith: 'hadith', hadithBook: 'hadith', hadithPick: 'hadith', hadithView: 'hadith', addHadith: 'hadith', poetry: 'poetry', poemBook: 'poetry', poemPick: 'poetry', addPoem: 'poetry', splitVerses: 'poetry', tashkeel: 'poetry', library: 'library', book: 'library', editBook: 'library' };
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 async function pbk(pw, salt) {
@@ -3223,7 +3223,7 @@ M.rank = () => ({ super: 3, admin: 2, teacher: 1 }[M.sr()] || 0);
 M.student = () => M.session && M.session.role === 'student' ? M.A.students.find(s => s.id === M.session.id) : null;
 
 /* ---------- الصلاحيات ---------- */
-M.hiddenSec = k => { const st = M.student(); if (!st || k === 'home') return false; if (k === 'evening' || k === 'math' || k === 'junior') return !(st.secs && st.secs[k] === true); return st.secs && st.secs[k] === false; };
+M.hiddenSec = k => { const st = M.student(); if (!st || k === 'home') return false; if (k === 'evening' || k === 'math' || k === 'junior' || k === 'majalis') return !(st.secs && st.secs[k] === true); return st.secs && st.secs[k] === false; };
 const _go = M.go;
 M.go = (name, params, noHist) => {
   const st = M.student();
@@ -3304,6 +3304,7 @@ M.syncRoster = list => {
   const keep = M.A.students.filter(s => !s.cloud || ids.has(s.id)); if (keep.length !== M.A.students.length) { M.A.students = keep; ch = true; }
   if (ch) saveA(); return ch;
 };
+M.saveAccounts = saveA;
 const cloudErr = e => e && e.net ? 'يلزم اتصال بالإنترنت' : (e && e.setup ? 'قاعدة البيانات غير مهيّأة بعد' : (e && e.message) || 'حدث خطأ');
 M.afterWipe = () => { const st = M.student(); M.S.user = { name: st ? st.name : (M.A.admin.name || 'المدير'), created: Date.now(), photo: null }; M.save(true); M.applyTheme(); M.go('home'); };
 async function studentLogin(st, pw) {
@@ -3501,6 +3502,7 @@ M.views.adminStudent = ({ id }) => {
     secCard('math', 'الحساب (تمارين الجمع والطرح والضرب والقسمة)', null),
     secCard('qiraat', 'القراءات (متون القراءات)', null),
     secCard('junior', 'طلاب مجمع المتوسط الأول (دروس المدرّس لهم)', null),
+    secCard('majalis', 'مجالس البخاري (نظام تعليمي: مستويات ومواد ودروس وحفظ ومراجعة)', null),
     h('div', { class: 'row wrap', style: { gap: '8px' } }, M.btn('حفظ', save, { cls: 'gold', icon: 'check' }),
       isNew ? null : M.btn('تصفير تقدّم الطالب', async () => { if (await M.confirm('سيُحذف كل محفوظ هذا الطالب وتقدّمه. متابعة؟', 'تصفير', true)) { if (M.cloudAdmin && st.cloud) { try { await M.cloud.rpc('mj_admin_reset_state', { p_pw: M._apw, p_id: st.id }); delete M.cstats[st.id]; } catch (e) { return M.toast(cloudErr(e), 'err'); } } try { localStorage.removeItem(sKey(st.id)); } catch (e) { } M.toast('تم التصفير', 'ok'); } }, { cls: 'soft' }),
       isNew ? null : M.btn('حذف الحساب', async () => { if (await M.confirm('حذف حساب «' + st.name + '» وكل بياناته نهائياً؟', 'حذف', true)) { if (M.cloudAdmin && st.cloud) { try { await M.cloud.rpc('mj_admin_delete_student', { p_pw: M._apw, p_id: st.id }); delete M.cstats[st.id]; } catch (e) { return M.toast(cloudErr(e), 'err'); } } M.A.students = M.A.students.filter(s => s.id !== st.id); try { localStorage.removeItem(sKey(st.id)); } catch (e) { } saveA(); M.go('adminHome'); } }, { cls: 'danger', icon: 'trash' })));
@@ -5433,6 +5435,410 @@ M.views.home = function () {
   } catch (e) { }
   return r;
 };
+})();
+
+'use strict';
+/* MINHAJ — «مجالس البخاري · Majalis Al-Boukhary»: نظام تعليمي فرعي داخل التطبيق (لا تطبيق منفصل).
+   - المشاركة = secs.majalis في حساب الطالب (يضبطها المدير). لا حسابات جديدة ولا تغيير في المعرّفات.
+   - المنهج (مستويات/مواد/كتب/دروس/مدرسون) وتخصيص كل طالب: جداول مستقلة في السحابة (cloud/setup6.sql) مع نسخة محلية تعمل بلا إنترنت.
+   - تقدّم الطالب (تكرارات، اختبارات، مراجعات) في حالته M.S.maj فيصل المدرّس عبر المزامنة القائمة. لا حذف: الإخفاء فقط. */
+(() => {
+const T2 = (a, f) => M.lang === 'fr' ? f : a;
+const DAY = 864e5, uid = () => 'g' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const LV = [['m0a', 'التمهيدي الأول', 'Préparatoire 1'], ['m0b', 'التمهيدي الثاني', 'Préparatoire 2'], ['m1', 'المستوى الأول', 'Niveau 1'], ['m2', 'المستوى الثاني', 'Niveau 2'], ['m3', 'المستوى الثالث', 'Niveau 3'], ['m4', 'المستوى الرابع', 'Niveau 4'], ['m5', 'المستوى الخامس', 'Niveau 5'], ['m6', 'المستوى السادس', 'Niveau 6']];
+const lvName = id => { const l = LV.find(x => x[0] === id); return l ? T2(l[1], l[2]) : '—'; };
+const TOLS = { strict: ['دقيق', 'Précis'], mid: ['متوسط', 'Moyen'], lenient: ['متسامح', 'Tolérant'] };
+const KINDS = { memo: ['اختبار الحفظ', 'Test de mémoire', '🧩'], write: ['اختبار الكتابة', 'Test d\'écriture', '✍️'], mic: ['التسميع بالميكروفون', 'Récitation au micro', '🎙️'], count: ['اختبار العداد', 'Test chronométré', '⏱️'] };
+const REVD = [1, 3, 7, 30];
+
+/* ---------- المخزن ---------- */
+const KEY = 'minhaj.majalis';
+const DS = { cfg: { subjects: [], books: [], lessons: [], teachers: [], levelOff: {} }, stu: {}, noSql: false, off: false };
+const normCfg = c => { const o = Object.assign({ subjects: [], books: [], lessons: [], teachers: [], levelOff: {} }, c || {}); ['subjects', 'books', 'lessons', 'teachers'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.levelOff = o.levelOff || {}; return o; };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { DS.cfg = normCfg(o.cfg); DS.stu = o.stu || {}; } } catch (e) { }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ cfg: DS.cfg, stu: DS.stu })); } catch (e) { M.toast('تعذّر الحفظ المحلي', 'err'); } };
+const DEFS = () => ({ level: '', subjects: [], books: [], mode: 'seq', open: [], current: '', reps: 20, req: ['write'], pass: { memo: 70, write: 70, mic: 70, count: 70, rev: 70 }, tol: 'mid', countSecs: 0, needApproval: false, notes: [], approved: {}, retake: {} });
+const stuOf = id => { const o = DS.stu[id] || {}, d = DEFS(); return Object.assign(d, o, { pass: Object.assign(d.pass, o.pass || {}), req: (o.req && o.req.length ? o.req : d.req), approved: o.approved || {}, retake: o.retake || {}, notes: o.notes || [] }); };
+const isStaff = () => !!(M.session && M.session.role === 'admin');
+const isAdm = () => isStaff() && M.sr() !== 'teacher';
+const me = () => M.student && M.student();
+const part = () => isStaff() || !!(me() && me().secs && me().secs.majalis === true);
+const cloudStaff = () => !!(M.cloudAdmin && M._apw && M.cloud && M.cloud.rpc);
+const cloudStu = () => { const c = M.cloud && M.cloud.cred; return c && c.who && c.who !== 'admin' ? c : null; };
+const rpc = (fn, a) => M.cloud.rpc(fn, a);
+const errMsg = e => e && e.setup ? 'شغّل ملف cloud/setup6.sql في Supabase أولًا' : e && e.net ? 'يلزم اتصال بالإنترنت' : (e && e.message) || 'تعذّر الحفظ';
+let syncing = null;
+const sync = () => syncing || (syncing = (async () => {
+  try {
+    if (cloudStaff()) {
+      const d = await rpc('mj_maj_admin_get', { p_pw: M._apw }); if (!d) return false; DS.noSql = false;
+      const sc = d.cfg || {};
+      if (Object.keys(sc).length) { DS.cfg = normCfg(sc); DS.stu = d.stu || {}; persist(); }
+      else if (DS.cfg.lessons.length || DS.cfg.books.length) { if (d.rank >= 2) await rpc('mj_maj_save_cfg', { p_pw: M._apw, p_cfg: DS.cfg }).catch(() => { }); }
+      else DS.stu = d.stu || DS.stu;
+      return true;
+    }
+    const c = cloudStu();
+    if (c) {
+      const d = await rpc('mj_maj_me', { p_who: c.who, p_pw: c.pw }); if (!d) return false; DS.noSql = false;
+      if (d.on === false) { DS.off = true; return true; } DS.off = false;
+      DS.cfg = normCfg(d.cfg); DS.stu = Object.assign({}, DS.stu, { [c.who]: d.stu || {} }); persist(); return true;
+    }
+  } catch (e) { if (e && e.setup) DS.noSql = true; return false; }
+  finally { setTimeout(() => { syncing = null; }, 4000); }
+  return false;
+})());
+const saveCfg = async () => { DS.cfg.updated = Date.now(); persist(); if (!cloudStaff() || !isAdm()) return true; try { const r = await rpc('mj_maj_save_cfg', { p_pw: M._apw, p_cfg: DS.cfg }); if (r !== 'ok') { M.toast('رُفض الحفظ في السحابة: ' + r, 'err'); return false; } return true; } catch (e) { M.toast(errMsg(e), 'err'); return false; } };
+const saveStu = async id => { persist(); if (!cloudStaff()) return true; try { const r = await rpc('mj_maj_save_stu', { p_pw: M._apw, p_id: id, p_data: DS.stu[id] }); if (r !== 'ok') { M.toast('رُفض الحفظ في السحابة: ' + r, 'err'); return false; } return true; } catch (e) { M.toast(errMsg(e), 'err'); return false; } };
+
+/* ---------- ملفات الدروس (PDF/صور/صوت): السحابة + نسخة محلية IndexedDB ---------- */
+const MEM = {};
+const idb = () => new Promise((res, rej) => { try { const q = indexedDB.open('minhaj-maj', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } });
+const idbPut = async (k, v) => { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = res; t.onerror = rej; }); } catch (e) { } };
+const idbGet = async k => { try { const d = await idb(); return await new Promise((res, rej) => { const t = d.transaction('f').objectStore('f').get(k); t.onsuccess = () => res(t.result); t.onerror = rej; }); } catch (e) { return null; } };
+const readURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+const FL = {
+  async put(file) {
+    if (file.size > 8 * 1024 * 1024) throw new Error('الملف أكبر من 8 ميغابايت');
+    const kind = /^audio/.test(file.type) ? 'audio' : /pdf/.test(file.type) ? 'pdf' : /^image/.test(file.type) ? 'img' : 'file', id = 'f' + uid(), data = await readURL(file);
+    if (cloudStaff() && isAdm()) { const r = await rpc('mj_maj_file_put', { p_pw: M._apw, p_id: id, p_name: file.name, p_kind: kind, p_data: data }); if (r !== 'ok') throw new Error('رُفض رفع الملف (' + r + ')'); }
+    MEM[id] = { data, name: file.name, kind }; await idbPut(id, MEM[id]); return { id, name: file.name, kind };
+  },
+  async get(id) {
+    if (!id) return null; if (MEM[id]) return MEM[id];
+    const l = await idbGet(id); if (l) { MEM[id] = l; return l; }
+    try { const c = cloudStu(); let r = null; if (c) r = await rpc('mj_maj_file_get', { p_who: c.who, p_pw: c.pw, p_id: id }); else if (cloudStaff()) r = await rpc('mj_maj_file_get', { p_who: 'staff', p_pw: M._apw, p_id: id });
+      if (r && r.data) { MEM[id] = { data: r.data, name: r.name, kind: r.kind }; await idbPut(id, MEM[id]); return MEM[id]; } } catch (e) { }
+    return null;
+  }
+};
+const openFile = async (id, name) => { const f = await FL.get(id); if (!f) { M.toast('الملف غير متاح (يلزم اتصال أو لم يُرفع)', 'err'); return; } try { const b = await (await fetch(f.data)).blob(), u = URL.createObjectURL(b);
+  if (M.cap && M.cap.dl && f.kind === 'pdf') { await M.cap.dl.save({ filename: name || f.name || 'file.pdf', data: b }); M.toast('حُفظ الملف — افتحه من مدير الملفات', 'ok'); return; }
+  const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; if (f.kind === 'pdf') a.download = name || f.name || 'file.pdf'; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 4000); } catch (e) { M.toast('تعذّر فتح الملف', 'err'); } };
+
+/* ---------- المنهج: استعلامات ---------- */
+const bookOf = id => DS.cfg.books.find(b => b.id === id), subjOf = id => DS.cfg.subjects.find(s => s.id === id), lesOf = id => DS.cfg.lessons.find(l => l.id === id);
+const lessonsOf = bid => DS.cfg.lessons.filter(l => l.book === bid && !l.off).sort((a, b) => (a.order || 0) - (b.order || 0));
+const teacherName = id => { const t = DS.cfg.teachers.find(x => x.id === id); return t ? t.name : ''; };
+const PR = () => (M.S.maj = M.S.maj || { l: {} });
+const rec = lid => { const P = PR(); P.l = P.l || {}; return (P.l[lid] = Object.assign({ reps: 0, log: [], seen: 0, read: 0, listen: 0, tests: [], done: false, doneAt: 0, srs: null }, P.l[lid] || {})); };
+const recPeek = lid => (PR().l || {})[lid] || null;
+const need = s => Math.max(1, +s.reps || 20);
+const passedSet = (lid, s, r) => { r = r || rec(lid); const since = s.retake[lid] || 0, o = {}; (r.tests || []).forEach(t => { if (t.ok && t.t > since && !t.rev) o[t.k] = Math.max(o[t.k] || 0, t.score); }); return o; };
+const isDone = (lid, s, r) => { r = r || recPeek(lid); return !!(r && r.done && r.doneAt > (s.retake[lid] || 0)); };
+const isComplete = (lid, s) => isDone(lid, s) && (!s.needApproval || !!s.approved[lid]);
+/* حالات الدروس المتاحة للطالب */
+const plan = s => {
+  const out = [], st = {}; const books = (s.books || []).map(bookOf).filter(b => b && !b.off && (!s.subjects.length || s.subjects.includes(b.subject)));
+  books.forEach(b => { let open = true; lessonsOf(b.id).forEach(l => {
+    if (s.mode === 'manual') { if (!(s.open || []).includes(l.id)) return; st[l.id] = isComplete(l.id, s) ? 'done' : isDone(l.id, s) ? 'pending' : 'open'; out.push(l); return; }
+    if (isComplete(l.id, s)) st[l.id] = 'done'; else if (open) { st[l.id] = isDone(l.id, s) ? 'pending' : 'open'; open = false; } else st[l.id] = 'locked'; out.push(l); }); });
+  const cur = (s.current && st[s.current] && st[s.current] !== 'locked' && st[s.current] !== 'done') ? s.current : (out.find(l => st[l.id] === 'open') || {}).id || '';
+  return { books, lessons: out, st, cur };
+};
+const dueList = s => plan(s).lessons.filter(l => { const r = recPeek(l.id); return r && r.srs && !r.srs.done && r.srs.due <= Date.now(); });
+
+/* ---------- المقارنة بتسامح ذكي ---------- */
+const dedupe = t => { const w = String(t || '').split(/\s+/).filter(Boolean), o = []; w.forEach(x => { if (o.length && o[o.length - 1] === x) return; if (o.length >= 2 && o[o.length - 2] === x && o.length >= 3 && o[o.length - 3] === o[o.length - 1]) return; o.push(x); }); return o.join(' '); };
+const WT = { strict: { close: .5, sub: 0, ins: .5, forgive: 0 }, mid: { close: .85, sub: .1, ins: .25, forgive: 0 }, lenient: { close: 1, sub: .3, ins: 0, forgive: .15 } };
+const evalCmp = (ref, spoken, tol, quran, speech) => {
+  let sp = speech ? dedupe(M.cleanSpeech ? M.cleanSpeech(spoken) : spoken) : String(spoken || ''); if (quran) tol = 'strict';
+  const c = M.compare(ref, sp), w = WT[tol] || WT.mid, n = c.n || 1; if (c.conf === 'none') return { score: 0, cmp: c, cnt: c.cnt, none: true, tol, quran };
+  const dels = c.cnt.del, fg = speech ? Math.min(dels, Math.floor(n * w.forgive)) : 0;
+  let pts = c.cnt.ok + w.close * c.cnt.close + w.sub * c.cnt.sub + fg - w.ins * c.cnt.ins; if (quran) pts = c.cnt.ok - .5 * c.cnt.ins;
+  const sc = Math.round(Math.max(0, Math.min(1, pts / n)) * 100);
+  return { score: sc, cmp: c, cnt: c.cnt, tol, quran, forgiven: fg, needsTeacher: !!(quran && (c.cnt.close || c.cnt.sub || c.conf === 'low')), conf: c.conf };
+};
+const pctOf = v => Math.round(v);
+const thr = (s, k) => (s.pass && s.pass[k]) || 70;
+
+/* ---------- التصميم ---------- */
+const css = `
+.ma{--em:#047857;--em2:#065f46;--emL:#d1fae5;--gold:#c9970b;--goldL:#fef3c7;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;background:#f6faf7;color:var(--ink);border-radius:22px;padding:12px 12px 20px;max-width:760px;margin:0 auto;font-family:Cairo,Tajawal,inherit;line-height:1.6}
+.ma[dir=ltr]{font-family:Cairo,Tajawal,system-ui,sans-serif}
+.ma *{box-sizing:border-box}.ma h2,.ma h3{margin:0;color:var(--ink)}
+.ma .hero{background:linear-gradient(135deg,#047857 0%,#065f46 70%);color:#fff;border-radius:22px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;border:2px solid #e8c25a}
+.ma .hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 10%,rgba(232,194,90,.35),transparent 40%),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 10px,transparent 10px 20px)}
+.ma .hero>*{position:relative}.ma .hero h2,.ma .hero div,.ma .hero b{color:#fff}.ma .hero .sub{color:#fde68a;font-weight:800}
+.ma .bis{text-align:center;color:#fde68a;font-weight:900;font-size:15px;margin-bottom:4px}
+.ma .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.ma .card.gold{border:2px solid #e8c25a;background:#fffdf5}
+.ma .row{display:flex;align-items:center;gap:8px}.ma .wrap{flex-wrap:wrap}.ma .grow{flex:1}
+.ma .muted{color:var(--mut);font-size:13px}
+.ma .btn2{border:0;border-radius:16px;padding:12px 16px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s;min-height:48px}
+.ma .btn2:active{transform:scale(.96)}.ma .btn2:disabled{opacity:.5}
+.ma .b-em{background:var(--em);color:#fff;box-shadow:0 4px 12px rgba(4,120,87,.3)}.ma .b-gold{background:linear-gradient(135deg,#f0c43f,#c9970b);color:#3b2a00}
+.ma .b-soft{background:#fff;color:var(--ink);border:1px solid var(--line)}.ma .b-red{background:#fee2e2;color:#991b1b}.ma .b-big{width:100%;font-size:18px;padding:15px}.ma .b-sm{padding:6px 10px;min-height:34px;font-size:13px;border-radius:12px}
+.ma .bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.ma .bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#047857);border-radius:99px;transition:width .4s}
+.ma .hero .bar{background:rgba(255,255,255,.25)}.ma .hero .bar i{background:linear-gradient(90deg,#fde68a,#e8c25a)}
+.ma .chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}.ma .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}.ma .chip.on{border-color:var(--em);background:var(--emL);color:var(--em2)}
+.ma .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}.ma .tabs button{flex:0 0 auto}
+.ma .li{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;background:#fff;cursor:pointer;width:100%;text-align:start;font-family:inherit;color:var(--ink);font-size:15px}
+.ma .li.lock{opacity:.5;cursor:not-allowed}.ma .li.cur{border:2px solid #e8c25a;background:#fffdf5}.ma .li .ic{font-size:24px}
+.ma .step{border:1px solid var(--line);border-radius:18px;background:#fff;margin-bottom:12px;overflow:hidden}.ma .step>.h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#ecfdf5;font-weight:900}
+.ma .step>.h .n{width:30px;height:30px;border-radius:50%;background:var(--em);color:#fff;display:flex;align-items:center;justify-content:center}.ma .step.ok>.h .n{background:#c9970b}.ma .step>.b{padding:14px}
+.ma .txt{font-size:26px;line-height:2.1;text-align:center;padding:8px;direction:rtl}.ma .txt.quran{font-family:'Amiri Quran','Amiri',serif;font-size:30px}
+.ma .ring{width:150px;height:150px;border-radius:50%;margin:6px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:36px;color:var(--em2)}
+.ma .ring small{font-size:13px;color:var(--mut)}
+.ma textarea,.ma input,.ma select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.ma textarea{min-height:140px;direction:rtl;font-size:22px}.ma label{font-size:13px;font-weight:800;color:var(--mut);display:block;margin:8px 0 3px}
+.ma input.cz{display:inline-block;width:auto;min-width:56px;padding:2px 6px;font-size:22px;border-radius:8px;border:2px dashed #c9970b;text-align:center;margin:0 2px}
+.ma input.cz.ok{border:2px solid #16a34a;background:#dcfce7}.ma input.cz.no{border:2px solid #dc2626;background:#fee2e2}
+.ma table{width:100%;border-collapse:collapse;font-size:13.5px}.ma th,.ma td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.ma th{color:var(--mut);font-size:12px}
+.ma .fb{border-radius:14px;padding:10px 12px;font-weight:800;margin:8px 0}.ma .fb.ok{background:#dcfce7;color:#166534}.ma .fb.no{background:#fee2e2;color:#991b1b}.ma .fb.w{background:#fef9c3;color:#854d0e}
+.ma .score{font-size:56px;font-weight:900;text-align:center;color:var(--em2)}.ma .score.bad{color:#b91c1c}
+.ma .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:8px 0}.ma .kv div{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center}.ma .kv b{display:block;font-size:20px}.ma .kv small{color:var(--mut);font-size:12px}
+.ma .recitebox .mic{width:104px!important;height:104px!important}
+.ma .tg{position:relative;width:54px;height:30px;border-radius:99px;background:#cbd5e1;border:0;cursor:pointer;flex:0 0 auto}.ma .tg i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.ma .tg.on{background:var(--em)}.ma .tg.on i{inset-inline-start:27px}
+`;
+const ensureCss = () => { if (!document.getElementById('ma-css')) { const s = document.createElement('style'); s.id = 'ma-css'; s.textContent = css; document.head.appendChild(s); } };
+const wrap = () => h('div', { class: 'ma', dir: M.lang === 'fr' ? 'ltr' : 'rtl' });
+const head = (title, back) => h('div', { class: 'row', style: { marginBottom: '10px' } }, h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: back || (() => M.go('majalis')) }, M.lang === 'fr' ? '←' : '→'), h('h2', { class: 'grow' }, title));
+const bar = p => h('div', { class: 'bar' }, h('i', { style: { width: Math.max(0, Math.min(100, p)) + '%' } }));
+const tg = (on, fn) => { const b = h('button', { class: 'tg' + (on ? ' on' : ''), type: 'button', onclick: () => { on = !on; b.classList.toggle('on', on); fn(on); } }, h('i')); return b; };
+const fld = (label, el) => h('div', null, h('label', null, label), el);
+const inp = (v, fn, o = {}) => h('input', Object.assign({ value: v == null ? '' : v, oninput: e => fn(e.target.value) }, o));
+const sel = (opts, v, fn) => h('select', { onchange: e => fn(e.target.value) }, ...opts.map(([k, l]) => h('option', { value: k, selected: String(k) === String(v) }, l)));
+const chipSet = (items, set, fn) => h('div', { class: 'chips' }, ...items.map(([k, l]) => { const c = h('button', { class: 'chip' + (set.includes(k) ? ' on' : ''), type: 'button', onclick: () => { const i = set.indexOf(k); if (i < 0) set.push(k); else set.splice(i, 1); c.classList.toggle('on', i < 0); fn && fn(); } }, l); return c; }));
+const dstr = t => new Date(t).toLocaleDateString(M.lang === 'fr' ? 'fr-FR' : 'ar-u-nu-latn');
+const csvOut = async (name, rows) => { const txt = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n'), blob = new Blob([txt], { type: 'text/csv;charset=utf-8' });
+  try { if (M.cap && M.cap.dl) { await M.cap.dl.save({ filename: name, data: blob }); M.toast('حُفظ الملف', 'ok'); return; } } catch (e) { } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
+
+/* ============================ واجهة الطالب ============================ */
+const notPart = () => { const w = wrap(); w.append(head('مجالسي العلمية', () => M.go('home')), h('div', { class: 'card' }, h('h3', null, 'هذا القسم للمشاركين فقط'), h('div', { class: 'muted' }, 'لم يفعّل المدير مشاركتك في «مجالس البخاري». تواصل مع معهدك.'))); return h('div', { class: 'screen' }, w); };
+let syncedOnce = 0;
+M.views.majalis = () => {
+  ensureCss(); M.setTitle('مجالسي العلمية'); if (isStaff()) { setTimeout(() => M.go('majStaff'), 0); return h('div'); }
+  if (!part()) return notPart();
+  if (Date.now() - syncedOnce > 20000) { syncedOnce = Date.now(); sync().then(ok => { if (ok) M.rerender(); }); }
+  const st = me(), s = stuOf(st.id), P = plan(s), r = h('div', { class: 'screen' }), w = wrap();
+  const done = P.lessons.filter(l => P.st[l.id] === 'done').length, tot = P.lessons.length, pct = tot ? Math.round(100 * done / tot) : 0, due = dueList(s), cur = P.cur && lesOf(P.cur);
+  w.append(h('div', { class: 'hero' }, h('div', { class: 'bis' }, 'بسم الله الرحمن الرحيم'), h('div', { class: 'row' }, h('div', { class: 'grow' }, h('h2', { style: { color: '#fff' } }, T2('مجالسي العلمية', 'Mes majalis')), h('div', { class: 'sub' }, 'مجالس البخاري · Majalis Al-Boukhary'), h('div', null, T2('المستوى الحالي: ', 'Niveau : ') + (s.level ? lvName(s.level) : '—'))), h('div', { style: { fontSize: '34px', fontWeight: 900 } }, pct + '%')), h('div', { style: { margin: '8px 0 4px' } }, bar(pct)), h('div', { style: { fontSize: '13px' } }, T2(`أتممتَ ${done} من ${tot} درسًا`, `${done} leçon(s) terminée(s) sur ${tot}`))));
+  if (DS.noSql) w.append(h('div', { class: 'fb w' }, 'المزامنة السحابية غير مفعّلة بعد (يلزم setup6.sql) — تظهر بيانات هذا الجهاز فقط.'));
+  if (!P.books.length) { w.append(h('div', { class: 'card' }, h('h3', null, T2('لم يُخصَّص لك منهج بعد', 'Aucun programme attribué')), h('div', { class: 'muted' }, T2('سيحدّد لك المدرّس المستوى والمواد والكتب والدروس.', 'Votre enseignant définira niveau, matières, livres et leçons.')))); r.append(w); return r; }
+  if (due.length) w.append(h('div', { class: 'card gold' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, '🔁 ' + T2(`مراجعات اليوم: ${due.length}`, `Révisions du jour : ${due.length}`)), h('button', { class: 'btn2 b-gold', type: 'button', onclick: () => M.go('majReview') }, T2('ابدأ المراجعة', 'Réviser')))));
+  if (cur) w.append(h('div', { class: 'card gold' }, h('div', { class: 'muted' }, T2('الدرس الحالي', 'Leçon actuelle')), h('h3', null, cur.title), h('div', { class: 'muted' }, (bookOf(cur.book) || {}).title || ''), h('button', { class: 'btn2 b-em b-big', type: 'button', style: { marginTop: '8px' }, onclick: () => M.go('majLesson', { id: cur.id }) }, '▶ ' + T2('تابع الدرس', 'Continuer'))));
+  const subs = {}; P.books.forEach(b => { (subs[b.subject] = subs[b.subject] || []).push(b); });
+  Object.keys(subs).forEach(sid => { const sb = subOfSafe(sid); w.append(h('div', { class: 'card' }, h('h3', null, '📚 ' + sb.name), sb.teacher ? h('div', { class: 'muted' }, T2('المدرّس: ', 'Enseignant : ') + teacherName(sb.teacher)) : null, ...subs[sid].map(b => { const ls = P.lessons.filter(l => l.book === b.id), d = ls.filter(l => P.st[l.id] === 'done').length;
+    return h('button', { class: 'li', type: 'button', style: { marginTop: '8px' }, onclick: () => M.go('majBook', { id: b.id }) }, h('span', { class: 'ic' }, '📖'), h('div', { class: 'grow' }, h('b', null, b.title), bar(ls.length ? 100 * d / ls.length : 0), h('div', { class: 'muted' }, `${d}/${ls.length}`)), h('span', null, M.lang === 'fr' ? '›' : '‹')); }))); });
+  const repsTotal = Object.values(PR().l || {}).reduce((a, x) => a + (x.reps || 0), 0), needRev = P.lessons.filter(l => { const x = recPeek(l.id); return x && x.srs && x.srs.fails > 0 && !x.srs.done; }).length;
+  w.append(h('div', { class: 'card' }, h('div', { class: 'kv' }, h('div', null, h('b', null, done), h('small', null, T2('دروس مكتملة', 'Terminées'))), h('div', null, h('b', null, repsTotal), h('small', null, T2('مرات التكرار', 'Répétitions'))), h('div', null, h('b', null, due.length), h('small', null, T2('للمراجعة', 'À réviser'))), h('div', null, h('b', null, needRev), h('small', null, T2('تحتاج إعادة', 'À refaire'))))));
+  r.append(w); return r;
+};
+const subOfSafe = id => subjOf(id) || { name: '—' };
+M.views.majBook = ({ id } = {}) => {
+  ensureCss(); const b = bookOf(id); if (!b || !part()) { M.go('majalis'); return h('div'); } M.setTitle(b.title);
+  const s = isStaff() ? Object.assign(stuOf('_'), { mode: 'manual', open: lessonsOf(id).map(l => l.id), books: [id] }) : stuOf(me().id), P = plan(s), r = h('div', { class: 'screen' }), w = wrap();
+  w.append(head('📖 ' + b.title), h('div', { class: 'muted', style: { marginBottom: '8px' } }, (subjOf(b.subject) || {}).name || ''));
+  const ls = P.lessons.filter(l => l.book === id); if (!ls.length) w.append(h('div', { class: 'card muted' }, T2('لا دروس متاحة لك في هذا الكتاب الآن.', 'Aucune leçon disponible.')));
+  ls.forEach((l, i) => { const stt = P.st[l.id], x = recPeek(l.id) || {}, ic = { done: '✅', open: '🔓', locked: '🔒', pending: '⏳' }[stt], cur = l.id === P.cur, lock = stt === 'locked';
+    w.append(h('button', { class: 'li' + (lock ? ' lock' : '') + (cur ? ' cur' : ''), type: 'button', onclick: () => { if (lock) { M.toast(T2('يُفتح هذا الدرس بعد إتمام الذي قبله', 'S\'ouvre après la leçon précédente'), 'err'); return; } M.go('majLesson', { id: l.id }); } }, h('span', { class: 'ic' }, ic || '🔓'), h('div', { class: 'grow' }, h('b', null, (i + 1) + '. ' + l.title), h('div', { class: 'muted' }, stt === 'pending' ? T2('بانتظار اعتماد المدرّس', 'En attente de validation') : (x.reps ? T2(`تكرار: ${x.reps}`, `Répétitions : ${x.reps}`) : '') + (x.srs && !x.srs.done && x.srs.fails ? ' · 🔁' : '')))));
+  }); r.append(w); return r;
+};
+
+/* ---------- درس: شاهد ← اقرأ ← استمع ← كرّر ← اختبر ---------- */
+M.views.majLesson = ({ id } = {}) => {
+  ensureCss(); const l = lesOf(id); if (!l || !part()) { M.go('majalis'); return h('div'); } M.setTitle(l.title);
+  const staff = isStaff(), s = staff ? Object.assign(stuOf('_'), { reps: stuOf('_').reps }) : stuOf(me().id), x = rec(id), r = h('div', { class: 'screen' }), w = wrap(), quran = l.type === 'quran', N = need(s);
+  const set = passedSet(id, s, x), reqOk = s.req.every(k => set[k] != null), repsOk = x.reps >= N;
+  w.append(head(l.title, () => M.go('majBook', { id: l.book })), h('div', { class: 'muted', style: { marginBottom: '8px' } }, ((bookOf(l.book) || {}).title || '') + (l.teacher ? ' · ' + T2('المدرّس: ', 'Enseignant : ') + teacherName(l.teacher) : '') + (quran ? ' · ' + T2('نص قرآني (وضع التدقيق)', 'Texte coranique (mode strict)') : '')));
+  const step = (n, title, ok, body) => h('div', { class: 'step' + (ok ? ' ok' : '') }, h('div', { class: 'h' }, h('span', { class: 'n' }, ok ? '✓' : n), h('span', { class: 'grow' }, title)), h('div', { class: 'b' }, body));
+  const textEl = h('div', { class: 'txt' + (quran ? ' quran' : '') }, l.text);
+  /* 1 شاهد */
+  const media = h('div'); (async () => { if (l.img) { const f = await FL.get(l.img); if (f) media.append(h('img', { src: f.data, style: { maxWidth: '100%', borderRadius: '14px', display: 'block', margin: '0 auto 8px' } })); } })();
+  const seeBody = h('div', null, media, l.pdf ? h('button', { class: 'btn2 b-soft b-big', type: 'button', style: { marginBottom: '8px' }, onclick: () => openFile(l.pdf, l.title + '.pdf') }, '📄 ' + T2('فتح ملف PDF للدرس', 'Ouvrir le PDF')) : null, textEl, h('button', { class: 'btn2 b-em b-big', type: 'button', onclick: e => { x.seen++; M.save(); e.currentTarget.textContent = '✓ ' + T2('شاهدتُ الدرس', 'Leçon vue'); } }, '👁 ' + T2('شاهدتُ الدرس', 'J\'ai regardé la leçon')));
+  w.append(step(1, T2('شاهد الدرس', 'Regarde la leçon'), x.seen > 0, seeBody));
+  /* 2 اقرأ */
+  w.append(step(2, T2('اقرأ الدرس', 'Lis la leçon'), x.read > 0, h('div', null, h('div', { class: 'muted' }, T2('اقرأ النص بصوت مسموع ببطء ووضوح.', 'Lis le texte à voix haute, lentement et clairement.')), h('button', { class: 'btn2 b-em b-big', type: 'button', style: { marginTop: '8px' }, onclick: e => { x.read++; M.save(); e.currentTarget.textContent = '✓ ' + T2('قرأتُ الدرس', 'Leçon lue'); } }, '📖 ' + T2('قرأتُ الدرس', 'J\'ai lu la leçon')))));
+  /* 3 استمع */
+  const aud = h('div'); (async () => { if (l.audio) { const f = await FL.get(l.audio); aud.append(f ? h('audio', { controls: true, src: f.data, style: { width: '100%' }, onended: () => { x.listen++; M.save(); } }) : h('div', { class: 'muted' }, T2('الصوت غير متاح الآن (يلزم اتصال).', 'Audio indisponible.'))); } else if (M.cap && M.cap.tts) aud.append(h('button', { class: 'btn2 b-soft b-big', type: 'button', onclick: () => { M.speak && M.speak(l.text); x.listen++; M.save(); } }, '🔊 ' + T2('استمع (قراءة آلية)', 'Écouter (lecture automatique)'))); else aud.append(h('div', { class: 'muted' }, T2('لا يتوفر صوت لهذا الدرس.', 'Pas d\'audio pour cette leçon.'))); })();
+  w.append(step(3, T2('استمع', 'Écoute'), x.listen > 0 || !l.audio, aud));
+  /* 4 كرّر */
+  const rc = h('div', { class: 'ring', style: {} }), logEl = h('div', { class: 'muted', style: { textAlign: 'center' } });
+  let last = 0; const drawRep = () => { const p = Math.min(100, x.reps / N * 100); rc.style.background = `conic-gradient(#c9970b ${p * 3.6}deg,#e2e8f0 0)`; rc.replaceChildren(h('div', { style: { background: '#fff', width: '118px', height: '118px', borderRadius: '50%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } }, h('span', null, x.reps + ' / ' + N), h('small', null, T2('مرة', 'fois')))); logEl.textContent = x.log.length ? T2('آخر تكرار: ', 'Dernier : ') + new Date(x.log[x.log.length - 1]).toLocaleString(M.lang === 'fr' ? 'fr-FR' : 'ar-u-nu-latn') : ''; };
+  const repBtn = h('button', { class: 'btn2 b-gold b-big', type: 'button', onclick: () => { if (Date.now() - last < 1200) return; last = Date.now(); x.reps++; x.log.push(Date.now()); if (x.log.length > 400) x.log = x.log.slice(-400); M.save(); drawRep(); if (x.reps === N) { M.toast(T2('أتممتَ التكرار المطلوب! انتقل إلى الاختبار', 'Répétitions terminées ! Passe au test'), 'ok'); M.rerender(); } } }, '🔁 ' + T2('كرّرتُ مرة', 'J\'ai répété'));
+  drawRep(); w.append(step(4, T2(`كرّر الدرس ${N} مرة`, `Répète la leçon ${N} fois`), repsOk, h('div', null, rc, logEl, repBtn, h('div', { class: 'muted', style: { textAlign: 'center', marginTop: '6px' } }, T2('كرّر مع النظر في النص ثم دون النظر كلما تقدّمت.', 'Répète en lisant, puis de mémoire.')))));
+  /* 5 اختبر */
+  const tb = h('div'); const tests = ['memo', 'write', 'mic', 'count'];
+  tests.forEach(k => { const best = set[k], req = s.req.includes(k), tt = (x.tests || []).filter(t => t.k === k && !t.rev), bestAny = tt.reduce((a, t) => Math.max(a, t.score), 0);
+    tb.append(h('button', { class: 'li', type: 'button', onclick: () => { if (!repsOk && !staff) { M.toast(T2(`أكمل التكرار (${N} مرة) أولًا`, `Termine d'abord les ${N} répétitions`), 'err'); return; } M.go('majTest', { id, kind: k }); } }, h('span', { class: 'ic' }, KINDS[k][2]), h('div', { class: 'grow' }, h('b', null, T2(KINDS[k][0], KINDS[k][1])), h('div', { class: 'muted' }, (req ? T2('مطلوب · ', 'Requis · ') : T2('اختياري · ', 'Facultatif · ')) + T2(`النجاح ${thr(s, k)}%`, `Seuil ${thr(s, k)} %`) + (tt.length ? ' · ' + T2('أفضل نتيجة ', 'Meilleur ') + bestAny + '%' : ''))), h('span', null, best != null ? '✅' : '')));
+  });
+  w.append(step(5, T2('اختبر حفظك', 'Teste ta mémorisation'), reqOk && repsOk, tb));
+  /* 6 النتيجة */
+  const comp = isComplete(id, s), pend = isDone(id, s) && !comp, P = plan(s), idx = P.lessons.findIndex(z => z.id === id), nxt = P.lessons[idx + 1];
+  const resBody = h('div', null, comp ? h('div', { class: 'fb ok' }, '🎉 ' + T2('أتممتَ هذا الدرس بنجاح. ستأتيك مراجعاته: غدًا، بعد 3 أيام، بعد أسبوع، بعد شهر.', 'Leçon terminée. Révisions : demain, 3 jours, 1 semaine, 1 mois.')) : pend ? h('div', { class: 'fb w' }, '⏳ ' + T2('نجحتَ، وبانتظار اعتماد المدرّس لفتح الدرس التالي.', 'Réussi — en attente de validation de l\'enseignant.')) : h('div', { class: 'fb w' }, T2('يكتمل الدرس بإتمام التكرار ونجاحك في الاختبارات المطلوبة.', 'La leçon se termine après les répétitions et les tests requis.')), comp && nxt && P.st[nxt.id] !== 'locked' ? h('button', { class: 'btn2 b-em b-big', type: 'button', onclick: () => M.go('majLesson', { id: nxt.id }) }, T2('الدرس التالي', 'Leçon suivante') + ' ←') : null);
+  w.append(step(6, T2('النتيجة والدرس التالي', 'Résultat et suite'), comp, resBody)); r.append(w); return r;
+};
+
+/* ---------- اختبارات ---------- */
+const finishTest = (lid, kind, res, extra, rev) => { const s = isStaff() ? stuOf('_') : stuOf(me().id), x = rec(lid), ok = res.score >= (rev ? thr(s, 'rev') : thr(s, kind));
+  x.tests.push(Object.assign({ t: Date.now(), k: kind, score: res.score, ok, rev: !!rev, quran: !!res.quran, tol: res.tol, need: !!res.needsTeacher }, extra || {})); if (x.tests.length > 80) x.tests = x.tests.slice(-80);
+  let completed = false; if (!rev) completed = evalDone(lid, s); else reviewResult(lid, ok);
+  M.save(); return { ok, completed }; };
+const evalDone = (lid, s) => { const x = rec(lid), set = passedSet(lid, s, x), ok = x.reps >= need(s) && s.req.every(k => set[k] != null); if (ok && !(x.done && x.doneAt > (s.retake[lid] || 0))) { x.done = true; x.doneAt = Date.now(); x.srs = { step: 0, fails: 0, due: x.doneAt + REVD[0] * DAY }; return true; } return false; };
+const reviewResult = (lid, ok) => { const x = rec(lid); if (!x.srs) x.srs = { step: 0, fails: 0, due: Date.now() }; if (ok) { x.srs.step++; x.srs.fails = 0; if (x.srs.step >= REVD.length) { x.srs.done = true; x.srs.due = 0; } else x.srs.due = x.doneAt + REVD[x.srs.step] * DAY; if (x.srs.due && x.srs.due < Date.now()) x.srs.due = Date.now() + DAY; } else { x.srs.fails = (x.srs.fails || 0) + 1; x.srs.due = Date.now(); } };
+const resultCard = (lid, kind, res, fin, rev, retry, back) => {
+  const s = isStaff() ? stuOf('_') : stuOf(me().id), box = h('div'), th = rev ? thr(s, 'rev') : thr(s, kind);
+  box.append(h('div', { class: 'card' }, h('div', { class: 'score' + (fin.ok ? '' : ' bad') }, res.score + '%'), h('div', { style: { textAlign: 'center', fontWeight: 900 } }, fin.ok ? '✅ ' + T2('نجحتَ', 'Réussi') : '❌ ' + T2(`لم تبلغ حدّ النجاح (${th}%)`, `Seuil non atteint (${th} %)`)),
+    res.none ? h('div', { class: 'fb no' }, T2('لم يُلتقط كلام. أعد المحاولة.', 'Rien capté. Réessaie.')) : null,
+    res.quran ? h('div', { class: 'fb w' }, '🕋 ' + T2('وضع التدقيق القرآني: لا يُقبل خطأ في الكلمات، وتُراجع النتيجة عند المدرّس' + (res.needsTeacher ? ' (تحتاج مراجعة)' : ''), 'Mode coranique strict : aucune erreur de mot acceptée' + (res.needsTeacher ? ' (à vérifier)' : ''))) : h('div', { class: 'muted' }, T2('مستوى التسامح: ', 'Tolérance : ') + T2(TOLS[res.tol][0], TOLS[res.tol][1])),
+    res.forgiven ? h('div', { class: 'muted' }, T2(`سُومح عن ${res.forgiven} كلمة لعلّها من أخطاء التعرّف الآلي`, `${res.forgiven} mot(s) pardonné(s) (erreurs de reconnaissance)`)) : null));
+  if (res.cmp && !res.none) { box.append(h('div', { class: 'card' }, h('b', null, T2('التصحيح', 'Correction')), M.renderDiff(res.cmp, 'text-ar'), h('div', { class: 'row wrap', style: { marginTop: '8px', gap: '6px' } }, h('span', { class: 'chip' }, '✓ ' + res.cnt.ok), res.cnt.close ? h('span', { class: 'chip' }, '؟ ' + res.cnt.close) : null, res.cnt.sub ? h('span', { class: 'chip' }, '✗ ' + res.cnt.sub) : null, res.cnt.del ? h('span', { class: 'chip' }, '− ' + res.cnt.del) : null, res.cnt.ins ? h('span', { class: 'chip' }, '+ ' + res.cnt.ins) : null),
+    ...M.describeErrors(res.cmp).slice(0, 10).map(e => h('div', { class: 'muted' }, M.ERR_AR[e.type] + ': ' + e.word + (e.said ? ' ← ' + e.said : ''))))); }
+  if (fin.completed) box.append(h('div', { class: 'fb ok' }, '🎉 ' + T2('أتممتَ الدرس! تُفتح لك المراجعات والدرس التالي.', 'Leçon terminée ! Révisions et leçon suivante débloquées.')));
+  box.append(h('div', { class: 'row wrap' }, h('button', { class: 'btn2 b-em grow', type: 'button', onclick: retry }, '🔄 ' + T2('إعادة الاختبار', 'Refaire')), h('button', { class: 'btn2 b-soft grow', type: 'button', onclick: back }, T2('رجوع', 'Retour')))); return box;
+};
+const secsFor = (l, s) => s.countSecs > 0 ? s.countSecs : Math.max(20, Math.min(180, (l.text || '').split(/\s+/).filter(Boolean).length * 3));
+M.views.majTest = ({ id, kind, rev } = {}) => {
+  ensureCss(); const l = lesOf(id); if (!l || !part()) { M.go('majalis'); return h('div'); } M.setTitle(T2(KINDS[kind] ? KINDS[kind][0] : 'مراجعة', 'Test'));
+  const s = isStaff() ? stuOf('_') : stuOf(me().id), quran = l.type === 'quran', tol = quran ? 'strict' : s.tol, r = h('div', { class: 'screen' }), w = wrap(), body = h('div'), back = () => M.go(rev ? 'majReview' : 'majLesson', rev ? undefined : { id }), retry = () => M.rerender();
+  w.append(head(rev ? T2('مراجعة: ', 'Révision : ') + l.title : T2(KINDS[kind][0], KINDS[kind][1]) + ' — ' + l.title, back), body); r.append(w);
+  const showRes = (res, extra) => { const fin = finishTest(id, rev ? 'write' : kind, res, extra, rev); body.replaceChildren(resultCard(id, kind, res, fin, rev, retry, back)); };
+  const wordsOf = t => (t || '').split(/\s+/).filter(Boolean);
+  if (kind === 'memo' && !rev) {
+    const ws = wordsOf(l.text), cand = ws.map((x, i) => i).filter(i => ws[i].replace(/[^\u0621-\u064A]/g, '').length >= 2); const nb = Math.max(3, Math.round(cand.length * .45)); const blanks = new Set(cand.sort(() => Math.random() - .5).slice(0, nb)); const ins = {};
+    const para = h('div', { class: 'txt' + (quran ? ' quran' : ''), style: { lineHeight: '2.6' } }); ws.forEach((x, i) => { if (blanks.has(i)) { const e = h('input', { class: 'cz', dir: 'rtl', size: Math.max(3, x.length), autocomplete: 'off' }); ins[i] = e; para.append(e, ' '); } else para.append(x, ' '); });
+    body.append(h('div', { class: 'card' }, h('div', { class: 'muted' }, T2('أكمل الكلمات الناقصة من حفظك.', 'Complète les mots manquants de mémoire.')), para, h('button', { class: 'btn2 b-em b-big', type: 'button', onclick: () => { let pts = 0, cnt = { ok: 0, close: 0, sub: 0, del: 0, ins: 0 }; const wt = WT[tol]; Object.keys(ins).forEach(i => { const a = ins[i].value.trim(), c = a ? M.compare(ws[i], a) : null; let k = 'del'; if (c && c.cnt.ok) k = 'ok'; else if (c && c.cnt.close) k = 'close'; else if (a) k = 'sub'; cnt[k]++; pts += k === 'ok' ? 1 : k === 'close' ? wt.close : k === 'sub' ? wt.sub : 0; ins[i].classList.add(k === 'ok' || (k === 'close' && tol !== 'strict') ? 'ok' : 'no'); if (k !== 'ok') ins[i].title = ws[i]; });
+      const nbk = Object.keys(ins).length, cmp = M.compare(l.text, l.text); const res = { score: Math.round(100 * pts / nbk), cnt, cmp: null, tol, quran, needsTeacher: quran && (cnt.close + cnt.sub > 0) };
+      const fin = finishTest(id, 'memo', res, {}); body.replaceChildren(h('div', { class: 'card' }, para, h('div', { class: 'muted' }, T2('الصواب: ', 'Réponses : ') + [...blanks].map(i => ws[i]).join('، '))), resultCard(id, kind, res, fin, false, retry, back)); } }, '✔ ' + T2('تصحيح', 'Corriger'))));
+  } else if (kind === 'write' || kind === 'count' || rev) {
+    const ta = h('textarea', { placeholder: T2('اكتب الدرس من ذاكرتك…', 'Écris la leçon de mémoire…'), dir: 'rtl' }), go = () => { const res = evalCmp(l.text, ta.value, tol, quran, false); if (!ta.value.trim()) { M.toast(T2('اكتب شيئًا أولًا', 'Écris d\'abord'), 'err'); return; } showRes(res, { len: ta.value.trim().length }); };
+    const writeUI = () => body.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'fb w' }, '🙈 ' + T2('النص الأصلي مخفيّ. اكتبه كما تحفظه.', 'Le texte est masqué. Écris-le de mémoire.')), ta, h('button', { class: 'btn2 b-em b-big', type: 'button', style: { marginTop: '8px' }, onclick: go }, '✔ ' + T2('تصحيح كتابتي', 'Corriger'))));
+    if (kind === 'count' && !rev) {
+      const secs = secsFor(l, s); let left = secs; const tm = h('div', { class: 'score' }, String(left)), tick = setInterval(() => { left--; tm.textContent = String(Math.max(0, left)); if (left <= 0) { clearInterval(tick); writeUI(); } }, 1000); M.cleanups.push(() => clearInterval(tick));
+      body.append(h('div', { class: 'card' }, h('div', { class: 'muted' }, T2(`احفظ النص في ${secs} ثانية — سيختفي بعدها.`, `Mémorise en ${secs} s — le texte disparaîtra.`)), tm, h('div', { class: 'txt' + (quran ? ' quran' : '') }, l.text), bar(100), h('button', { class: 'btn2 b-soft b-big', type: 'button', style: { marginTop: '8px' }, onclick: () => { clearInterval(tick); writeUI(); } }, T2('إخفاء الآن', 'Masquer maintenant'))));
+    } else writeUI();
+  } else if (kind === 'mic') {
+    body.append(h('div', { class: 'card' }, h('div', { class: 'row wrap' }, h('b', { class: 'grow' }, quran ? '🕋 ' + T2('تسميع قرآني (تدقيق)', 'Récitation coranique (strict)') : '🎙️ ' + T2('التسميع الصوتي', 'Récitation')), h('span', { class: 'chip on' }, T2('التسامح: ', 'Tolérance : ') + T2(TOLS[tol][0], TOLS[tol][1]))),
+      h('div', { class: 'muted' }, T2('اضغط الميكروفون الكبير وسمّع من حفظك، ثم اضغط «صحّح قراءتي». يمكنك إعادة التسجيل وتعديل النص المفرّغ قبل التصحيح.', 'Touche le grand micro et récite de mémoire, puis « Corriger ». Tu peux réenregistrer et modifier la transcription.')),
+      M.reciteBox({ ref: l.text, mode: 'auto', onResult: (cmp, spoken) => { const res = evalCmp(l.text, spoken, tol, quran, true); showRes(res, { spoken: String(spoken || '').slice(0, 800) }); } })));
+  } r.append(h('div')); return r;
+};
+M.views.majReview = () => {
+  ensureCss(); if (!part() || isStaff()) { M.go('majalis'); return h('div'); } M.setTitle('المراجعة'); const s = stuOf(me().id), due = dueList(s), r = h('div', { class: 'screen' }), w = wrap();
+  w.append(head('🔁 ' + T2('المراجعة الدورية', 'Révisions'), () => M.go('majalis')), h('div', { class: 'muted', style: { marginBottom: '8px' } }, T2('المراجعات التلقائية: اليوم التالي، بعد 3 أيام، بعد أسبوع، بعد شهر. إن أخفقتَ يعود الدرس إلى قائمة المراجعة.', 'Révisions : J+1, J+3, J+7, J+30. En cas d\'échec la leçon reste à réviser.')));
+  if (!due.length) w.append(h('div', { class: 'card' }, T2('لا مراجعات مستحقّة الآن 🎉', 'Aucune révision due 🎉')));
+  due.forEach(l => { const x = recPeek(l.id), stp = (x.srs.step || 0) + 1; w.append(h('button', { class: 'li', type: 'button', onclick: () => M.go('majTest', { id: l.id, kind: 'write', rev: true }) }, h('span', { class: 'ic' }, x.srs.fails ? '🔁' : '🗓️'), h('div', { class: 'grow' }, h('b', null, l.title), h('div', { class: 'muted' }, T2(`المراجعة ${stp} من ${REVD.length}`, `Révision ${stp}/${REVD.length}`) + (x.srs.fails ? ' · ' + T2('أعيد إلى القائمة', 'à refaire') : ''))))); }); r.append(w); return r;
+};
+
+/* ============================ لوحة المدير والمدرّس ============================ */
+const UI = M.majUI = { tab: 'mon', stu: '', lv: 'm1', sb: '', bk: '', ls: '', edit: null };
+const students = () => (M.A && M.A.students || []).filter(x => x);
+const partOf = st => !!(st.secs && st.secs.majalis === true);
+const setPart = async (st, v) => {
+  const secs = Object.assign({}, st.secs || {}, { majalis: v });
+  if (M.cloudAdmin) { try { const r = await rpc('mj_admin_save_student', { p_pw: M._apw, p_student: { id: st.id, name: st.name, user: st.user, secs, surahs: st.surahs, books: st.books, created: st.created, level: st.level, section: st.section, active: st.active, sid: st.sid }, p_spw: null }); if (r !== 'ok') { M.toast('تعذّر الحفظ: ' + r, 'err'); return false; } } catch (e) { M.toast(errMsg(e), 'err'); return false; } }
+  st.secs = secs; M.saveAccounts && M.saveAccounts(); return true;
+};
+const progCache = {};
+const getProg = async (id, force) => { const c = progCache[id]; if (c && !force && Date.now() - c.t < 15000) return c.d; let d = null; if (cloudStaff()) { try { const T = await rpc('mj_admin_state', { p_pw: M._apw, p_id: id }); d = T && T.maj || null; } catch (e) { } } progCache[id] = { t: Date.now(), d }; return d; };
+const progStats = (p, s) => { const P = plan(s), l = (p && p.l) || {}; let done = 0, reps = 0, sc = [], due = 0, rec2 = 0; P.lessons.forEach(z => { const x = l[z.id]; if (!x) return; reps += x.reps || 0; if (x.done && x.doneAt > (s.retake[z.id] || 0)) done++; (x.tests || []).forEach(t => { if (!t.rev) sc.push(t.score); }); if (x.srs && !x.srs.done && x.srs.due <= Date.now()) due++; if (x.srs && x.srs.fails) rec2++; }); return { total: P.lessons.length, done, reps, avg: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : 0, due, redo: rec2 }; };
+
+M.views.majStaff = () => {
+  ensureCss(); if (!isStaff()) { M.go('majalis'); return h('div'); } M.setTitle('مجالس البخاري — الإدارة');
+  const adm = isAdm(), r = h('div', { class: 'screen' }), w = wrap();
+  if (!adm && !['mon', 'asg'].includes(UI.tab)) UI.tab = 'mon';
+  if (!UI.synced) { UI.synced = 1; sync().then(ok => { if (ok) M.rerender(); }); }
+  w.append(h('div', { class: 'hero' }, h('div', { class: 'bis' }, 'بسم الله الرحمن الرحيم'), h('h2', { style: { color: '#fff' } }, 'مجالس البخاري · MAJALIS AL-BOUKHARY'), h('div', { class: 'sub' }, adm ? T2('لوحة المدير', 'Espace administrateur') : T2('لوحة المدرّس', 'Espace enseignant'))));
+  if (DS.noSql && cloudStaff()) w.append(h('div', { class: 'fb w' }, 'السحابة غير مهيّأة لهذا النظام: شغّل الملف cloud/setup6.sql مرة واحدة في Supabase ← SQL Editor. حتى ذلك الحين تُحفظ البيانات على هذا الجهاز فقط.'));
+  else if (!cloudStaff()) w.append(h('div', { class: 'fb w' }, 'أنت دون اتصال سحابي: تُحفظ البيانات على هذا الجهاز، ولن تصل الطلاب على أجهزتهم قبل الدخول بحساب المدير السحابي.'));
+  const tabs = adm ? [['mon', '📈 المتابعة والتصحيح'], ['asg', '🎯 تخصيص المناهج'], ['stu', '👥 المشاركون'], ['lv', '🏷️ المستويات'], ['sb', '📚 المواد والكتب'], ['ls', '📝 الدروس'], ['tc', '👨‍🏫 المدرسون'], ['rep', '📊 التقارير']] : [['mon', '📈 المتابعة والتصحيح'], ['asg', '🎯 تخصيص المناهج']];
+  w.append(h('div', { class: 'tabs' }, ...tabs.map(([k, l]) => h('button', { class: 'chip' + (UI.tab === k ? ' on' : ''), type: 'button', onclick: () => { UI.tab = k; M.rerender(); } }, l))));
+  const body = h('div'); w.append(body); r.append(w);
+  ({ stu: tabStu, lv: tabLv, sb: tabSb, ls: tabLs, tc: tabTc, asg: tabAsg, mon: tabMon, rep: tabRep }[UI.tab] || tabMon)(body);
+  return r;
+};
+const partStudents = () => students().filter(partOf);
+const stuPicker = (cb, only) => { const list = (only ? partStudents() : students()); return sel([['', '— اختر الطالب —'], ...list.map(x => [x.id, x.name + (partOf(x) ? '' : ' (غير مشارك)')])], UI.stu, v => { UI.stu = v; cb(); }); };
+/* المشاركون */
+function tabStu(b) { const list = students(); b.append(h('div', { class: 'card' }, h('h3', null, 'إدارة المشاركين'), h('div', { class: 'muted' }, 'فعّل مشاركة الطالب ليظهر له قسم «مجالسي العلمية». إيقاف المشاركة يخفي القسم ويحتفظ بكل سجلاته وتقدّمه.'),
+  ...list.map(st => h('div', { class: 'row', style: { padding: '10px 0', borderBottom: '1px dashed #e2e8f0' } }, h('div', { class: 'grow' }, h('b', null, st.name), h('div', { class: 'muted' }, (DS.stu[st.id] && DS.stu[st.id].level ? lvName(DS.stu[st.id].level) : 'بلا مستوى') + (st.sid ? ' · ' + st.sid : ''))), h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: () => { UI.stu = st.id; UI.tab = 'asg'; M.rerender(); } }, 'المنهج'), tg(partOf(st), async v => { const ok = await setPart(st, v); if (!ok) M.rerender(); else M.toast(v ? 'فُعّلت المشاركة' : 'أُوقفت المشاركة (السجلات محفوظة)', 'ok'); }))), !list.length ? h('div', { class: 'muted' }, 'لا طلاب بعد. أضف الطلاب من لوحة المدير ثم فعّل مشاركتهم هنا.') : null)); }
+/* المستويات */
+function tabLv(b) { b.append(h('div', { class: 'card' }, h('h3', null, 'المستويات الدراسية'), ...LV.map(([id, ar, fr]) => { const off = !!DS.cfg.levelOff[id], nS = DS.cfg.subjects.filter(x => x.level === id).length, nB = DS.cfg.books.filter(x => (subjOf(x.subject) || {}).level === id).length, nL = DS.cfg.lessons.filter(x => (subjOf((bookOf(x.book) || {}).subject) || {}).level === id).length, nP = Object.keys(DS.stu).filter(k => DS.stu[k].level === id).length;
+  return h('div', { class: 'row', style: { padding: '10px 0', borderBottom: '1px dashed #e2e8f0', opacity: off ? .5 : 1 } }, h('div', { class: 'grow' }, h('b', null, ar + ' · ' + fr), h('div', { class: 'muted' }, `${nS} مادة · ${nB} كتاب · ${nL} درس · ${nP} طالب`)), h('span', { class: 'muted' }, off ? 'مخفي' : 'ظاهر'), tg(!off, async v => { DS.cfg.levelOff[id] = !v; await saveCfg(); M.rerender(); })); }))); }
+/* المدرسون */
+function tabTc(b) { const f = { name: '' }; b.append(h('div', { class: 'card' }, h('h3', null, 'المدرسون'), h('div', { class: 'muted' }, 'أضف أسماء المدرسين لتحديد المسؤول عن كل مادة ودرس. (حسابات دخول المدرسين تُدار من لوحة الطاقم الحالية.)'),
+  ...DS.cfg.teachers.map(t => h('div', { class: 'row', style: { padding: '8px 0', borderBottom: '1px dashed #e2e8f0', opacity: t.off ? .5 : 1 } }, h('b', { class: 'grow' }, t.name), h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: async () => { const n = prompt('الاسم', t.name); if (n && n.trim()) { t.name = n.trim(); await saveCfg(); M.rerender(); } } }, '✏️'), tg(!t.off, async v => { t.off = !v; await saveCfg(); M.rerender(); }))),
+  h('div', { class: 'row', style: { marginTop: '10px' } }, h('div', { class: 'grow' }, inp('', v => f.name = v, { placeholder: 'اسم المدرّس' })), h('button', { class: 'btn2 b-em', type: 'button', onclick: async () => { if (!f.name.trim()) return; DS.cfg.teachers.push({ id: uid(), name: f.name.trim() }); await saveCfg(); M.rerender(); } }, 'إضافة')))); }
+/* المواد والكتب */
+function tabSb(b) {
+  const lvSel = h('div', { class: 'chips' }, ...LV.map(([id, ar]) => h('button', { class: 'chip' + (UI.lv === id ? ' on' : ''), type: 'button', onclick: () => { UI.lv = id; UI.sb = ''; M.rerender(); } }, ar)));
+  const subs = DS.cfg.subjects.filter(x => x.level === UI.lv), f = { name: '', teacher: '' }, tOpts = [['', '— المدرّس —'], ...DS.cfg.teachers.filter(t => !t.off).map(t => [t.id, t.name])];
+  b.append(h('div', { class: 'card' }, h('h3', null, 'المواد'), lvSel, ...subs.map(sb => h('div', { style: { padding: '8px 0', borderBottom: '1px dashed #e2e8f0', opacity: sb.off ? .5 : 1 } }, h('div', { class: 'row' }, h('button', { class: 'li grow', type: 'button', style: { margin: 0 }, onclick: () => { UI.sb = UI.sb === sb.id ? '' : sb.id; M.rerender(); } }, h('b', null, (UI.sb === sb.id ? '▾ ' : '▸ ') + sb.name), h('span', { class: 'muted' }, teacherName(sb.teacher))), h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: async () => { const n = prompt('اسم المادة', sb.name); if (n && n.trim()) { sb.name = n.trim(); await saveCfg(); M.rerender(); } } }, '✏️'), tg(!sb.off, async v => { sb.off = !v; await saveCfg(); M.rerender(); })),
+    UI.sb === sb.id ? bookBlock(sb) : null)),
+    h('div', { style: { marginTop: '10px' } }, h('b', null, 'إضافة مادة'), h('div', { class: 'row wrap' }, h('div', { class: 'grow' }, inp('', v => f.name = v, { placeholder: 'اسم المادة' })), h('div', { class: 'grow' }, sel(tOpts, '', v => f.teacher = v)), h('button', { class: 'btn2 b-em', type: 'button', onclick: async () => { if (!f.name.trim()) return; DS.cfg.subjects.push({ id: uid(), level: UI.lv, name: f.name.trim(), teacher: f.teacher }); await saveCfg(); M.rerender(); } }, 'إضافة')))));
+}
+const bookBlock = sb => { const f = { title: '' }, bks = DS.cfg.books.filter(x => x.subject === sb.id);
+  return h('div', { style: { padding: '8px 10px', background: '#f8fafc', borderRadius: '14px', marginTop: '8px' } }, h('b', null, 'كتب المادة'), ...bks.map(bk => h('div', { class: 'row', style: { padding: '6px 0', opacity: bk.off ? .5 : 1 } }, h('span', { class: 'grow' }, '📖 ' + bk.title + ' (' + DS.cfg.lessons.filter(l => l.book === bk.id).length + ' درس)'), h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: async () => { const n = prompt('عنوان الكتاب', bk.title); if (n && n.trim()) { bk.title = n.trim(); await saveCfg(); M.rerender(); } } }, '✏️'), tg(!bk.off, async v => { bk.off = !v; await saveCfg(); M.rerender(); }))),
+    h('div', { class: 'row', style: { marginTop: '6px' } }, h('div', { class: 'grow' }, inp('', v => f.title = v, { placeholder: 'عنوان كتاب جديد مرتبط بالمادة' })), h('button', { class: 'btn2 b-em b-sm', type: 'button', onclick: async () => { if (!f.title.trim()) return; DS.cfg.books.push({ id: uid(), subject: sb.id, title: f.title.trim() }); await saveCfg(); M.rerender(); } }, 'إضافة'))); };
+/* الدروس */
+function tabLs(b) {
+  const books = DS.cfg.books.map(bk => [bk.id, ((LV.find(x => x[0] === (subjOf(bk.subject) || {}).level) || [])[1] || '') + ' ‹ ' + ((subjOf(bk.subject) || {}).name || '') + ' ‹ ' + bk.title]);
+  if (!books.length) { b.append(h('div', { class: 'card muted' }, 'أضف مادة وكتابًا أولًا من تبويب «المواد والكتب».')); return; }
+  if (!UI.bk || !bookOf(UI.bk)) UI.bk = books[0][0]; const bk = bookOf(UI.bk), ls = DS.cfg.lessons.filter(l => l.book === UI.bk).sort((a, c) => (a.order || 0) - (c.order || 0));
+  b.append(h('div', { class: 'card' }, fld('الكتاب', sel(books, UI.bk, v => { UI.bk = v; UI.edit = null; M.rerender(); })), h('div', { style: { marginTop: '8px' } }, h('button', { class: 'btn2 b-em', type: 'button', onclick: () => { UI.edit = { id: uid(), book: UI.bk, title: '', type: 'text', text: '', teacher: (subjOf(bk.subject) || {}).teacher || '', order: (ls.reduce((a, l) => Math.max(a, l.order || 0), 0) + 1), isNew: true }; M.rerender(); } }, '+ درس جديد')),
+    ...ls.map((l, i) => h('div', { class: 'row', style: { padding: '8px 0', borderBottom: '1px dashed #e2e8f0', opacity: l.off ? .5 : 1 } }, h('span', null, (i + 1) + '.'), h('div', { class: 'grow' }, h('b', null, l.title), h('div', { class: 'muted' }, (l.type === 'quran' ? 'قرآن · ' : '') + (l.audio ? '🔊 ' : '') + (l.pdf ? '📄 ' : '') + (l.img ? '🖼 ' : '') + teacherName(l.teacher))),
+      h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: () => moveL(ls, i, -1) }, '↑'), h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: () => moveL(ls, i, 1) }, '↓'), h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: () => { UI.edit = Object.assign({}, l); M.rerender(); } }, '✏️'), tg(!l.off, async v => { l.off = !v; await saveCfg(); M.rerender(); }))), !ls.length ? h('div', { class: 'muted', style: { padding: '8px 0' } }, 'لا دروس في هذا الكتاب') : null));
+  if (UI.edit && UI.edit.book === UI.bk) b.append(lessonForm());
+}
+const moveL = async (ls, i, d) => { const j = i + d; if (j < 0 || j >= ls.length) return; ls.forEach((l, k) => { l.order = k + 1; }); const a = ls[i].order; ls[i].order = ls[j].order; ls[j].order = a; await saveCfg(); M.rerender(); };
+const lessonForm = () => { const e = UI.edit, upl = async (k, file) => { if (!file) return; try { M.toast('جارٍ رفع الملف…', 'ok'); const f = await FL.put(file); e[k] = f.id; e[k + 'N'] = f.name; M.toast('رُفع: ' + f.name, 'ok'); M.rerender(); } catch (er) { M.toast(er.message || 'تعذّر الرفع', 'err'); } };
+  const fileRow = (k, label, accept) => h('div', { class: 'row wrap', style: { marginTop: '6px' } }, h('b', null, label), h('span', { class: 'muted grow' }, e[k] ? '✓ ' + (e[k + 'N'] || 'مرفوع') : 'لا ملف'), h('input', { type: 'file', accept, style: { width: 'auto' }, onchange: ev => upl(k, ev.target.files[0]) }), e[k] ? h('button', { class: 'btn2 b-red b-sm', type: 'button', onclick: () => { e[k] = ''; e[k + 'N'] = ''; M.rerender(); } }, 'إزالة') : null);
+  return h('div', { class: 'card gold' }, h('h3', null, e.isNew ? 'درس جديد' : 'تعديل الدرس'), fld('العنوان', inp(e.title, v => e.title = v)), fld('النوع', sel([['text', 'نص / متن'], ['quran', 'قرآن كريم (تدقيق صارم)']], e.type, v => e.type = v)), fld('نص الدرس', h('textarea', { oninput: ev => e.text = ev.target.value, style: { minHeight: '180px' } }, e.text || '')),
+    fld('المدرّس المسؤول', sel([['', '—'], ...DS.cfg.teachers.filter(t => !t.off).map(t => [t.id, t.name])], e.teacher, v => e.teacher = v)), fileRow('audio', '🔊 تسجيل صوتي', 'audio/*'), fileRow('pdf', '📄 ملف PDF', 'application/pdf'), fileRow('img', '🖼 صورة', 'image/*'),
+    h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn2 b-em grow', type: 'button', onclick: async () => { if (!e.title.trim() || !e.text.trim()) { M.toast('العنوان والنص مطلوبان', 'err'); return; } const o = Object.assign({}, e); delete o.isNew; const i = DS.cfg.lessons.findIndex(l => l.id === o.id); if (i >= 0) DS.cfg.lessons[i] = o; else DS.cfg.lessons.push(o); UI.edit = null; if (await saveCfg()) M.toast('حُفظ الدرس', 'ok'); M.rerender(); } }, '💾 حفظ'), h('button', { class: 'btn2 b-soft', type: 'button', onclick: () => { UI.edit = null; M.rerender(); } }, 'إلغاء'))); };
+/* تخصيص المناهج */
+function tabAsg(b) {
+  b.append(h('div', { class: 'card' }, fld('الطالب المشارك', stuPicker(() => M.rerender(), true)), !partStudents().length ? h('div', { class: 'muted' }, 'لا مشاركين بعد — فعّلهم من تبويب «المشاركون».') : null));
+  const id = UI.stu; if (!id || !partStudents().some(x => x.id === id)) return; const cur = stuOf(id), s = JSON.parse(JSON.stringify(cur)), stName = (students().find(x => x.id === id) || {}).name;
+  const lvOpts = [['', '— المستوى —'], ...LV.filter(l => !DS.cfg.levelOff[l[0]]).map(l => [l[0], l[1]])], subs = () => DS.cfg.subjects.filter(x => x.level === s.level && !x.off), box = h('div');
+  const draw = () => { box.replaceChildren(
+    h('div', { class: 'card' }, h('h3', null, 'منهج ' + stName), fld('المستوى', sel(lvOpts, s.level, v => { s.level = v; s.subjects = []; s.books = []; s.open = []; draw(); })),
+      h('label', null, 'المواد التي يدرسها'), chipSet(subs().map(x => [x.id, x.name]), s.subjects, () => { s.books = s.books.filter(bid => s.subjects.includes((bookOf(bid) || {}).subject)); draw(); }),
+      h('label', null, 'الكتب المسموح بها'), chipSet(DS.cfg.books.filter(x => s.subjects.includes(x.subject) && !x.off).map(x => [x.id, x.title]), s.books, draw)),
+    h('div', { class: 'card' }, h('h3', null, 'الدروس'), fld('نمط الفتح', sel([['seq', 'تسلسلي: يُفتح الدرس التالي بعد النجاح'], ['manual', 'يدوي: أفتح دروسًا محددة وأُخفي البقية']], s.mode, v => { s.mode = v; draw(); })),
+      s.mode === 'manual' ? h('div', null, ...s.books.map(bid => h('div', null, h('b', null, (bookOf(bid) || {}).title), chipSet(lessonsOf(bid).map(l => [l.id, l.title]), s.open, null)))) : null,
+      fld('الدرس الحالي', sel([['', '— تلقائي —'], ...s.books.flatMap(bid => lessonsOf(bid).map(l => [l.id, ((bookOf(bid) || {}).title || '') + ' ‹ ' + l.title]))], s.current, v => s.current = v)), fld('عدد مرات التكرار المطلوبة', inp(s.reps, v => s.reps = Math.max(1, +v || 20), { type: 'number', min: 1 }))),
+    h('div', { class: 'card' }, h('h3', null, 'شروط النجاح والانتقال'), h('label', null, 'الاختبارات المطلوبة لإتمام الدرس'), chipSet(Object.keys(KINDS).map(k => [k, KINDS[k][0]]), s.req, null),
+      h('div', { class: 'row wrap' }, ...Object.keys(KINDS).concat(['rev']).map(k => h('div', { style: { flex: 1, minWidth: '110px' } }, h('label', null, 'نجاح ' + (k === 'rev' ? 'المراجعة' : KINDS[k][0]) + ' %'), inp(s.pass[k], v => s.pass[k] = Math.max(1, Math.min(100, +v || 70)), { type: 'number', min: 1, max: 100 })))),
+      fld('مستوى التسامح في التسميع والكتابة (القرآن دائمًا دقيق)', sel(Object.keys(TOLS).map(k => [k, TOLS[k][0]]), s.tol, v => s.tol = v)), fld('مدة عرض الدرس في اختبار العداد (ثوانٍ، 0 = تلقائي)', inp(s.countSecs, v => s.countSecs = Math.max(0, +v || 0), { type: 'number', min: 0 })),
+      h('div', { class: 'row', style: { marginTop: '8px' } }, h('span', { class: 'grow' }, 'يتطلّب اعتماد المدرّس قبل فتح الدرس التالي'), tg(s.needApproval, v => s.needApproval = v))),
+    h('button', { class: 'btn2 b-em b-big', type: 'button', onclick: async () => { DS.stu[id] = Object.assign({}, DS.stu[id] || {}, s); if (await saveStu(id)) M.toast('حُفظ منهج الطالب', 'ok'); } }, '💾 حفظ منهج الطالب')); };
+  draw(); b.append(box);
+}
+/* المتابعة والتصحيح */
+function tabMon(b) {
+  b.append(h('div', { class: 'card' }, fld('الطالب', stuPicker(() => M.rerender(), true))));
+  const id = UI.stu; if (!id || !partStudents().some(x => x.id === id)) return; const s = stuOf(id), holder = h('div', { class: 'card' }, h('div', { class: 'muted' }, 'جارٍ تحميل تقدّم الطالب…')); b.append(holder);
+  const save = async () => { DS.stu[id] = Object.assign({}, DS.stu[id] || {}, { approved: s.approved, retake: s.retake, notes: s.notes }); if (await saveStu(id)) { M.toast('حُفظ', 'ok'); M.rerender(); } };
+  getProg(id, true).then(p => { const P = plan(s), st = progStats(p, s), l = (p && p.l) || {};
+    holder.replaceChildren(h('h3', null, 'تقدّم ' + ((students().find(x => x.id === id) || {}).name || '')), !p ? h('div', { class: 'fb w' }, cloudStaff() ? 'لا بيانات تقدّم لهذا الطالب بعد (أو لم تتزامن).' : 'متابعة تقدّم الطلاب تتطلب الدخول بحساب المدير السحابي.') : null,
+      h('div', { class: 'kv' }, h('div', null, h('b', null, st.done + '/' + st.total), h('small', null, 'دروس مكتملة')), h('div', null, h('b', null, st.reps), h('small', null, 'تكرارات')), h('div', null, h('b', null, st.avg + '%'), h('small', null, 'متوسط الاختبارات')), h('div', null, h('b', null, st.due), h('small', null, 'مراجعات مستحقة')), h('div', null, h('b', null, st.redo), h('small', null, 'إخفاق مراجعة'))),
+      ...P.lessons.map(z => { const x = l[z.id] || {}, set = x.tests ? x.tests.filter(t => !t.rev) : [], lastT = set[set.length - 1], done = x.done && x.doneAt > (s.retake[z.id] || 0), quran = z.type === 'quran', recs = (x.tests || []).filter(t => t.k === 'mic' && t.spoken).slice(-3).reverse();
+        return h('div', { style: { borderTop: '1px solid #e2e8f0', padding: '10px 0' } }, h('div', { class: 'row wrap' }, h('b', { class: 'grow' }, (done ? '✅ ' : '▫️ ') + z.title), h('span', { class: 'muted' }, `تكرار ${x.reps || 0}/${need(s)}` + (lastT ? ` · آخر اختبار ${KINDS[lastT.k][0]} ${lastT.score}%` : '') + (x.srs && !x.srs.done ? ` · مراجعة ${dstr(x.srs.due)}` : ''))),
+          h('div', { class: 'row wrap', style: { marginTop: '6px' } }, done && s.needApproval && !s.approved[z.id] ? h('button', { class: 'btn2 b-em b-sm', type: 'button', onclick: () => { s.approved[z.id] = Date.now(); save(); } }, '✔ اعتماد') : (s.approved[z.id] ? h('span', { class: 'chip on' }, 'معتمد ' + dstr(s.approved[z.id])) : null), h('button', { class: 'btn2 b-soft b-sm', type: 'button', onclick: () => { s.retake[z.id] = Date.now(); save(); } }, '🔄 إعادة الاختبارات')),
+          ...recs.map(t => { const ev = evalCmp(z.text, t.spoken, quran ? 'strict' : s.tol, quran, true); return h('div', { class: 'fb ' + (t.need ? 'w' : 'ok'), style: { fontWeight: 600 } }, h('div', null, '🎙 ' + dstr(t.t) + ' — ' + t.score + '%' + (t.need ? ' · تحتاج مراجعة المدرّس' : '')), h('div', { style: { direction: 'rtl' } }, M.renderDiff(ev.cmp, 'text-ar')), h('div', { class: 'muted', style: { direction: 'rtl' } }, 'المفرَّغ: ' + t.spoken)); })); }),
+      h('div', { style: { marginTop: '10px' } }, h('b', null, 'ملاحظات المدرّس'), ...s.notes.slice(-8).reverse().map(n => h('div', { class: 'muted', style: { padding: '4px 0' } }, dstr(n.t) + ' — ' + n.by + ': ' + n.text)), (() => { const f = { v: '' }; return h('div', { class: 'row', style: { marginTop: '6px' } }, h('div', { class: 'grow' }, inp('', v => f.v = v, { placeholder: 'اكتب ملاحظة…' })), h('button', { class: 'btn2 b-em', type: 'button', onclick: () => { if (!f.v.trim()) return; s.notes.push({ t: Date.now(), by: (M.session && M.session.name) || 'المدرّس', text: f.v.trim() }); save(); } }, 'حفظ')); })())); });
+}
+/* التقارير */
+function tabRep(b) {
+  const list = partStudents(), holder = h('div', { class: 'card' }, h('h3', null, 'التقارير والإحصائيات'), h('div', { class: 'muted' }, 'جارٍ التحميل…')); b.append(holder); const rows = [];
+  (async () => { for (const st of list) { const s = stuOf(st.id), p = await getProg(st.id), z = progStats(p, s), last = p ? Math.max(0, ...Object.values(p.l || {}).map(x => Math.max(...(x.log || [0]), ...(x.tests || []).map(t => t.t), 0))) : 0; rows.push([st.name, s.level ? lvName(s.level) : '—', z.done, z.total, z.reps, z.avg, z.due, z.redo, last ? dstr(last) : '—']); }
+    const tot = rows.reduce((a, r) => [a[0] + r[2], a[1] + r[3], a[2] + r[4]], [0, 0, 0]);
+    holder.replaceChildren(h('h3', null, 'التقارير والإحصائيات'), h('div', { class: 'kv' }, h('div', null, h('b', null, list.length), h('small', null, 'مشاركون')), h('div', null, h('b', null, tot[0] + '/' + tot[1]), h('small', null, 'دروس مكتملة')), h('div', null, h('b', null, tot[2]), h('small', null, 'تكرارات')), h('div', null, h('b', null, DS.cfg.lessons.filter(l => !l.off).length), h('small', null, 'دروس في المنهج'))),
+      h('div', { style: { overflowX: 'auto' } }, h('table', null, h('thead', null, h('tr', null, ['الطالب', 'المستوى', 'مكتمل', 'الكل', 'تكرارات', 'متوسط %', 'مراجعات', 'إخفاق', 'آخر نشاط'].map(x => h('th', null, x)))), h('tbody', null, ...rows.map(r => h('tr', null, r.map(c => h('td', null, String(c)))))))),
+      h('button', { class: 'btn2 b-soft', type: 'button', style: { marginTop: '8px' }, onclick: () => csvOut('majalis-report.csv', [['student', 'level', 'done', 'total', 'reps', 'avg', 'due', 'redo', 'last']].concat(rows)) }, '⬇ تصدير CSV')); })();
+}
+
+/* ---------- بطاقة الرئيسية ---------- */
+const _h = M.views.home;
+M.views.home = function () {
+  const r = _h.apply(this, arguments);
+  try { const grid = r.querySelector('.grid2'); if (grid && part()) { const st = me(); if (!(st && M.hiddenSec('majalis'))) grid.insertBefore(h('button', { class: 'item', onclick: () => M.go('majalis'), style: { flexDirection: 'column', alignItems: 'flex-start', gap: '6px', minHeight: '112px', border: '1.5px solid #c9970b' } }, h('span', { class: 'num' }, icon('book', 20)), h('span', { class: 't' }, 'مجالس البخاري'), h('span', { class: 's' }, 'Majalis Al-Boukhary')), grid.children[2] || null); } } catch (e) { }
+  return r;
+};
+try { Object.assign(FR, { 'مجالسي العلمية': 'Mes majalis', 'مجالس البخاري': 'Majalis Al-Boukhary' }); } catch (e) { }
+M.maj = { sync, DS, plan, stuOf, evalCmp, rec, LV };
 })();
 
 'use strict';
