@@ -3123,7 +3123,7 @@ async function boot() {
 }
 /* يعمل حتى لو كانت الصفحة قد انتهت من التحميل قبل تنفيذ السكربت (كما في إطار Artifact) */
 function showFatal(msg) { try { const d = document.getElementById('fatal') || document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'fatal' })); d.style.cssText = 'position:fixed;inset:auto 8px 8px 8px;z-index:999;background:#fff;color:#900;border:2px solid #900;padding:8px;font:12px monospace;white-space:pre-wrap;direction:ltr;max-height:40vh;overflow:auto'; d.textContent += msg + '\n'; } catch (e) { } }
-addEventListener('error', e => showFatal('ERR ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+addEventListener('error', e => { if (!e.filename && !e.lineno && /^Script error\.?$/i.test(e.message || '')) return; /* ضجيج من إضافة/ترجمة المتصفح، لا من التطبيق */ showFatal('ERR ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
 addEventListener('unhandledrejection', e => showFatal('REJ ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
 const start = () => boot().catch(e => showFatal('BOOT ' + (e && e.stack || e)));
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
